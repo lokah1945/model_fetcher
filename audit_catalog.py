@@ -237,6 +237,9 @@ def normalized_operations(mid,page,r):
                 body=localize_vlm(body)
         if body is None and op.get("method","POST").upper()!="GET":
             fb=fallback_operation(mid,page,r);body=fb["body"]
+        # Ensure all POST operations have at least a model field in the body
+        if body is None and op.get("method","POST").upper()!="GET":
+            body={"model":mid}
         ct=op.get("content_types") or ["application/json"];transport="http-multipart" if any("multipart" in x for x in ct) else "http-json"
         if mid in ('nvidia/bevformer','nvidia/sparsedrive') and not op.get('servers') and not template_url:
             # Official API Reference uses https://example.com: no public fixed
