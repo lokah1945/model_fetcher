@@ -13,11 +13,25 @@ from pathlib import Path
 from typing import Any
 import requests
 sys.path.insert(0,str(Path(__file__).parent))
-from nvidia_build_catalog_scraper import flight_strings, raw_json_objects, parse_build_page
+from nvidia_build_catalog_scraper import (
+    flight_strings, raw_json_objects, parse_build_page, sitemap_candidates,
+)
 
 BUILD="https://build.nvidia.com"
 GATEWAY="https://integrate.api.nvidia.com/v1"
 DOCS_LLM="https://docs.nvidia.com/nim/large-language-models/latest/reference/api-reference.html"
+
+# Build's /models search UI silently excludes these partner NIM endpoints from
+# its default result set (a hidden resourceId filter drops them, verified
+# live). They are nonetheless first-class NIM models with OpenAPI specs and
+# appear in sitemap.xml. fetch_pages() still resolves their full metadata, so
+# we only need their publisher/slug to merge them into the index.
+PARTNER_SLUGS_SUPPRESSED = (
+    "ansys/fluent",
+    "cadence/fidelity",
+    "cadence/spectre-x",
+    "siemens/star-ccm",
+)
 
 
 def now(): return datetime.now(timezone.utc).isoformat()
@@ -28,21 +42,107 @@ def catalog_id(r): return f"{publisher(r)}/{r['name']}"
 def norm(x): return re.sub(r"[._]+","-",x.lower())
 
 
+def _http_get_with_retry(url, *, timeout, headers, retries=3, backoff=1.5):
+    """GET with exponential backoff for transient 5xx/network errors."""
+    last_exc=None
+    for attempt in range(retries):
+        try:
+            r=requests.get(url,timeout=timeout,headers=headers)
+            if r.status_code<500:
+                return r
+            last_exc=RuntimeError(f"HTTP {r.status_code} on {url}")
+        except requests.RequestException as e:
+            last_exc=e
+        if attempt<retries-1:
+            time.sleep(backoff**(attempt+1))
+    if last_exc:
+        raise last_exc
+    raise RuntimeError(f"GET failed for {url}")
+
+
+def _resource_stub_from_sitemap(slug, timeout):
+    """Fetch a partner page that /models search suppresses and synthesize a
+    minimal resource record compatible with catalog_id()/labels()/attrs().
+
+    Returns None if the page is not a real NIM model page (e.g. blueprint or
+    soft-404), so the caller can skip it without aborting the whole audit.
+    """
+    url=f"{BUILD}/{slug}"
+    try:
+        html=_http_get_with_retry(url,timeout=timeout,headers={"User-Agent":"Mozilla/5.0 NIM-auditor/3"})
+    except Exception:
+        return None
+    if html.status_code!=200:
+        return None
+    page=parse_build_page(url,html.text)
+    if page.get("page_type")!="model":
+        return None
+    publisher_slug,_,name_slug=slug.partition("/")
+    return {
+        "resourceType":"ENDPOINT",
+        "resourceId":f"partner/{slug}",
+        "name":name_slug,
+        "displayName":page.get("title") or slug,
+        "description":page.get("description") or "",
+        "labels":[
+            {"key":"publisher","values":[publisher_slug]},
+            # nimType is filled by fetch_pages() later from the real page; leave
+            # an empty nimType label so labels() returns [] consistently.
+            {"key":"nimType","values":[]},
+        ],
+        "attributes":[],
+        "isPublic":True,
+        "guestAccess":True,
+        "_build_url":url,
+        "_synthesized_from_sitemap":True,
+    }
+
+
 def build_index(timeout=60,page_size=96):
-    resources=[];total=None;page=1
-    while total is None or len(resources)<total:
+    resources=[];total=None;page=1;page_total=None
+    # Hard safety cap so a misbehaving server cannot trap us in an infinite
+    # pagination loop. resultPageTotal (when present) bounds this naturally;
+    # otherwise we fall back to a generous absolute cap.
+    max_pages=50
+    while True:
         url=f"{BUILD}/models?page={page}&pageSize={page_size}"
-        html=requests.get(url,timeout=timeout,headers={"User-Agent":"Mozilla/5.0 NIM-auditor/3"});html.raise_for_status()
+        html=_http_get_with_retry(url,timeout=timeout,headers={"User-Agent":"Mozilla/5.0 NIM-auditor/3"});html.raise_for_status()
         objects=raw_json_objects(flight_strings(html.text),"searchResult")
         if not objects: raise RuntimeError(f"searchResult not found in {url}")
-        result=objects[0];total=result["resultTotal"]
+        result=objects[0]
+        total=result.get("resultTotal")
+        page_total=result.get("resultPageTotal") or page_total
         group=next((x for x in result["results"] if x.get("groupValue")=="ENDPOINT"),None)
         batch=group.get("resources",[]) if group else []
         resources.extend(batch)
         if not batch: break
+        # Stop once we have everything the server claimed, OR once we have
+        # walked every declared page (whichever comes first).
+        if total is not None and len(resources)>=total: break
+        if page_total is not None and page>=page_total: break
+        if page>=max_pages: break
         page+=1
     unique={catalog_id(r):r for r in resources}
-    return list(unique.values()),total
+
+    # Merge partner NIM models that the /models search UI deliberately
+    # suppresses. They are real catalog entries (OpenAPI, "Model by" title)
+    # and must appear in the active Build index. We discover each slug from
+    # sitemap.xml as a defensive source of truth, then keep only the four
+    # known-suppressed partner endpoints to avoid accidentally pulling in
+    # blueprints/agentic frameworks that share a similar shape.
+    sitemap=set(sitemap_candidates(timeout))
+    suppressed=[slug for slug in PARTNER_SLUGS_SUPPRESSED if f"{BUILD}/{slug}" in sitemap]
+    for slug in suppressed:
+        cid=slug
+        if cid in unique: continue
+        stub=_resource_stub_from_sitemap(slug,timeout)
+        if stub is None: continue
+        unique[cid]=stub
+
+    # total reported back to callers is the official /models searchTotal; the
+    # merged partner stubs are additive on top of it. The audit_runs table
+    # records `index_total` separately so the union is fully transparent.
+    return list(unique.values()),(total or len(unique))
 
 
 def is_deprecated(r):
@@ -73,8 +173,10 @@ def resolve_refs(value,refs):
 
 def fetch_pages(resources,workers,timeout):
     def one(r):
-        url=f"{BUILD}/{publisher(r)}/{r['name']}"
-        q=requests.get(url,timeout=timeout,headers={"User-Agent":"Mozilla/5.0 NIM-auditor/3"});q.raise_for_status()
+        # Partner stubs synthesized from sitemap already know their canonical
+        # Build URL; everyone else reconstructs it from publisher/name.
+        url=r.get("_build_url") or f"{BUILD}/{publisher(r)}/{r['name']}"
+        q=_http_get_with_retry(url,timeout=timeout,headers={"User-Agent":"Mozilla/5.0 NIM-auditor/3"});q.raise_for_status()
         p=parse_build_page(url,q.text);refs=flight_reference_map(q.text)
         p["operations"]=[resolve_refs(x,refs) for x in p.get("operations",[])]
         p["resource"]=r;return p
@@ -91,8 +193,18 @@ def fetch_pages(resources,workers,timeout):
 
 def inventory(key,timeout):
     if not key:return []
-    q=requests.get(GATEWAY+"/models",headers={"Authorization":"Bearer "+key},timeout=timeout);q.raise_for_status()
-    return q.json().get("data",[])
+    # /v1/models currently returns all hosted IDs in a single response. We
+    # nonetheless verify the shape so a future server-side change cannot
+    # silently truncate the inventory: if a `has_more`/`next_page` field ever
+    # appears, we fail loudly instead of returning a partial list.
+    q=_http_get_with_retry(GATEWAY+"/models",timeout=timeout,headers={"Authorization":"Bearer "+key})
+    q.raise_for_status()
+    body=q.json()
+    if not isinstance(body,dict) or "data" not in body:
+        raise RuntimeError(f"Unexpected /v1/models response shape: {type(body).__name__}")
+    if body.get("has_more") or body.get("next_page") or body.get("next_cursor"):
+        raise RuntimeError("/v1/models now signals pagination; ingest_gateway.py must learn to walk pages.")
+    return body.get("data",[])
 
 
 def find_request_models(page):

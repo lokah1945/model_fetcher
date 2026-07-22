@@ -37,6 +37,31 @@ CODE_MARKERS = (
 )
 
 
+def _http_get_with_retry(url: str, *, timeout: int, headers: dict, retries: int = 3, backoff: float = 1.5) -> "requests.Response":
+    """GET with exponential backoff for transient 5xx / network errors.
+
+    Returns the first non-5xx Response. 4xx responses are returned to the
+    caller so it can decide whether to raise_for_status() or interpret them.
+    Defined at module scope so sitemap_candidates / api_models / fetch_build_pages
+    share one resilient HTTP helper.
+    """
+    last_exc: Exception | None = None
+    for attempt in range(retries):
+        try:
+            r = requests.get(url, timeout=timeout, headers=headers)
+            if r.status_code < 500:
+                return r
+            last_exc = RuntimeError(f"HTTP {r.status_code} on {url}")
+        except requests.RequestException as e:
+            last_exc = e
+        if attempt < retries - 1:
+            import time as _t
+            _t.sleep(backoff ** (attempt + 1))
+    if last_exc:
+        raise last_exc
+    raise RuntimeError(f"GET failed for {url}")
+
+
 class ScriptCollector(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -319,7 +344,7 @@ def parse_build_page(url: str, html: str) -> dict:
 
 
 def sitemap_candidates(timeout: int) -> list[str]:
-    response = requests.get(f"{BUILD}/sitemap.xml", timeout=timeout)
+    response = _http_get_with_retry(f"{BUILD}/sitemap.xml", timeout=timeout, headers={"User-Agent": "Mozilla/5.0 NVIDIA-Build-catalog-scraper/2.0"})
     response.raise_for_status()
     root = ET.fromstring(response.content)
     # Sub-page suffixes that hang off a model/blueprint base page.
@@ -354,9 +379,14 @@ def sitemap_candidates(timeout: int) -> list[str]:
 
 
 def api_models(api_key: str, timeout: int) -> list[dict]:
-    response = requests.get(MODELS_API, headers={"Authorization": f"Bearer {api_key}"}, timeout=timeout)
+    response = _http_get_with_retry(MODELS_API, timeout=timeout, headers={"Authorization": f"Bearer {api_key}"})
     response.raise_for_status()
-    return response.json().get("data", [])
+    body = response.json()
+    # Fail loudly if NVIDIA ever adds pagination to /v1/models so the
+    # comprehensive scraper can never silently truncate the hosted inventory.
+    if isinstance(body, dict) and (body.get("has_more") or body.get("next_page") or body.get("next_cursor")):
+        raise RuntimeError("/v1/models now signals pagination; api_models() must walk pages.")
+    return body.get("data", []) if isinstance(body, dict) else []
 
 
 def models_from_file(path: str) -> list[dict]:
@@ -372,7 +402,7 @@ def fetch_build_pages(urls: list[str], workers: int, timeout: int) -> tuple[list
     records, errors = [], []
     headers = {"User-Agent": "Mozilla/5.0 NVIDIA-Build-catalog-scraper/2.0"}
     def fetch(url):
-        response = requests.get(url, headers=headers, timeout=timeout)
+        response = _http_get_with_retry(url, timeout=timeout, headers=headers)
         response.raise_for_status()
         return parse_build_page(url, response.text)
     with ThreadPoolExecutor(max_workers=workers) as pool:

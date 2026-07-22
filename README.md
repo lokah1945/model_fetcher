@@ -4,16 +4,16 @@ Canonical source: `https://build.nvidia.com/models`. The tool fetches the curren
 
 ## Current audited result
 
-- Build index: 140
-- Active non-deprecated as of 2026-07-15: 135 (future deprecation dates remain active until effective)
-- `/v1/models` gateway inventory: 116
-- Gateway IDs mapped to current Build: 63
-- Gateway-only IDs: 53
-- Union inventory: 188
-- Live inference verified in current Build catalog: 55
-- Official downloadable contract tier: 68
+- Build index (`/models` search total): 139
+- Active non-deprecated Build models (after partner merge from sitemap): 143 (future deprecation dates remain active until effective)
+- `/v1/models` gateway inventory: 118
+- Gateway IDs mapped to current Build: 66
+- Gateway-only IDs: 52
+- Union inventory: 195
+- Live inference verified in current Build catalog: 55 (rerun `verify` to refresh)
+- Official downloadable contract tier: 108
 - Official specialized transport tier: 5
-- Official contract unverified tier: 1
+- Official contract unverified tier: 28
 - Live-test failed and excluded from working: 6
 
 `data/active_nvidia_nim.sqlite3` contains all active official models and audit evidence. `exports/verified-working.sqlite3` contains only latest live-verified hosted models.

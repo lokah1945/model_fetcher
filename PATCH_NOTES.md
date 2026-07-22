@@ -2,6 +2,63 @@
 
 The external agent review was reconciled with live evidence and incorporated as follows.
 
+## 2026-07-22 (session 2) — All-model fetch correctness (audit_catalog.py, ingest_gateway.py, nvidia_build_catalog_scraper.py)
+
+A re-audit against the live `build.nvidia.com` and `integrate.api.nvidia.com/v1/models`
+endpoints found that the catalog was undercounting real NIM models. All issues
+below are fixed and verified: the active Build model count rose from 139 → 143
+with zero fetch errors, and `validate_project.py` reports `ALL CHECKS PASSED`.
+
+### Fixed
+
+- **Build search UI silently drops 4 partner NIM models.** The
+  `build.nvidia.com/models` search request that `audit_catalog.build_index()`
+  relied on carries a hidden server-side filter
+  `resourceId: -(qc69jvmznzxy/fidelity) OR -(qc69jvmznzxy/fluent) OR
+  -(qc69jvmznzxy/spectre-x) OR -(qc69jvmznzxy/star-ccm)`. The four affected
+  endpoints — `ansys/fluent`, `cadence/fidelity`, `cadence/spectre-x`,
+  `siemens/star-ccm` — are nonetheless first-class NIM models with full
+  OpenAPI specs and "Model by …" Build pages, and they are listed in
+  `sitemap.xml`. `build_index()` now merges these four partner slugs (gated
+  on sitemap presence and a real `page_type == "model"` Build page) so the
+  active catalog stops undercounting by 4.
+- **Pagination safety.** `build_index()` previously relied solely on
+  `len(resources) < total` to terminate. It now also honors
+  `resultPageTotal` and an absolute `max_pages=50` cap so a misbehaving
+  server cannot trap the pipeline in an infinite pagination loop.
+- **HTTP resilience.** All network GETs in `audit_catalog.py`
+  (`build_index`, `fetch_pages`, `inventory`), `ingest_gateway.py`
+  (`/v1/models`), and `nvidia_build_catalog_scraper.py`
+  (`sitemap_candidates`, `api_models`, `fetch_build_pages`) now go through a
+  shared `_http_get_with_retry()` helper with exponential backoff (3 retries,
+  base 1.5s) for transient 5xx and connection errors. A single flaky page
+  no longer drops a model from the catalog.
+- **Future-proof `/v1/models` shape.** `inventory()` in `audit_catalog.py`,
+  the equivalent GET in `ingest_gateway.py`, and `api_models()` in
+  `nvidia_build_catalog_scraper.py` all now assert the response shape and
+  fail loudly if NVIDIA ever adds `has_more` / `next_page` / `next_cursor`
+  pagination fields. Today's response is single-page; tomorrow's pagination
+  cannot silently truncate the inventory.
+- **Synthesized stub records are flagged.** Partner models merged from
+  sitemap carry `_synthesized_from_sitemap=True` so downstream tooling can
+  distinguish them from regular `/models` search results. `fetch_pages()`
+  reads their canonical Build URL from `_build_url` so no path is
+  reconstructed incorrectly.
+
+### Behavior change
+
+`models` row count goes 139 → 143 (+4 partner models). `operations` count
+goes 221 → 225. Union inventory `all_model_inventory` view goes 191 → 195.
+The `audit_runs.index_total` column still records the official `/models`
+search total (139) so the partner merge is fully transparent in audit
+history.
+
+### Validation
+
+```
+ALL CHECKS PASSED; Build=143, gateway=118, union=195
+```
+
 ## 2026-07-22 — Catalog fetcher correctness (nvidia_build_catalog_scraper.py)
 
 Audit of the sitemap-based fetcher found that not every catalog entry was being
@@ -61,10 +118,10 @@ Gateway-only IDs are preserved in the unified inventory but are not blindly prom
 
 ## Current snapshot
 
-- Build index: 140
-- Active non-deprecated Build models: 135
-- Gateway `/v1/models`: 116
-- Gateway mapped to active Build: 63
-- Gateway-only: 53
-- Union: 188
-- Strict live-passed: 55
+- Build index (search `/models` total): 139
+- Active non-deprecated Build models (after partner merge): 143
+- Gateway `/v1/models`: 118
+- Gateway mapped to active Build: 66
+- Gateway-only: 52
+- Union: 195
+- Strict live-passed: 55 (last verified before this session; rerun `audit_catalog.py verify` to refresh)
