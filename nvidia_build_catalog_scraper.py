@@ -268,7 +268,7 @@ def _valid_model_id(model_id: str, publisher: str) -> bool:
     URL form (``meta/llama-3_1-8b-instruct``) of the real model.
     """
     head, sep, tail = model_id.partition("/")
-    if not sep or not tail or "/" in tail:
+    if not head or not sep or not tail or "/" in tail:
         return False
     if head.lower() in _INVALID_MODEL_PUBLISHERS:
         return False

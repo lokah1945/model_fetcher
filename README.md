@@ -72,19 +72,39 @@ Set `NIM_VERIFY=1` only when live tests and credit use are intended.
 The same pipeline is available as Make targets (`make help` for the full list):
 
 ```bash
-make install      # pip install -r requirements.txt
+make install      # pip install -r requirements.txt -r requirements-dev.txt
+make test         # pytest unit suite (no network/API key needed)
 make catalog      # full key-less pipeline: build -> upstreams -> finalize -> export -> unified -> validate
 make service      # read-only catalog HTTP API on 127.0.0.1:8787
+make image        # build the catalog_service Docker image
 make ci-local     # reproduce the CI key-less pipeline locally
 ```
 
+## Testing
+
+`tests/` is a fast, deterministic pytest suite (no network, no API key) that
+pins the data-correctness invariants: model-ID validation/de-dup, page
+classification, served-id selection, smoke-payload construction, upstream
+joining, and deprecation date semantics. Run with `make test`.
+
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs the key-less pipeline (build → upstreams →
-finalize → export → unified → validate) on every push/PR and daily, so the
-build.nvidia.com contract and the pipeline runtime stay healthy. No API key is
-required for CI; live verification stays opt-in via `NIM_VERIFY=1` locally or
-`bin/build-strict.sh` with an `NVIDIA_API_KEY`.
+`.github/workflows/ci.yml` runs the unit tests, then the key-less pipeline
+(build → upstreams → finalize → export → unified → validate) on every push/PR
+and daily, so the build.nvidia.com contract and the pipeline runtime stay
+healthy. No API key is required for CI; live verification stays opt-in via
+`NIM_VERIFY=1` locally or `bin/build-strict.sh` with an `NVIDIA_API_KEY`.
+
+## Deployment
+
+`catalog_service.py` ships as a read-only HTTP API. The included `Dockerfile`
+serves a pre-built catalog over the API (non-root, healthchecked):
+
+```bash
+make catalog                                   # build data/active_nvidia_nim.sqlite3 first
+docker build -t nvidia-nim-catalog .
+docker run -p 8787:8787 -v "$PWD/data:/app/data:ro" nvidia-nim-catalog
+```
 
 For a complete strict rebuild, including the gateway and gRPC stages:
 
