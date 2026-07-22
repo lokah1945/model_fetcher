@@ -330,6 +330,15 @@ def db_open(path):
     CREATE TABLE IF NOT EXISTS gateway_verification(id INTEGER PRIMARY KEY,model_id TEXT,tested_at TEXT,endpoint TEXT,status TEXT,http_status INTEGER,latency_ms INTEGER,response_excerpt TEXT,error TEXT);
     CREATE TABLE IF NOT EXISTS gateway_docs(model_id TEXT PRIMARY KEY,docs_url TEXT,http_status INTEGER,title TEXT,description TEXT,fetched_at TEXT);
     CREATE TABLE IF NOT EXISTS grpc_health_audit(catalog_id TEXT PRIMARY KEY,function_id TEXT,target TEXT,tested_at TEXT,status TEXT,grpc_health_status INTEGER,notes TEXT);
+    -- Unified inventory view. Declared in the base schema so it always exists,
+    -- even before gateway ingestion runs (no-key builds). ingest_gateway.py
+    -- drops and recreates it after loading gateway rows; the definition is
+    -- identical and references only base-schema columns.
+    DROP VIEW IF EXISTS all_model_inventory;
+    CREATE VIEW all_model_inventory AS
+      select catalog_id as inventory_id,served_model_id,'build-current' as source,live_status as status from models
+      union all
+      select id,id,'gateway-only','gateway-listed' from gateway_models where mapped_catalog_id is null;
     """)
     # Migrate early databases whose audit timestamps had no declared affinity.
     info={r[1]:r[2].upper() for r in d.execute('pragma table_info(audit_runs)')}

@@ -28,8 +28,13 @@ def main():
     gateway = db.execute('select count(*) from gateway_models').fetchone()[0]
     gateway_only = db.execute('select count(*) from gateway_models where mapped_catalog_id is null').fetchone()[0]
 
-    view = db.execute('select count(*) from all_model_inventory').fetchone()[0]
-    check(view == models + gateway_only, 'unified inventory cardinality', errors)
+    has_view = db.execute("select 1 from sqlite_master where type='view' and name='all_model_inventory'").fetchone() is not None
+    if has_view:
+        view = db.execute('select count(*) from all_model_inventory').fetchone()[0]
+        check(view == models + gateway_only, 'unified inventory cardinality', errors)
+    else:
+        check(False, 'unified inventory view exists (run a build first)', errors)
+        view = None
 
     mapped = db.execute('select count(distinct mapped_catalog_id) from gateway_models where mapped_catalog_id is not null').fetchone()[0]
     hosted = db.execute('select count(*) from models where hosted_inventory=1').fetchone()[0]

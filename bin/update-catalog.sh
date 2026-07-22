@@ -15,3 +15,6 @@ python audit_upstreams.py --database "$DB" --output exports --workers "$WORKERS"
 python finalize_audit.py --database "$DB" --output exports --workers "$WORKERS" --timeout "$TIMEOUT"
 python audit_catalog.py --database "$DB" export --output exports
 python export_unified.py --database "$DB" --output unified-output
+# Structural + data-integrity validation (key-less safe: gateway/verify/strict
+# checks are skipped automatically when those artifacts are absent).
+python validate_project.py --database "$DB"

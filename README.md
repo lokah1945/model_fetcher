@@ -62,6 +62,23 @@ NIM_VERIFY=0 bin/update-catalog.sh
 
 Set `NIM_VERIFY=1` only when live tests and credit use are intended.
 
+The same pipeline is available as Make targets (`make help` for the full list):
+
+```bash
+make install      # pip install -r requirements.txt
+make catalog      # full key-less pipeline: build -> upstreams -> finalize -> export -> unified -> validate
+make service      # read-only catalog HTTP API on 127.0.0.1:8787
+make ci-local     # reproduce the CI key-less pipeline locally
+```
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs the key-less pipeline (build → upstreams →
+finalize → export → unified → validate) on every push/PR and daily, so the
+build.nvidia.com contract and the pipeline runtime stay healthy. No API key is
+required for CI; live verification stays opt-in via `NIM_VERIFY=1` locally or
+`bin/build-strict.sh` with an `NVIDIA_API_KEY`.
+
 For a complete strict rebuild, including the gateway and gRPC stages:
 
 ```bash

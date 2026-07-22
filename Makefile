@@ -1,0 +1,51 @@
+# NVIDIA NIM Model Fetcher — pipeline shortcuts.
+# `make help` lists the targets. See README.md and bin/*.sh for full workflows.
+
+DB       ?= data/active_nvidia_nim.sqlite3
+WORKERS  ?= 16
+RPM      ?= 20
+TIMEOUT  ?= 60
+
+.PHONY: help venv install build upstreams finalize export unified strict validate service clean ci-local
+
+help: ## Show available targets
+	@awk 'BEGIN {FS = ":.*##"; printf "Usage: make \033[36m<target>\033[0m\n\n"} \
+	  /^[a-zA-Z_-]+:.*?##/ { printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+
+venv: ## Create .venv
+	python -m venv .venv
+
+install: ## Install dependencies into the active env
+	pip install -r requirements.txt
+
+build: ## Discover + parse active Build models into the SQLite DB (no API key)
+	python audit_catalog.py --database "$(DB)" build --workers "$(WORKERS)" --timeout "$(TIMEOUT)"
+
+upstreams: ## Cross-check stored endpoints against official Build/docs upstreams
+	python audit_upstreams.py --database "$(DB)" --output exports --workers "$(WORKERS)" --timeout "$(TIMEOUT)"
+
+finalize: ## Compute tiered 100%% audit coverage
+	python finalize_audit.py --database "$(DB)" --output exports --workers "$(WORKERS)" --timeout "$(TIMEOUT)"
+
+export: ## Export the active catalog (JSON/MD/CSV)
+	python audit_catalog.py --database "$(DB)" export --output exports
+
+unified: ## Export the union of Build + gateway inventory
+	python export_unified.py --database "$(DB)" --output unified-output
+
+strict: ## Export only live-inference-passed models (run after `make verify`)
+	python export_strict.py --database "$(DB)" --output strict-output
+
+validate: ## Structural + data-integrity validation
+	python validate_project.py --database "$(DB)"
+
+catalog: build upstreams finalize export unified validate ## Full key-less pipeline + validation
+
+service: ## Run the read-only catalog HTTP API on 127.0.0.1:8787
+	python catalog_service.py --database "$(DB)"
+
+ci-local: ## Reproduce the CI key-less pipeline locally
+	chmod +x bin/*.sh && NIM_VERIFY=0 bin/update-catalog.sh
+
+clean: ## Remove generated DBs and export directories
+	rm -rf data exports unified-output strict-output nvidia-build-comprehensive
