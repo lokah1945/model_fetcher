@@ -218,25 +218,101 @@ def infer_modality(record: dict) -> list[str]:
     return list(dict.fromkeys(result)) or ["other/custom"]
 
 
+def _normalize_segment(name: str) -> str:
+    """Lower-case and fold separator variants so 'meta' == 'Meta', 'llama-3_1' ~ 'llama-3.1'."""
+    return re.sub(r"[._]+", "-", (name or "").lower())
+
+
+# Namespaces that leak out of Build pages as "model": "<x>/<y>" JSON but are
+# staging/internal prefixes, never a real request model ID.
+_INVALID_MODEL_PUBLISHERS = {
+    "stg", "staging", "stage", "dev", "test", "testing", "qa",
+    "internal", "localhost", "example", "examples", "sample",
+}
+
+
+def _valid_model_id(model_id: str, publisher: str) -> bool:
+    """Keep only model IDs that belong to *this* page's publisher.
+
+    find_model_ids() is intentionally greedy and also harvests model IDs
+    mentioned in comparison tables, getting-started snippets and HuggingFace
+    doc links (e.g. ``meta/llama-3.3-70b-instruct`` on a MiniMax page, or
+    staging prefixes like ``stg/nvidia``). Validating against the page
+    publisher removes that cross-contamination while still preserving both the
+    dotted request form (``meta/llama-3.1-8b-instruct``) and the underscored
+    URL form (``meta/llama-3_1-8b-instruct``) of the real model.
+    """
+    head, sep, tail = model_id.partition("/")
+    if not sep or not tail or "/" in tail:
+        return False
+    if head.lower() in _INVALID_MODEL_PUBLISHERS:
+        return False
+    return _normalize_segment(head) == _normalize_segment(publisher)
+
+
+def _dedupe_model_ids(ids, build_path: str) -> list[str]:
+    """Collapse model IDs that differ only in casing.
+
+    Build doc templates occasionally repeat a model id in HuggingFace casing
+    (e.g. ``MiniMaxAI/MiniMax-M2.7``) while the authoritative OpenAPI
+    requestJson and the URL slug use the lowercase NVIDIA-API form
+    (``minimaxai/minimax-m2.7``). Those collide after lower-casing and only the
+    canonical form is kept. IDs that differ by separator (``llama-3.1-...`` vs
+    ``llama-3_1-...``) are intentionally left distinct because the dotted form
+    is the real served id and the underscored form is the URL slug.
+    """
+    groups: dict[str, list[str]] = {}
+    for mid in sorted(ids):
+        groups.setdefault(mid.lower(), []).append(mid)
+    result = []
+    for group in groups.values():
+        if len(group) == 1:
+            result.append(group[0])
+        elif build_path in group:
+            result.append(build_path)
+        else:
+            lower = [g for g in group if g == g.lower()]
+            result.append(lower[0] if lower else group[0])
+    return sorted(result)
+
+
+def classify_page_type(title: str | None, has_openapi: bool, operations: list[dict]) -> str:
+    """Distinguish inference models from agentic blueprints and empty pages."""
+    title = title or ""
+    if "Blueprint by" in title:
+        return "blueprint"
+    if "Model by" in title or has_openapi or operations:
+        return "model"
+    return "other"
+
+
 def parse_build_page(url: str, html: str) -> dict:
     chunks = flight_strings(html)
     specs = raw_json_objects(chunks, "openAPISpec")
     operations = []
     for spec in specs:
         operations.extend(operation_records(spec))
+    title = page_title(html)
+    path = unquote(urlparse(url).path).strip("/")
+    publisher = path.split("/", 1)[0] if "/" in path else ""
     model_ids = set()
     for operation in operations:
         model_ids |= find_model_ids(operation)
     model_ids |= find_model_ids(useful_guides(chunks))
-    path = unquote(urlparse(url).path).strip("/")
     if "/" in path:
         # URL slug hanya fallback; model ID request tetap diprioritaskan.
         model_ids.add(path)
+    # Drop cross-contaminated / staging / HuggingFace-style IDs that do not
+    # belong to this page's publisher, so model_ids stays authoritative.
+    model_ids = {mid for mid in model_ids if _valid_model_id(mid, publisher)}
+    # Collapse casing-only duplicates (keep the canonical lowercase/slug form).
+    model_ids = set(_dedupe_model_ids(model_ids, path))
     record = {
-        "build_url": url, "build_path": path, "title": page_title(html),
+        "build_url": url, "build_path": path, "title": title,
         "description": html_meta(html, "description"), "operations": operations,
         "guides": useful_guides(chunks), "model_ids": sorted(model_ids),
         "has_openapi": bool(specs), "page_bytes": len(html),
+        "page_type": classify_page_type(title, bool(specs), operations),
     }
     record["modalities"] = infer_modality(record)
     return record
@@ -246,17 +322,35 @@ def sitemap_candidates(timeout: int) -> list[str]:
     response = requests.get(f"{BUILD}/sitemap.xml", timeout=timeout)
     response.raise_for_status()
     root = ET.fromstring(response.content)
-    urls = []
-    excluded = {"api", "modelcard", "deploy", "projects", "blueprintcard"}
+    # Sub-page suffixes that hang off a model/blueprint base page.
+    sub_pages = {"api", "modelcard", "deploy", "projects", "blueprintcard"}
     excluded_publishers = {"explore", "station", "spark", "models", "blueprints", "search", "internal"}
+    bases: dict[str, None] = {}  # insertion-ordered, deduplicated
     for node in root.iter():
         if not node.tag.endswith("loc") or not node.text:
             continue
         url = node.text.strip().replace("\\_", "_")
         parts = [p for p in urlparse(url).path.split("/") if p]
-        if len(parts) == 2 and parts[0] not in excluded_publishers and parts[1] not in excluded:
-            urls.append(url.rstrip("/"))
-    return list(dict.fromkeys(urls))
+        if not parts or parts[0] in excluded_publishers:
+            continue
+        if len(parts) == 2:
+            # Direct publisher/slug page (e.g. nvidia/llama-3_1-nemotron-...).
+            if parts[1] in sub_pages:
+                continue
+            base = parts[0] + "/" + parts[1]
+        elif len(parts) == 3:
+            # Sub-page of a model/blueprint (e.g. nvidia/foo/modelcard,
+            # nvidia/bar/deploy, baz/qux/blueprintcard). Derive its base so a
+            # catalog entry is still discovered even if its index page is ever
+            # omitted from the sitemap while its sub-pages remain.
+            if parts[2] not in sub_pages or parts[1] in sub_pages:
+                continue
+            base = parts[0] + "/" + parts[1]
+        else:
+            continue
+        if base not in bases:
+            bases[base] = None
+    return [f"{BUILD}/{b}" for b in bases]
 
 
 def api_models(api_key: str, timeout: int) -> list[dict]:
@@ -287,9 +381,18 @@ def fetch_build_pages(urls: list[str], workers: int, timeout: int) -> tuple[list
             url = futures[future]
             try:
                 record = future.result()
-                # Halaman 404 Next.js sering HTTP 200 tetapi tidak punya artifact.
-                if record["has_openapi"] or record["guides"] or "Model by" in (record["title"] or ""):
+                # Retain every genuine catalog page (inference models AND
+                # blueprints). Only drop Next.js placeholder/soft-404 pages that
+                # return HTTP 200 but carry none of: OpenAPI spec, operations,
+                # guides, or a "Model by"/"Blueprint by" title. Nothing real is
+                # silently discarded anymore.
+                title = record["title"] or ""
+                if (record["has_openapi"] or record["operations"]
+                        or record["guides"] or "Model by" in title
+                        or "Blueprint by" in title):
                     records.append(record)
+                else:
+                    errors.append({"url": url, "error": "empty-or-soft-404 page (no OpenAPI, operations, guides, or catalog title)"})
             except Exception as exc:
                 errors.append({"url": url, "error": f"{type(exc).__name__}: {exc}"})
             if number % 25 == 0:
@@ -339,9 +442,13 @@ def merge(api_items: list[dict], pages: list[dict]) -> dict:
             "status": "api+build" if matches else "api-only/legacy-or-unlisted",
             "fallback": None if matches else fallback_for_model(model_id),
         })
+    model_pages = [p for p in pages if p.get("page_type") != "blueprint"]
+    blueprint_pages = [p for p in pages if p.get("page_type") == "blueprint"]
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "hosted_api_count": len(api_ids), "build_page_count": len(pages),
+        "build_model_count": len(model_pages),
+        "build_blueprint_count": len(blueprint_pages),
         "hosted_models": api_records, "build_pages": sorted(pages, key=lambda x: x["build_path"]),
     }
 
@@ -356,7 +463,9 @@ def markdown(data: dict) -> str:
         "# NVIDIA NIM + </>Build — Comprehensive How-to-use Catalog", "",
         f"> Generated: {data['generated_at']}  ",
         f"> Hosted `/v1/models`: **{data['hosted_api_count']}** model  ",
-        f"> Build pages extracted: **{data['build_page_count']}**  ",
+        f"> Build pages extracted: **{data['build_page_count']}** "
+        f"(models: **{data.get('build_model_count', '?')}**, "
+        f"blueprints: **{data.get('build_blueprint_count', '?')}**)  ",
         "> No inference request was executed.", "",
         "## Why the counts differ", "",
         "`/v1/models` is the inventory served by the hosted OpenAI-compatible gateway. "
@@ -369,7 +478,8 @@ def markdown(data: dict) -> str:
         links = ", ".join(f"[Build]({x})" for x in item["build_matches"]) or item["status"]
         lines.append(f"| {i} | `{item['id']}` | {links} |")
     lines += ["", "## Build catalog and exact usage", ""]
-    for i, page in enumerate(data["build_pages"], 1):
+    model_pages = [p for p in data["build_pages"] if p.get("page_type") != "blueprint"]
+    for i, page in enumerate(model_pages, 1):
         lines += [f"### {i}. `{page['build_path']}`", "", f"- Build: {page['build_url']}",
                   f"- Modalities: {', '.join(page['modalities'])}",
                   f"- Request model ID(s): {', '.join('`'+x+'`' for x in page['model_ids'])}", ""]
@@ -420,6 +530,19 @@ def markdown(data: dict) -> str:
                     fence = "````" if "```" in text else "```"
                     lines += [f"{fence}{guide['language']}", text, fence, ""]
         lines += ["---", ""]
+    blueprint_pages = [p for p in data["build_pages"] if p.get("page_type") == "blueprint"]
+    if blueprint_pages:
+        lines += ["## NVIDIA AI Blueprints (agentic workflows)", "",
+                  "Blueprints are multi-step reference workflows built on top of NIM models. "
+                  "They are catalog entries on build.nvidia.com but do not expose a single "
+                  "inference endpoint, so they carry no cURL example here. Deploy them via the "
+                  "Build blueprint card / NVIDIA AgentBlueprints.", ""]
+        for i, page in enumerate(blueprint_pages, 1):
+            lines += [f"### {i}. `{page['build_path']}`", "", f"- Build: {page['build_url']}",
+                      f"- {page.get('title') or ''}",
+                      f"- Modalities: {', '.join(page['modalities'])}",
+                      f"- Catalog ID(s): {', '.join('`'+x+'`' for x in page['model_ids']) or '-'}", "",
+                      "---", ""]
     api_only = [x for x in data["hosted_models"] if not x["build_matches"]]
     if api_only:
         lines += ["## Hosted IDs without a matched current Build page", "",
