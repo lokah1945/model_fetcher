@@ -2,6 +2,44 @@
 
 The external agent review was reconciled with live evidence and incorporated as follows.
 
+## 2026-07-22 (session 3) — Live-verification deep audit (audit_catalog.py)
+
+A full key-based strict pipeline run (`build → ingest_gateway → verify → grpc
+→ upstreams → finalize → export → unified → strict → validate`) surfaced two
+runtime defects in the live-test path. Both fixed and verified against the real
+API; final state: Build=143, gateway=118, union=195, **50 live-verified**,
+`ALL CHECKS PASSED` (all 20+ checks incl. strict-DB invariants).
+
+### Fixed
+
+- **`verify` was not resumable.** The live-test loop tests every free-endpoint
+  model sequentially under an RPM cap, so a full run is long; an interruption
+  (timeout, CI limit, network drop) forced a full restart that re-spent API
+  credit on already-tested models. `verify` now takes `--resume`, which skips
+  any model that already has a verification row, so an interrupted strict run
+  can be continued in place. Skips are reported in the summary as
+  `_resumed_skipped`.
+- **False `invalid_request` for text-only models with list-form examples.**
+  `smoke_payload` forwarded the Build example's `content` verbatim; when that
+  was a text-only list (`[{"type":"text","text":...}]`) but the hosted endpoint
+  only accepts a plain string (e.g. `upstage/solar-10_7b-instruct`), the smoke
+  test got HTTP 400 and mislabeled a working model as broken. Content lists are
+  now flattened to a plain string unless they carry an image (true multimodal).
+  Verified: `upstage/solar-10_7b-instruct` 400 → **200 verified_working**.
+
+### Investigated (not code bugs — recorded faithfully)
+
+- `mistralai/mixtral-8x7b-instruct-v0.1` HTTP 400 "DEGRADED function" — served
+  ID is correct and present in `/v1/models`; the function is server-side
+  degraded at audit time.
+- `moonshotai/kimi-k2.6` HTTP 404 "Not found for account" — present in
+  `/v1/models` but not entitled to this account.
+- `nvidia/cosmos-transfer2_5-2b` endpoint path `/cosmos/nvidia/cosmos-transfer1-7b`
+  — taken verbatim from NVIDIA's own OpenAPI spec; the model 404s on the hosted
+  endpoint and stays out of the strict/working exports.
+- All 52 gateway-only IDs returned 404 on their inferred endpoint family,
+  confirming the existing policy (gateway presence ≠ proof of a served op).
+
 ## 2026-07-22 (session 2) — All-model fetch correctness (audit_catalog.py, ingest_gateway.py, nvidia_build_catalog_scraper.py)
 
 A re-audit against the live `build.nvidia.com` and `integrate.api.nvidia.com/v1/models`

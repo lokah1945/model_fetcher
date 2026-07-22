@@ -5,8 +5,10 @@ DB       ?= data/active_nvidia_nim.sqlite3
 WORKERS  ?= 16
 RPM      ?= 20
 TIMEOUT  ?= 60
+VERIFY_TIMEOUT ?= 120
+VERIFY_RESUME ?= 0
 
-.PHONY: help venv install build upstreams finalize export unified strict validate service clean ci-local
+.PHONY: help venv install build verify upstreams finalize export unified strict validate service clean ci-local
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*##"; printf "Usage: make \033[36m<target>\033[0m\n\n"} \
@@ -20,6 +22,10 @@ install: ## Install dependencies into the active env
 
 build: ## Discover + parse active Build models into the SQLite DB (no API key)
 	python audit_catalog.py --database "$(DB)" build --workers "$(WORKERS)" --timeout "$(TIMEOUT)"
+
+verify: ## Live-test free-endpoint models (needs NVIDIA_API_KEY; VERIFY_RESUME=1 to continue)
+	@if [ "$(VERIFY_RESUME)" = "1" ]; then RESUME=--resume; else RESUME=; fi; \
+	python audit_catalog.py --database "$(DB)" verify $$RESUME --rpm "$(RPM)" --timeout "$(VERIFY_TIMEOUT)"
 
 upstreams: ## Cross-check stored endpoints against official Build/docs upstreams
 	python audit_upstreams.py --database "$(DB)" --output exports --workers "$(WORKERS)" --timeout "$(TIMEOUT)"

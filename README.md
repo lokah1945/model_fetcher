@@ -46,6 +46,13 @@ export NVIDIA_API_KEY='nvapi-...'
 python audit_catalog.py --database data/active_nvidia_nim.sqlite3 verify --rpm 20 --timeout 120
 ```
 
+The live-test loop runs under the RPM cap, so a full pass can take a while. To
+**resume an interrupted run** (skip models already tested, no re-spent credit):
+
+```bash
+python audit_catalog.py --database data/active_nvidia_nim.sqlite3 verify --resume --rpm 20 --timeout 120
+```
+
 One Build catalog ID:
 
 ```bash

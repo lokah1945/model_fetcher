@@ -536,9 +536,20 @@ def smoke_payload(model,op):
     if not isinstance(base.get("messages"),list):base["messages"]=[{"role":"user","content":"Reply OK"}]
     # Keep model-specific fields (labels, tools, chat_template_kwargs) from the
     # official Build example. Minimize only token count and plain text prompt.
+    # Some text-only models ship a Build example whose content is a list of
+    # text parts ([{"type":"text","text":...}]) but their hosted endpoint only
+    # accepts a plain string and 400s on the list form (e.g. upstage/solar).
+    # Flatten text-only lists to a string; keep the list only when it carries
+    # an image (true multimodal), so the smoke payload stays valid either way.
     for msg in base["messages"]:
-        if isinstance(msg,dict) and msg.get("role")=="user" and isinstance(msg.get("content"),str):
-            msg["content"]="Reply OK"
+        if isinstance(msg,dict) and msg.get("role")=="user":
+            c=msg.get("content")
+            if isinstance(c,str):
+                msg["content"]="Reply OK"
+            elif isinstance(c,list):
+                has_image=any(isinstance(p,dict) and p.get("type")=="image_url" for p in c)
+                if not has_image:
+                    msg["content"]="Reply OK"
     def replace_media(x):
         if isinstance(x,dict):return {k:replace_media(v) for k,v in x.items()}
         if isinstance(x,list):return [replace_media(v) for v in x]
@@ -561,6 +572,11 @@ def verify(args):
     if args.rpm <= 0:raise SystemExit("--rpm must be greater than zero")
     if args.timeout <= 0:raise SystemExit("--timeout must be greater than zero")
     db=db_open(args.database)
+    # --resume: continue an interrupted live-test run by skipping models that
+    # already have a verification row. Keeps the strict pipeline idempotent
+    # across long sessions without re-spending API credit on completed models.
+    resume=getattr(args,"resume",False)
+    already={r["catalog_id"] for r in db.execute("select distinct catalog_id from verification")} if resume else set()
     if getattr(args,"model",None):
         models=db.execute("select * from models where free_endpoint=1 and catalog_id=? order by catalog_id",(args.model,)).fetchall()
     else:
@@ -568,6 +584,8 @@ def verify(args):
     interval=60/args.rpm;last=0.;headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"};s=requests.Session()
     counts={}
     for i,m in enumerate(models,1):
+        if m["catalog_id"] in already:
+            counts["_resumed_skipped"]=counts.get("_resumed_skipped",0)+1;continue
         ops=db.execute("select * from operations where catalog_id=? order by case when path in ('/chat/completions','/completions','/embeddings','/ranking') then 0 else 1 end",(m["catalog_id"],)).fetchall();op=ops[0] if ops else None
         if not op:status="no_operation";payload=None;reason="No operation"
         else:payload,reason=smoke_payload(m,op);status="not_tested" if reason else "pending"
@@ -658,7 +676,7 @@ def run_all(args):
 def main():
     p=argparse.ArgumentParser();p.add_argument("--database",default="data/active_nvidia_nim.sqlite3");sp=p.add_subparsers(dest="cmd",required=True)
     b=sp.add_parser("build");b.add_argument("--workers",type=int,default=16);b.add_argument("--timeout",type=int,default=60);b.set_defaults(fn=build_db)
-    v=sp.add_parser("verify");v.add_argument("--rpm",type=float,default=20);v.add_argument("--timeout",type=int,default=120);v.add_argument("--model",help="Build catalog ID to test");v.set_defaults(fn=verify)
+    v=sp.add_parser("verify");v.add_argument("--rpm",type=float,default=20);v.add_argument("--timeout",type=int,default=120);v.add_argument("--model",help="Build catalog ID to test");v.add_argument("--resume",action="store_true",help="Skip models that already have a verification row (continue an interrupted run)");v.set_defaults(fn=verify)
     e=sp.add_parser("export");e.add_argument("--output",default="exports");e.set_defaults(fn=export)
     a=sp.add_parser("all");a.add_argument("--workers",type=int,default=16);a.add_argument("--rpm",type=float,default=20);a.add_argument("--timeout",type=int,default=120,help="compatibility/default timeout");a.add_argument("--build-timeout",type=int,default=60);a.add_argument("--verify-timeout",type=int,default=240);a.add_argument("--output",default="exports");a.set_defaults(fn=run_all)
     x=p.parse_args();Path(x.database).parent.mkdir(parents=True,exist_ok=True);x.fn(x)
