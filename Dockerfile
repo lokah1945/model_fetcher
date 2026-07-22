@@ -9,12 +9,12 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install runtime dependencies only.
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Install runtime dependencies (catalog API + MCP server).
+COPY requirements.txt requirements-mcp.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-mcp.txt
 
 # Application code.
-COPY catalog_service.py ./
+COPY catalog_service.py catalog_queries.py mcp_server.py ./
 COPY audit_catalog.py nvidia_build_catalog_scraper.py ./
 
 # The SQLite catalog is provided at runtime via a volume mount.

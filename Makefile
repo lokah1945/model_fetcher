@@ -8,7 +8,7 @@ TIMEOUT  ?= 60
 VERIFY_TIMEOUT ?= 120
 VERIFY_RESUME ?= 0
 
-.PHONY: help venv install test build verify upstreams finalize export unified strict validate service image clean ci-local
+.PHONY: help venv install test build verify upstreams finalize export unified strict validate service mcp mcp-http image clean ci-local
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*##"; printf "Usage: make \033[36m<target>\033[0m\n\n"} \
@@ -18,7 +18,7 @@ venv: ## Create .venv
 	python -m venv .venv
 
 install: ## Install dependencies into the active env
-	pip install -r requirements.txt -r requirements-dev.txt
+	pip install -r requirements.txt -r requirements-dev.txt -r requirements-mcp.txt
 
 test: ## Run the pytest unit suite (no network/API key needed)
 	python -m pytest tests/ -q
@@ -52,6 +52,12 @@ catalog: build upstreams finalize export unified validate ## Full key-less pipel
 
 service: ## Run the read-only catalog HTTP API on 127.0.0.1:8787
 	python catalog_service.py --database "$(DB)"
+
+mcp: ## Run the MCP server over stdio (for Claude Desktop / Claude Code)
+	python mcp_server.py --database "$(DB)"
+
+mcp-http: ## Run the MCP server over Streamable HTTP on 127.0.0.1:8788
+	python mcp_server.py --database "$(DB)" --transport http --port 8788
 
 image: ## Build the catalog_service Docker image (serve data/ read-only)
 	docker build -t nvidia-nim-catalog .

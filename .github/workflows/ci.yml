@@ -33,7 +33,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-dev.txt
+          pip install -r requirements.txt -r requirements-dev.txt -r requirements-mcp.txt
 
       - name: Run unit tests
         run: |
@@ -41,7 +41,7 @@ jobs:
 
       - name: Import sanity check (all modules)
         run: |
-          python -c "import nvidia_build_catalog_scraper, audit_catalog, ingest_gateway, audit_grpc_health, audit_upstreams, finalize_audit, export_unified, export_strict, validate_project, catalog_service; print('all modules import OK')"
+          python -c "import nvidia_build_catalog_scraper, audit_catalog, ingest_gateway, audit_grpc_health, audit_upstreams, finalize_audit, export_unified, export_strict, validate_project, catalog_service, catalog_queries, mcp_server; print('all modules import OK')"
 
       - name: Run key-less catalog pipeline
         env:

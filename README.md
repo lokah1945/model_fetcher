@@ -72,10 +72,12 @@ Set `NIM_VERIFY=1` only when live tests and credit use are intended.
 The same pipeline is available as Make targets (`make help` for the full list):
 
 ```bash
-make install      # pip install -r requirements.txt -r requirements-dev.txt
+make install      # pip install -r requirements.txt -r requirements-dev.txt -r requirements-mcp.txt
 make test         # pytest unit suite (no network/API key needed)
 make catalog      # full key-less pipeline: build -> upstreams -> finalize -> export -> unified -> validate
 make service      # read-only catalog HTTP API on 127.0.0.1:8787
+make mcp          # MCP server over stdio (Claude Desktop / Claude Code)
+make mcp-http     # MCP server over Streamable HTTP on 127.0.0.1:8788
 make image        # build the catalog_service Docker image
 make ci-local     # reproduce the CI key-less pipeline locally
 ```
@@ -105,6 +107,102 @@ make catalog                                   # build data/active_nvidia_nim.sq
 docker build -t nvidia-nim-catalog .
 docker run -p 8787:8787 -v "$PWD/data:/app/data:ro" nvidia-nim-catalog
 ```
+
+## MCP server
+
+`mcp_server.py` exposes the catalog as a **Model Context Protocol** server, so
+MCP clients (Claude Desktop, Claude Code, Cursor, IDEs) can discover models,
+read served IDs/endpoints, and get runnable cURL/Node.js examples on demand —
+no copy-pasting from build.nvidia.com. It is a read-only adapter over the same
+shared query layer (`catalog_queries.py`) as the HTTP API, so both transports
+behave identically. Build the catalog first (`make catalog`), then run the
+server.
+
+Install the MCP dependency (extra):
+
+```bash
+pip install -r requirements-mcp.txt   # adds the `mcp` SDK
+```
+
+Run (the server reads `data/active_nvidia_nim.sqlite3` read-only):
+
+```bash
+make mcp           # stdio transport (default; for Claude Desktop / Claude Code)
+make mcp-http      # Streamable HTTP transport on http://127.0.0.1:8788
+# or explicitly:
+python mcp_server.py --database data/active_nvidia_nim.sqlite3                      # stdio
+python mcp_server.py --database data/active_nvidia_nim.sqlite3 --transport http --port 8788
+```
+
+### Connect from Claude Desktop (stdio)
+
+Add an entry to `claude_desktop_config.json` (Settings → Developer → Edit Config).
+Use the **absolute** path to the repo and (if needed) the absolute path to your
+Python interpreter:
+
+```jsonc
+{
+  "mcpServers": {
+    "nim-catalog": {
+      "command": "python",
+      "args": ["/absolute/path/to/nvidia-nim_model_fetcher/mcp_server.py",
+               "--database", "/absolute/path/to/nvidia-nim_model_fetcher/data/active_nvidia_nim.sqlite3"]
+    }
+  }
+}
+```
+
+### Connect from Claude Code (`.mcp.json` in the project root)
+
+```jsonc
+{
+  "mcpServers": {
+    "nim-catalog": {
+      "command": "python",
+      "args": ["mcp_server.py", "--database", "data/active_nvidia_nim.sqlite3"]
+    }
+  }
+}
+```
+
+### Inspect interactively
+
+```bash
+mcp dev mcp_server.py        # opens the MCP Inspector UI
+```
+
+### What the server exposes
+
+**Tools** (the assistant calls these):
+
+| Tool | Description |
+|---|---|
+| `search_models` | Search by text/modality/tier; filters for `working_only`/`free_only`. |
+| `get_model` | Full detail: served_id, operations, endpoints, examples. |
+| `get_usage_example` | Runnable cURL / Node.js code for a model. |
+| `get_endpoints` | Every endpoint with host, transport, and auth requirement. |
+| `recommend_models` | Steers to `live_inference_verified` models for production. |
+| `get_stats` | Catalog counts, per-tier breakdown, last build time. |
+| `list_tiers` | Verification tiers with counts and guarantees. |
+
+**Resources** (URI-addressable): `nim://stats`, `nim://models`, `nim://tiers`,
+`nim://models/{publisher}/{slug}` (full model), and
+`nim://models/{publisher}/{slug}/{language}` (a code example). The catalog id is
+`publisher/slug`; because it contains a slash, the template splits it into two
+segments — e.g. `nim://models/meta/llama-3.1-8b-instruct/curl`.
+
+**Prompt**: `use_nim_model(catalog_id, task)` returns a ready-to-run integration
+plan.
+
+### Notes
+
+- The server is **read-only**; it never writes and never runs the build pipeline.
+  Refresh the catalog by rebuilding the DB on a schedule (`make catalog` /
+  CI). `get_stats` reports the last build time so freshness is transparent.
+- `recommend_models` defaults to `production_only=true`, returning only models
+  that actually responded over HTTP — set it `false` to also see official
+  downloadable/specialized models, clearly tagged.
+- A missing database returns a clear startup error rather than failing silently.
 
 For a complete strict rebuild, including the gateway and gRPC stages:
 

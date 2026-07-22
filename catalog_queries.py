@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Shared, read-only query layer over the NIM catalog SQLite database.
+
+This is the single source of truth for catalog lookups. Both the HTTP API
+(catalog_service.py) and the MCP server (mcp_server.py) call these functions so
+behavior stays identical across transports. Everything here is read-only and
+network-free, which makes it fast, deterministic, and unit-testable.
+
+A "catalog_id" is publisher/slug (e.g. ``meta/llama-3.1-8b-instruct``).
+Verification tiers come from the ``model_audit`` table populated by
+finalize_audit.py (live_inference_verified / official_contract_downloadable /
+official_contract_specialized_transport / official_contract_unverified /
+live_test_failed).
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+DEFAULT_DB = str(Path(__file__).parent / "data" / "active_nvidia_nim.sqlite3")
+
+# Tiers that are safe to recommend for hosted production use without extra steps.
+HOST_READY_TIERS = {"live_inference_verified"}
+
+# Auth hint per upstream host, used to make endpoint advice self-contained.
+_AUTH_FOR_HOST = {
+    "integrate.api.nvidia.com": "Authorization: Bearer $NVIDIA_API_KEY",
+    "ai.api.nvidia.com": "Authorization: Bearer $NVIDIA_API_KEY",
+    "health.api.nvidia.com": "Authorization: Bearer $NVIDIA_API_KEY",
+    "optimize.api.nvidia.com": "Authorization: Bearer $NVIDIA_API_KEY",
+    "climate.api.nvidia.com": "Authorization: Bearer $NVIDIA_API_KEY",
+    "localhost": "Self-hosted NIM; no hosted Bearer token by default",
+}
+
+
+def open_db(path: str = DEFAULT_DB) -> sqlite3.Connection:
+    """Open the catalog read-only. Raises FileNotFoundError if the DB is absent."""
+    p = Path(path)
+    if not p.exists():
+        raise FileNotFoundError(
+            f"Catalog database not found at {path}. Run the build pipeline first: "
+            "`python audit_catalog.py --database {path} build` or `make catalog`."
+        )
+    conn = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def _loads(value: Any, default: Any) -> Any:
+    if not value:
+        return default
+    try:
+        return json.loads(value)
+    except (json.JSONDecodeError, TypeError):
+        return default
+
+
+def _host(url: str) -> str:
+    try:
+        from urllib.parse import urlparse
+        h = urlparse(url).hostname
+        return h or ""
+    except Exception:
+        return ""
+
+
+def _table_exists(db: sqlite3.Connection, name: str) -> bool:
+    row = db.execute(
+        "select 1 from sqlite_master where type in ('table','view') and name=?", (name,)
+    ).fetchone()
+    return row is not None
+
+
+def shape_summary(row: sqlite3.Row) -> dict:
+    """Compact, JSON-safe summary of a model (no nested operations/examples)."""
+    return {
+        "catalog_id": row["catalog_id"],
+        "served_model_id": row["served_model_id"],
+        "publisher": row["publisher"],
+        "title": row["title"],
+        "description": (row["description"] or "").strip()[:280],
+        "modalities": _loads(row["modalities_json"], []),
+        "availability": _loads(row["nim_types_json"], []),
+        "live_status": row["live_status"],
+        "verification_tier": row["verification_tier"] if "verification_tier" in row.keys() else None,
+        "working_eligible": bool(row["working_eligible"]) if "working_eligible" in row.keys() else False,
+        "free_endpoint": bool(row["free_endpoint"]),
+        "downloadable": bool(row["downloadable"]),
+        "build_url": row["build_url"],
+    }
+
+
+def stats(db: sqlite3.Connection) -> dict:
+    """High-level catalog counts and per-tier breakdown."""
+    out: dict[str, Any] = {"active": 0, "working": 0, "tiers": {}}
+    if not _table_exists(db, "models"):
+        return out
+    out["active"] = db.execute("select count(*) from models").fetchone()[0]
+    if _table_exists(db, "model_audit"):
+        out["working"] = db.execute(
+            "select count(*) from model_audit where working_eligible=1"
+        ).fetchone()[0]
+        out["tiers"] = {
+            r[0]: r[1]
+            for r in db.execute(
+                "select verification_tier, count(*) from model_audit group by 1"
+            )
+        }
+    out["generated_from"] = _latest_run(db)
+    return out
+
+
+def _latest_run(db: sqlite3.Connection) -> dict | None:
+    if not _table_exists(db, "audit_runs"):
+        return None
+    row = db.execute(
+        "select finished_at, index_total, active_total from audit_runs "
+        "where status='ok' order by id desc limit 1"
+    ).fetchone()
+    if not row:
+        return None
+    return {"finished_at": row["finished_at"], "index_total": row["index_total"],
+            "active_total": row["active_total"]}
+
+
+def _models_join(db: sqlite3.Connection, where: str, params: list, limit: int) -> list:
+    has_audit = _table_exists(db, "model_audit")
+    cols = ("m.catalog_id,m.served_model_id,m.publisher,m.title,m.description,"
+            "m.modalities_json,m.nim_types_json,m.live_status,m.free_endpoint,"
+            "m.downloadable,m.build_url")
+    if has_audit:
+        sql = (f"select {cols},a.verification_tier,a.working_eligible "
+               "from models m left join model_audit a on a.catalog_id=m.catalog_id "
+               f"where {where} order by m.catalog_id limit ?")
+    else:
+        sql = (f"select {cols},NULL as verification_tier,0 as working_eligible "
+               f"from models m where {where} order by m.catalog_id limit ?")
+    return [shape_summary(r) for r in db.execute(sql, [*params, int(limit)])]
+
+
+def search_models(
+    db: sqlite3.Connection,
+    query: str | None = None,
+    modality: str | None = None,
+    tier: str | None = None,
+    working_only: bool = False,
+    free_only: bool = False,
+    limit: int = 50,
+) -> list[dict]:
+    """Search active models with optional filters. Empty filters = all models."""
+    clauses: list[str] = []
+    params: list[Any] = []
+    if query:
+        clauses.append("(m.catalog_id like ? or m.title like ? or m.description like ?)")
+        q = f"%{query}%"
+        params += [q, q, q]
+    if modality:
+        clauses.append("lower(m.modalities_json) like ?")
+        params.append(f'%"{modality.lower()}"%')
+    if free_only:
+        clauses.append("m.free_endpoint=1")
+    if tier or working_only:
+        if not _table_exists(db, "model_audit"):
+            # Nothing matches a tier/working filter when audit data is absent.
+            return []
+        if tier:
+            clauses.append("a.verification_tier=?")
+            params.append(tier)
+        if working_only:
+            clauses.append("a.working_eligible=1")
+    where = " and ".join(clauses) if clauses else "1=1"
+    return _models_join(db, where, params, max(1, min(limit, 500)))
+
+
+def get_model(db: sqlite3.Connection, catalog_id: str) -> dict | None:
+    """Full model detail including operations and runnable examples."""
+    has_audit = _table_exists(db, "model_audit")
+    if has_audit:
+        row = db.execute(
+            "select m.*,a.verification_tier,a.working_eligible,a.runtime_scope,"
+            "a.failure_reason,a.api_reference_url "
+            "from models m left join model_audit a on a.catalog_id=m.catalog_id "
+            "where m.catalog_id=?", (catalog_id,)
+        ).fetchone()
+    else:
+        row = db.execute("select * from models where catalog_id=?", (catalog_id,)).fetchone()
+    if not row:
+        return None
+    return {
+        "catalog_id": row["catalog_id"],
+        "served_model_id": row["served_model_id"],
+        "publisher": row["publisher"],
+        "name": row["name"],
+        "title": row["title"],
+        "description": row["description"],
+        "modalities": _loads(row["modalities_json"], []),
+        "availability": _loads(row["nim_types_json"], []),
+        "live_status": row["live_status"],
+        "verification_tier": row["verification_tier"] if "verification_tier" in row.keys() else None,
+        "working_eligible": bool(row["working_eligible"]) if "working_eligible" in row.keys() else False,
+        "runtime_scope": row["runtime_scope"] if "runtime_scope" in row.keys() else None,
+        "failure_reason": row["failure_reason"] if "failure_reason" in row.keys() else None,
+        "api_reference_url": row["api_reference_url"] if "api_reference_url" in row.keys() else None,
+        "build_url": row["build_url"],
+        "operations": operations_for(db, catalog_id),
+    }
+
+
+def operations_for(db: sqlite3.Connection, catalog_id: str) -> list[dict]:
+    """All operations for a model, each annotated with runnable examples + auth."""
+    ops = []
+    for o in db.execute(
+        "select * from operations where catalog_id=? order by path", (catalog_id,)
+    ):
+        examples = [
+            {"language": e["language"], "runnable": bool(e["runnable"]), "code": e["code"]}
+            for e in db.execute(
+                "select language,runnable,code from examples where operation_id=? "
+                "order by language", (o["id"],)
+            )
+        ]
+        host = _host(o["endpoint_url"])
+        ops.append({
+            "method": o["method"],
+            "path": o["path"],
+            "endpoint": o["endpoint_url"],
+            "host": host,
+            "transport": o["transport"],
+            "auth": _AUTH_FOR_HOST.get(host, "See official Build/API Reference"),
+            "summary": o["summary"],
+            "request": _loads(o["request_json"], None),
+            "content_types": _loads(o["content_types_json"], []),
+            "runnable": any(e["runnable"] for e in examples),
+            "examples": examples,
+        })
+    return ops
+
+
+def get_usage_example(
+    db: sqlite3.Connection, catalog_id: str, language: str = "curl"
+) -> dict | None:
+    """Return the first runnable example of a language for a model, with context."""
+    language = (language or "curl").lower()
+    lang_map = {"bash": "curl", "sh": "curl", "shell": "curl",
+                "javascript": "node", "js": "node", "typescript": "node",
+                "python": "python", "py": "python"}
+    language = lang_map.get(language, language)
+    if language not in ("curl", "node", "python"):
+        return {"error": f"Unsupported language '{language}'. Use curl, node, or python."}
+    row = db.execute(
+        "select e.code,e.runnable,o.method,o.path,o.endpoint_url,o.transport "
+        "from models m join operations o on o.catalog_id=m.catalog_id "
+        "join examples e on e.operation_id=o.id "
+        "where m.catalog_id=? and e.language=? "
+        "order by e.runnable desc,o.path limit 1", (catalog_id, language)
+    ).fetchone()
+    if not row:
+        return None
+    return {
+        "catalog_id": catalog_id,
+        "language": language,
+        "runnable": bool(row["runnable"]),
+        "endpoint": row["endpoint_url"],
+        "transport": row["transport"],
+        "method": row["method"],
+        "code": row["code"],
+    }
+
+
+def get_endpoints(db: sqlite3.Connection, catalog_id: str) -> list[dict] | None:
+    """Endpoint/transport summary for every operation of a model."""
+    if not db.execute("select 1 from models where catalog_id=?", (catalog_id,)).fetchone():
+        return None
+    out = []
+    for o in operations_for(db, catalog_id):
+        out.append({
+            "method": o["method"], "path": o["path"], "endpoint": o["endpoint"],
+            "host": o["host"], "transport": o["transport"], "auth": o["auth"],
+            "runnable": o["runnable"], "summary": o["summary"],
+        })
+    return out
+
+
+def list_tiers(db: sqlite3.Connection) -> dict:
+    """All verification tiers with their member counts and descriptions."""
+    descriptions = {
+        "live_inference_verified": "Returned HTTP 2xx in a live hosted smoke test; safe for production routing.",
+        "official_contract_downloadable": "Active official NIM; self-hosted (local GPU/container) deployment required.",
+        "official_contract_specialized_transport": "Official contract verified; live testing needs gRPC/media/private access.",
+        "official_contract_partner": "Active partner model; partner credentials/runtime required.",
+        "official_contract_unverified": "Active Build listing; no safe live test completed yet.",
+        "live_test_failed": "Live test returned 4xx/5xx/timeout; kept in audit, excluded from working.",
+    }
+    if not _table_exists(db, "model_audit"):
+        return {"tiers": {}}
+    rows = db.execute(
+        "select verification_tier, count(*) from model_audit group by 1 order by 1"
+    ).fetchall()
+    return {"tiers": {r[0]: {"count": r[1], "description": descriptions.get(r[0], "")}
+                      for r in rows}}
+
+
+def recommend_models(
+    db: sqlite3.Connection,
+    task: str | None = None,
+    modality: str | None = None,
+    production_only: bool = True,
+    limit: int = 10,
+) -> list[dict]:
+    """Recommend models, preferring live-verified ones for production use.
+
+    When ``production_only`` is True, only ``live_inference_verified`` models are
+    returned (these actually responded over HTTP). Set it False to also surface
+    downloadable/specialized official models, clearly tagged.
+    """
+    if production_only:
+        matches = search_models(
+            db, query=task, modality=modality, tier="live_inference_verified", limit=limit
+        )
+        for m in matches:
+            m["note"] = "Live-verified: safe to call over the hosted endpoint."
+        return matches
+    # Broader pool: official models, live-verified ranked first.
+    verified = search_models(db, query=task, modality=modality,
+                             tier="live_inference_verified", limit=limit)
+    others = search_models(db, query=task, modality=modality,
+                           tier="official_contract_downloadable", limit=limit)
+    for m in verified:
+        m["note"] = "Live-verified: safe to call over the hosted endpoint."
+    for m in others:
+        m["note"] = "Official but self-hosted/downloadable; not callable on the hosted endpoint as-is."
+    merged: list[dict] = []
+    seen = set()
+    for m in [*verified, *others]:
+        if m["catalog_id"] in seen:
+            continue
+        seen.add(m["catalog_id"])
+        merged.append(m)
+    return merged[: max(1, min(limit, 100))]

@@ -1,0 +1,143 @@
+"""Unit tests for the shared query layer (catalog_queries.py) over a fixture DB."""
+import catalog_queries as Q
+
+
+def test_open_db_missing_raises():
+    import pytest
+    with pytest.raises(FileNotFoundError):
+        Q.open_db("/no/such/path.sqlite3")
+
+
+def test_stats(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        s = Q.stats(db)
+    finally:
+        db.close()
+    assert s["active"] == 4
+    assert s["working"] == 2  # llama + nv-embed
+    assert s["tiers"]["live_inference_verified"] == 2
+    assert s["generated_from"]["active_total"] == 4
+
+
+def test_search_by_query(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        res = Q.search_models(db, query="llama")
+    finally:
+        db.close()
+    assert len(res) == 1 and res[0]["catalog_id"] == "meta/llama-3.1-8b-instruct"
+
+
+def test_search_by_modality(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        res = Q.search_models(db, modality="embedding")
+    finally:
+        db.close()
+    assert [m["catalog_id"] for m in res] == ["nvidia/nv-embed-v1"]
+
+
+def test_search_tier_filter(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        verified = Q.search_models(db, tier="live_inference_verified")
+        failed = Q.search_models(db, tier="live_test_failed")
+    finally:
+        db.close()
+    assert len(verified) == 2
+    assert [m["catalog_id"] for m in failed] == ["z-ai/glm-5.2"]
+
+
+def test_search_free_only(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        res = Q.search_models(db, free_only=True)
+    finally:
+        db.close()
+    ids = {m["catalog_id"] for m in res}
+    assert "nvidia/nemotron-4-340b" not in ids  # downloadable only, not free
+    assert "meta/llama-3.1-8b-instruct" in ids
+
+
+def test_get_model_full(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        m = Q.get_model(db, "meta/llama-3.1-8b-instruct")
+        missing = Q.get_model(db, "no/such")
+    finally:
+        db.close()
+    assert m["served_model_id"] == "meta/llama-3.1-8b-instruct"
+    assert m["verification_tier"] == "live_inference_verified"
+    assert len(m["operations"]) == 1
+    assert m["operations"][0]["examples"][0]["language"] == "curl"
+    assert m["operations"][0]["auth"].startswith("Authorization: Bearer")
+    assert missing is None
+
+
+def test_get_usage_example(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        curl = Q.get_usage_example(db, "meta/llama-3.1-8b-instruct", "curl")
+        node = Q.get_usage_example(db, "meta/llama-3.1-8b-instruct", "node")
+        bash = Q.get_usage_example(db, "meta/llama-3.1-8b-instruct", "bash")  # alias
+        py = Q.get_usage_example(db, "meta/llama-3.1-8b-instruct", "python")
+        none = Q.get_usage_example(db, "z-ai/glm-5.2", "curl")  # no operations
+        bad = Q.get_usage_example(db, "x/y", "ruby")
+    finally:
+        db.close()
+    assert curl["code"].startswith("curl") and curl["runnable"] is True
+    assert node["language"] == "node"
+    assert bash["language"] == "curl"  # bash aliased to curl
+    assert py is None  # python not stored
+    assert none is None
+    assert bad["error"].startswith("Unsupported")
+
+
+def test_get_endpoints(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        eps = Q.get_endpoints(db, "meta/llama-3.1-8b-instruct")
+        missing = Q.get_endpoints(db, "no/such")
+    finally:
+        db.close()
+    assert missing is None
+    assert eps and eps[0]["host"] == "integrate.api.nvidia.com"
+    assert eps[0]["transport"] == "http-json"
+
+
+def test_list_tiers(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        t = Q.list_tiers(db)
+    finally:
+        db.close()
+    assert "live_inference_verified" in t["tiers"]
+    assert t["tiers"]["live_inference_verified"]["count"] == 2
+    assert "description" in t["tiers"]["live_inference_verified"]
+
+
+def test_recommend_models_production_only(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        prod = Q.recommend_models(db, production_only=True)
+        broad = Q.recommend_models(db, production_only=False, limit=10)
+    finally:
+        db.close()
+    # production_only -> only the 2 live-verified
+    assert {m["catalog_id"] for m in prod} == {"meta/llama-3.1-8b-instruct", "nvidia/nv-embed-v1"}
+    assert all("Live-verified" in m["note"] for m in prod)
+    # broad includes downloadable, tagged as self-hosted
+    dl = [m for m in broad if m["catalog_id"] == "nvidia/nemotron-4-340b"]
+    assert dl and "self-hosted" in dl[0]["note"]
+
+
+def test_shape_summary_parses_json(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        res = Q.search_models(db, query="embed")
+    finally:
+        db.close()
+    m = res[0]
+    assert isinstance(m["modalities"], list) and m["modalities"] == ["embedding"]
+    assert isinstance(m["availability"], list)
