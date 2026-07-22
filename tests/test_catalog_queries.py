@@ -141,3 +141,72 @@ def test_shape_summary_parses_json(catalog_db_path):
     m = res[0]
     assert isinstance(m["modalities"], list) and m["modalities"] == ["embedding"]
     assert isinstance(m["availability"], list)
+
+
+# --- partial build: models exist but model_audit is absent -----------------
+
+_PARTIAL_SCHEMA = """
+CREATE TABLE models(catalog_id TEXT PRIMARY KEY,served_model_id TEXT,publisher TEXT,name TEXT,
+  title TEXT,description TEXT,build_url TEXT,nim_types_json TEXT,labels_json TEXT,
+  attributes_json TEXT,modalities_json TEXT,free_endpoint INTEGER,downloadable INTEGER,
+  partner_endpoint INTEGER,hosted_inventory INTEGER,served_id_source TEXT,live_status TEXT,
+  last_verified_at TEXT,raw_resource_json TEXT);
+CREATE TABLE operations(id TEXT PRIMARY KEY,catalog_id TEXT,method TEXT,path TEXT,
+  endpoint_url TEXT,transport TEXT,summary TEXT,source TEXT,request_json TEXT,content_types_json TEXT);
+CREATE TABLE examples(id INTEGER PRIMARY KEY,operation_id TEXT,language TEXT,runnable INTEGER,code TEXT);
+"""
+
+
+def _build_partial_db(tmp_path):
+    import sqlite3
+    dbp = tmp_path / "partial.sqlite3"
+    db = sqlite3.connect(dbp)
+    db.executescript(_PARTIAL_SCHEMA)
+    db.execute("insert into models values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+               ("meta/llama-3.1-8b-instruct", "meta/llama-3.1-8b-instruct", "meta",
+                "llama-3.1-8b-instruct", "Llama 3.1 8B Model by Meta", "chat", "url",
+                '["Free Endpoint"]', "{}", "{}", '["text/chat"]', 1, 0, 0, 0, "x",
+                "official_free_endpoint_unverified", None, "{}"))
+    db.execute("insert into operations values(?,?,?,?,?,?,?,?,?,?)",
+               ("op1", "meta/llama-3.1-8b-instruct", "POST", "/chat/completions",
+                "https://integrate.api.nvidia.com/v1/chat/completions", "http-json",
+                "Chat", "build", "{}", '["application/json"]'))
+    db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",
+               ("op1", "curl", 1, "curl ..."))
+    db.commit()
+    db.close()
+    return str(dbp)
+
+
+def test_partial_build_stats_warns(tmp_path):
+    p = _build_partial_db(tmp_path)
+    db = Q.open_db(p)
+    try:
+        s = Q.stats(db)
+    finally:
+        db.close()
+    assert s["active"] == 1 and s["audit_populated"] is False
+    assert "warning" in s and "finalize" in s["warning"].lower()
+
+
+def test_partial_build_list_tiers_notes(tmp_path):
+    p = _build_partial_db(tmp_path)
+    db = Q.open_db(p)
+    try:
+        t = Q.list_tiers(db)
+    finally:
+        db.close()
+    assert t["audit_populated"] is False and t["tiers"] == {}
+    assert "note" in t
+
+
+def test_partial_build_recommend_falls_back(tmp_path):
+    p = _build_partial_db(tmp_path)
+    db = Q.open_db(p)
+    try:
+        rec = Q.recommend_models(db, production_only=True)
+    finally:
+        db.close()
+    # Must NOT be empty: it falls back to the free-endpoint model with a note.
+    assert len(rec) == 1 and rec[0]["catalog_id"] == "meta/llama-3.1-8b-instruct"
+    assert "fallback" in rec[0]["note"].lower()

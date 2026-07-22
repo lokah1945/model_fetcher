@@ -202,6 +202,12 @@ plan.
 - `recommend_models` defaults to `production_only=true`, returning only models
   that actually responded over HTTP — set it `false` to also see official
   downloadable/specialized models, clearly tagged.
+- **Partial-build safety:** if the DB was produced by `audit_catalog build`
+  alone (the tiered audit from `finalize_audit.py` not yet run),
+  `get_stats`/`list_tiers` report `audit_populated: false` with a clear warning,
+  and `recommend_models` falls back to free-endpoint models instead of silently
+  returning an empty list. Run `make catalog` (which includes `finalize`) for
+  full tiered data.
 - A missing database returns a clear startup error rather than failing silently.
 
 For a complete strict rebuild, including the gateway and gRPC stages:

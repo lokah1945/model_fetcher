@@ -73,6 +73,19 @@ def _table_exists(db: sqlite3.Connection, name: str) -> bool:
     return row is not None
 
 
+def _audit_populated(db: sqlite3.Connection) -> bool:
+    """True only when the tiered audit (model_audit) table exists and has rows.
+
+    A catalog produced by `audit_catalog build` alone has no model_audit table
+    (finalize_audit.py creates it). Tier/working-eligibility/recommendation
+    queries depend on it, so callers use this to detect a partial build and
+    degrade gracefully instead of silently returning empty results.
+    """
+    return _table_exists(db, "model_audit") and bool(
+        db.execute("select count(*) from model_audit").fetchone()[0]
+    )
+
+
 def shape_summary(row: sqlite3.Row) -> dict:
     """Compact, JSON-safe summary of a model (no nested operations/examples)."""
     return {
@@ -94,11 +107,11 @@ def shape_summary(row: sqlite3.Row) -> dict:
 
 def stats(db: sqlite3.Connection) -> dict:
     """High-level catalog counts and per-tier breakdown."""
-    out: dict[str, Any] = {"active": 0, "working": 0, "tiers": {}}
+    out: dict[str, Any] = {"active": 0, "working": 0, "tiers": {}, "audit_populated": False}
     if not _table_exists(db, "models"):
         return out
     out["active"] = db.execute("select count(*) from models").fetchone()[0]
-    if _table_exists(db, "model_audit"):
+    if _audit_populated(db):
         out["working"] = db.execute(
             "select count(*) from model_audit where working_eligible=1"
         ).fetchone()[0]
@@ -108,6 +121,13 @@ def stats(db: sqlite3.Connection) -> dict:
                 "select verification_tier, count(*) from model_audit group by 1"
             )
         }
+        out["audit_populated"] = True
+    elif out["active"]:
+        # Partial build: models exist but the tiered audit has not been run.
+        out["warning"] = (
+            "Tiered audit not populated. Run finalize_audit.py (or `make catalog`) "
+            "to enable verification tiers, working-eligibility, and recommendations."
+        )
     out["generated_from"] = _latest_run(db)
     return out
 
@@ -293,13 +313,14 @@ def list_tiers(db: sqlite3.Connection) -> dict:
         "official_contract_unverified": "Active Build listing; no safe live test completed yet.",
         "live_test_failed": "Live test returned 4xx/5xx/timeout; kept in audit, excluded from working.",
     }
-    if not _table_exists(db, "model_audit"):
-        return {"tiers": {}}
+    if not _audit_populated(db):
+        return {"tiers": {}, "audit_populated": False,
+                "note": "Tiered audit not populated. Run finalize_audit.py (or `make catalog`) to compute tiers."}
     rows = db.execute(
         "select verification_tier, count(*) from model_audit group by 1 order by 1"
     ).fetchall()
     return {"tiers": {r[0]: {"count": r[1], "description": descriptions.get(r[0], "")}
-                      for r in rows}}
+                      for r in rows}, "audit_populated": True}
 
 
 def recommend_models(
@@ -314,23 +335,48 @@ def recommend_models(
     When ``production_only`` is True, only ``live_inference_verified`` models are
     returned (these actually responded over HTTP). Set it False to also surface
     downloadable/specialized official models, clearly tagged.
+
+    If the tiered audit has not been run yet (partial build), tier-based matches
+    are impossible, so this degrades to free-endpoint models with an explicit
+    note rather than returning an empty list that looks like "no models exist".
     """
+    populated = _audit_populated(db)
+
+    def _fallback(reason_note: str) -> list[dict]:
+        fb = search_models(db, query=task, modality=modality, free_only=True, limit=limit)
+        for m in fb:
+            m["note"] = reason_note
+        return fb
+
     if production_only:
         matches = search_models(
             db, query=task, modality=modality, tier="live_inference_verified", limit=limit
         )
-        for m in matches:
+        if matches:
+            for m in matches:
+                m["note"] = "Live-verified: safe to call over the hosted endpoint."
+            return matches
+        if not populated:
+            return _fallback(
+                "Tiered audit not run yet; free-endpoint fallback. Run `make catalog` "
+                "for live-verified production recommendations."
+            )
+        return []  # audit populated but none verified (legitimately empty)
+
+    # production_only=False: prefer verified, then downloadable official.
+    if populated:
+        verified = search_models(db, query=task, modality=modality,
+                                 tier="live_inference_verified", limit=limit)
+        others = search_models(db, query=task, modality=modality,
+                               tier="official_contract_downloadable", limit=limit)
+        for m in verified:
             m["note"] = "Live-verified: safe to call over the hosted endpoint."
-        return matches
-    # Broader pool: official models, live-verified ranked first.
-    verified = search_models(db, query=task, modality=modality,
-                             tier="live_inference_verified", limit=limit)
-    others = search_models(db, query=task, modality=modality,
-                           tier="official_contract_downloadable", limit=limit)
-    for m in verified:
-        m["note"] = "Live-verified: safe to call over the hosted endpoint."
-    for m in others:
-        m["note"] = "Official but self-hosted/downloadable; not callable on the hosted endpoint as-is."
+        for m in others:
+            m["note"] = "Official but self-hosted/downloadable; not callable on the hosted endpoint as-is."
+    else:
+        return _fallback(
+            "Tiered audit not run yet; free-endpoint fallback. Run `make catalog` for tiered recommendations."
+        )
     merged: list[dict] = []
     seen = set()
     for m in [*verified, *others]:
