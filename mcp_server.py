@@ -39,12 +39,24 @@ from typing import Annotated
 from mcp.server.fastmcp import FastMCP
 
 import catalog_queries as Q
+from version import __version__
 
 # Resolved from --database at startup; every call reopens read-only so a
 # rebuilt catalog is picked up without restarting the server.
 _DB_PATH: str = Q.DEFAULT_DB
 
-mcp = FastMCP("nim-model-catalog")
+mcp = FastMCP(
+    "nim-model-catalog",
+    instructions=(
+        f"AI Model Catalog v{__version__}: audited NVIDIA NIM catalog plus "
+        "multi-provider model listings (OpenRouter, Nous Portal, opencode Zen, "
+        "Blackbox AI, Vercel AI Gateway) fetched from official sources. "
+        "Use search_models/get_model for NVIDIA NIM (always 100% free to call "
+        "with an NVIDIA API key); use list_providers/search_provider_models/"
+        "get_provider_model for the other providers. When the server runs with "
+        "FREE_ONLY=yes, provider results only contain free models."
+    ),
+)
 
 
 def _db():
@@ -223,6 +235,7 @@ def get_stats() -> str:
         s = Q.stats(db)
     finally:
         db.close()
+    s["server_version"] = __version__
     return json.dumps(s, ensure_ascii=False, indent=2)
 
 
