@@ -77,6 +77,8 @@ def build_fixture_db(dbp: str) -> str:
                (oid, "curl", 1, "curl -X POST ..."))
     db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",
                (oid, "node", 1, "const r = await fetch(...)"))
+    db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",
+               (oid, "python", 1, "import requests\npayload = {'model': 'meta/llama-3.1-8b-instruct'}\n"))
     db.execute("insert into audit_runs(started_at,finished_at,index_total,active_total,page_errors,key_used,status) "
                "values(?,?,?,?,?,?,?)", ("2026-01-01T00:00:00+00:00", "2026-01-01T00:01:00+00:00", 4, 4, 0, 1, "ok"))
     db.commit()

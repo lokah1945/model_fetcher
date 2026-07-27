@@ -89,7 +89,7 @@ def test_get_usage_example(catalog_db_path):
     assert curl["code"].startswith("curl") and curl["runnable"] is True
     assert node["language"] == "node"
     assert bash["language"] == "curl"  # bash aliased to curl
-    assert py is None  # python not stored
+    assert py["language"] == "python" and py["runnable"] is True
     assert none is None
     assert bad["error"].startswith("Unsupported")
 

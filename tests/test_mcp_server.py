@@ -53,7 +53,9 @@ def test_tool_get_usage_example_and_missing(catalog_db_path):
     M._DB_PATH = catalog_db_path
     ex = _run(_call("get_usage_example", {"catalog_id": "meta/llama-3.1-8b-instruct", "language": "curl"}))
     assert ex["runnable"] is True and "curl" in ex["code"]
-    miss = _run(_call("get_usage_example", {"catalog_id": "meta/llama-3.1-8b-instruct", "language": "python"}))
+    py = _run(_call("get_usage_example", {"catalog_id": "meta/llama-3.1-8b-instruct", "language": "python"}))
+    assert py["language"] == "python" and "requests" in py["code"]
+    miss = _run(_call("get_usage_example", {"catalog_id": "z-ai/glm-5.2", "language": "python"}))
     assert "error" in miss
     nf = _run(_call("get_model", {"catalog_id": "no/such"}))
     assert "error" in nf

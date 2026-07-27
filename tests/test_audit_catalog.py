@@ -190,3 +190,45 @@ def test_modality_keeps_placeholder_when_nothing_matches():
     page = {"modalities": []}
     r = {"description": "A model.", "labels": {}}
     assert A.modality(page, r) == ["other/custom"]
+
+
+# --- python_code example generator ------------------------------------------
+
+def test_python_code_http_json_parses_and_has_model():
+    import ast
+    op = {"method": "POST", "path": "/chat/completions",
+          "url": "https://integrate.api.nvidia.com/v1/chat/completions",
+          "transport": "http-json",
+          "body": {"model": "x/y", "messages": [{"role": "user", "content": "Hello"}], "stream": False}}
+    code, runnable = A.python_code(op)
+    assert runnable is True
+    ast.parse(code)  # must be valid Python
+    assert "'model': 'x/y'" in code
+    assert "NVIDIA_API_KEY" in code
+    assert "False" in code  # JSON false -> Python False
+
+
+def test_python_code_image_placeholder_becomes_base64_read():
+    import ast
+    op = {"method": "POST", "path": "/chat/completions",
+          "url": "https://integrate.api.nvidia.com/v1/chat/completions",
+          "transport": "http-json",
+          "body": {"model": "x/y", "messages": [{"role": "user", "content": [
+              {"type": "image_url", "image_url": {"url": "data:image/png;base64,REPLACE_WITH_BASE64"}}]}]}}
+    code, runnable = A.python_code(op)
+    assert runnable is True
+    ast.parse(code)
+    assert "image_b64" in code and "REPLACE_WITH_BASE64" not in code
+
+
+def test_python_code_non_http_transports():
+    grpc_code, grpc_ok = A.python_code({"method": "POST", "path": "", "url": "grpc://grpc.nvcf.nvidia.com:443",
+                                        "transport": "grpc", "body": None})
+    assert grpc_ok is False and "grpc" in grpc_code
+    doc_code, doc_ok = A.python_code({"method": "POST", "path": "", "url": "https://build.nvidia.com/x/y",
+                                      "transport": "documentation-only", "body": None})
+    assert doc_ok is False
+    get_code, get_ok = A.python_code({"method": "GET", "path": "/status/{requestId}",
+                                      "url": "https://api.x/v1/status/{requestId}",
+                                      "transport": "http-json", "body": None})
+    assert get_ok is True and "request_id" in get_code

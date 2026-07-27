@@ -1,6 +1,6 @@
 # NVIDIA NIM Active & Tiered-Verified Catalog
 
-Canonical source: `https://build.nvidia.com/models`. The tool fetches the current count and all pages without an API key, excludes every model carrying Build's `DEPRECATION` attribute, resolves embedded Next.js Flight/OpenAPI/templates, generates cURL + Node.js, and stores tiered verification evidence.
+Canonical source: `https://build.nvidia.com/models`. The tool fetches the current count and all pages without an API key, excludes every model carrying Build's `DEPRECATION` attribute, resolves embedded Next.js Flight/OpenAPI/templates, generates cURL + Node.js + Python, and stores tiered verification evidence.
 
 ## Current audited result
 

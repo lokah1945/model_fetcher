@@ -19,6 +19,7 @@ from nvidia_build_catalog_scraper import (
 
 BUILD="https://build.nvidia.com"
 GATEWAY="https://integrate.api.nvidia.com/v1"
+EXAMPLE_RENDER={"curl":("cURL","bash"),"node":("Node.js","javascript"),"python":("Python","python")}
 DOCS_LLM="https://docs.nvidia.com/nim/large-language-models/latest/reference/api-reference.html"
 
 # Build's /models search UI silently excludes these partner NIM endpoints from
@@ -380,6 +381,96 @@ def curl_code(op):
     return pre+f"curl -sS -X {op['method']} '{op['url']}' \\\n  -H \"Authorization: Bearer $NVIDIA_API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @- <<{tag}\n{body}\nJSON",True
 
 
+def python_code(op):
+    if op["method"].upper()=="GET":
+        url=op["url"].replace("{requestId}","{request_id}")
+        return f"""import os
+import requests
+
+request_id = "replace-with-request-id"
+response = requests.get(
+    f"{url}",
+    headers={{"Authorization": f"Bearer {{os.environ['NVIDIA_API_KEY']}}", "Accept": "application/json"}},
+    timeout=120,
+)
+response.raise_for_status()
+print(response.json())""",True
+    if op["transport"]=="grpc":
+        target=op["url"].replace('grpc://','')
+        return f"""# Install: pip install grpcio grpcio-tools
+# Compile the exact NVIDIA proto/service linked by this model's API Reference.
+import os
+import grpc
+
+target = "{target}"
+if target.startswith("localhost"):
+    channel = grpc.insecure_channel(target)
+    metadata = []
+else:
+    channel = grpc.secure_channel(target, grpc.ssl_channel_credentials())
+    metadata = [
+        ("authorization", f"Bearer {{os.environ['NVIDIA_API_KEY']}}"),
+        ("function-id", os.environ["NVCF_FUNCTION_ID"]),
+    ]
+# stub = GeneratedServiceStub(channel)
+# response = stub.GeneratedMethod(request, metadata=metadata)""",False
+    if op["transport"]=="documentation-only":return "# No hosted HTTP operation is published. Follow the official Build/Deploy guide:\n# "+op["url"],False
+    if op["transport"]=="http-multipart":return f"""import os
+import requests
+
+with open("./input.bin", "rb") as f:
+    response = requests.{op['method'].lower()}(
+        "{op['url']}",
+        headers={{"Authorization": f"Bearer {{os.environ['NVIDIA_API_KEY']}}"}},
+        files={{"file": ("input.bin", f)}},
+        timeout=300,
+    )
+response.raise_for_status()
+print(response.json())""",True
+    body=json.dumps(op.get("body") or {},ensure_ascii=False)
+    pre=""
+    if "REPLACE_WITH_BASE64" in body:
+        pre=('import base64\n\nwith open("./input.png", "rb") as f:\n'
+             '    image_b64 = base64.b64encode(f.read()).decode()\n\n')
+    return f"""import os
+import requests
+{pre if pre else ''}
+payload = {_py_literal(body)}
+
+response = requests.{op['method'].lower()}(
+    "{op['url']}",
+    headers={{
+        "Authorization": f"Bearer {{os.environ['NVIDIA_API_KEY']}}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }},
+    json=payload,
+    timeout=300,
+)
+response.raise_for_status()
+print(response.json())""",True
+
+
+def _py_literal(body_json):
+    """Render a JSON body as a Python literal (true/false/null -> True/False/None).
+
+    The scraper's placeholder image marker becomes a live `image_b64` reference.
+    """
+    import ast
+    try:
+        obj=json.loads(body_json)
+    except ValueError:
+        return body_json
+    literal=repr(obj)
+    literal=literal.replace("'data:image/png;base64,REPLACE_WITH_BASE64'",'"data:image/png;base64," + image_b64')
+    literal=literal.replace("REPLACE_WITH_BASE64",'" + image_b64 + "')
+    try:
+        ast.parse(literal)
+    except SyntaxError:
+        return body_json
+    return literal
+
+
 def node_code(op):
     if op["method"].upper()=="GET":
         url=op["url"].replace("{requestId}","${encodeURIComponent(requestId)}")
@@ -493,7 +584,10 @@ def build_db(args):
         db.execute("insert into models values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",(cid,sid,publisher(r),r["name"],page.get("title"),r.get("description"),page["build_url"],json.dumps(nims),json.dumps(labs),json.dumps(at),json.dumps(mods),int("Free Endpoint" in nims),int("Download Available" in nims),int("Partner Endpoint" in nims),int(hosted),source,initial_status,last_verified,json.dumps(r)))
         for op in normalized_operations(sid,page,r):
             oid=opid(cid,op);db.execute("insert into operations values(?,?,?,?,?,?,?,?,?,?)",(oid,cid,op["method"],op["path"],op["url"],op["transport"],op.get("summary"),op.get("source"),json.dumps(op.get("body")),json.dumps(op.get("content_types",[]))))
-            cc,cr=curl_code(op);nc,nr=node_code(op);db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",(oid,"curl",int(cr),cc));db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",(oid,"node",int(nr),nc))
+            cc,cr=curl_code(op);nc,nr=node_code(op);pc,pr=python_code(op)
+            db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",(oid,"curl",int(cr),cc))
+            db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",(oid,"node",int(nr),nc))
+            db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",(oid,"python",int(pr),pc))
     db.execute("update audit_runs set finished_at=?,page_errors=?,status='ok' where id=?",(now(),len(errors),run));db.commit()
     print(f"DB models={db.execute('select count(*) from models').fetchone()[0]}, operations={db.execute('select count(*) from operations').fetchone()[0]}, page errors={len(errors)}")
 
@@ -626,7 +720,7 @@ def export(args):
         for op in db.execute("select * from operations where catalog_id=? order by path",(m["catalog_id"],)):
             od=dict(op);od["request"]=json.loads(od.pop("request_json")) if od.get("request_json") else None;od["examples"]=[];md += [f"### `{op['method']} {op['path'] or '(specialized)'}`","",f"Endpoint: `{op['endpoint_url']}`  ",f"Transport: `{op['transport']}`",""]
             for ex in db.execute("select language,runnable,code from examples where operation_id=? order by language",(op["id"],)):
-                ed=dict(ex);od["examples"].append(ed);label="cURL" if ex["language"]=="curl" else "Node.js";lang="bash" if ex["language"]=="curl" else "javascript";md += [f"#### {label}","",f"Runnable directly: **{'yes' if ex['runnable'] else 'no; official alternative required'}**","",f"```{lang}",ex["code"],"```",""]
+                ed=dict(ex);od["examples"].append(ed);label,lang=EXAMPLE_RENDER.get(ex["language"],(ex["language"],ex["language"]));md += [f"#### {label}","",f"Runnable directly: **{'yes' if ex['runnable'] else 'no; official alternative required'}**","",f"```{lang}",ex["code"],"```",""]
             d["operations"].append(od)
         data.append(d);md += ["---",""]
     summary={"active_models":len(rows),"free_endpoint":sum(x["free_endpoint"] for x in rows),"downloadable":sum(x["downloadable"] for x in rows),"partner":sum(x["partner_endpoint"] for x in rows),"verified_working":sum(x["live_status"]=="verified_working" for x in rows)}
@@ -640,7 +734,7 @@ def export(args):
             if op["path"] not in ("/chat/completions","/completions","/embeddings","/ranking"):continue
             wmd += [f"### `{op['method']} {op['path']}`",""]
             for ex in op["examples"]:
-                lab="cURL" if ex["language"]=="curl" else "Node.js";lng="bash" if ex["language"]=="curl" else "javascript"
+                lab,lng=EXAMPLE_RENDER.get(ex["language"],(ex["language"],ex["language"]))
                 wmd += [f"#### {lab}","",f"```{lng}",ex["code"],"```",""]
             break
         wmd += ["---",""]

@@ -111,9 +111,9 @@ def get_model(
     name="get_usage_example",
     description=(
         "Return a ready-to-run code example for a model. Languages: 'curl' "
-        "(shell) and 'node' (Node.js) are stored for every model. 'python' is "
-        "accepted but may be unavailable. The response includes the endpoint, "
-        "transport, and whether the example is directly runnable."
+        "(shell), 'node' (Node.js), and 'python' (requests) are stored for "
+        "every model. The response includes the endpoint, transport, and "
+        "whether the example is directly runnable."
     ),
 )
 def get_usage_example(
@@ -130,7 +130,7 @@ def get_usage_example(
     if ex is None:
         return json.dumps({
             "error": f"No '{language}' example stored for '{catalog_id}'. "
-                     "Available languages: curl, node.",
+                     "Available languages: curl, node, python.",
         })
     return json.dumps(ex, ensure_ascii=False, indent=2)
 
