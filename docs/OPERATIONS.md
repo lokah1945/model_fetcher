@@ -11,7 +11,7 @@ official sources                     pipeline (batch)                 serving (r
 build.nvidia.com ──┐                 audit_catalog.py build           catalog_service.py  :8787
 openrouter.ai      │                 providers.py                       /dashboard /stats /metrics …
 inference-api.nous │──▶ fetch ──▶    audit_upstreams.py     ──▶ SQLite ─┤
-models.dev (zen)   │                 finalize_audit.py          (ro)   mcp_server.py      :8788
+models.dev (zen)   │                 finalize_audit.py          (ro)   mcp_server.py      :9100
 docs.blackbox.ai   │                 validate_project.py                 tools/resources (MCP)
 ai-gateway.vercel ─┘                 dashboard.py
 ```
@@ -27,7 +27,7 @@ ai-gateway.vercel ─┘                 dashboard.py
 
 ```bash
 make catalog                       # build the DB on the host (or run refresher)
-docker compose up -d               # catalog API :8787 + MCP HTTP :8788
+docker compose up -d               # catalog API :8787 + MCP HTTP :9100
 docker compose run --rm refresher  # scheduled refresh (cron/systemd timer)
 ```
 
@@ -35,7 +35,7 @@ docker compose run --rm refresher  # scheduled refresh (cron/systemd timer)
 
 ```bash
 CATALOG_API_TOKEN=… RATE_LIMIT_RPM=300 python catalog_service.py --host 0.0.0.0
-python mcp_server.py --transport http --port 8788   # shared MCP
+python mcp_server.py --transport http                # MCP + dashboard on :9100
 ```
 
 ## Configuration reference
@@ -46,7 +46,8 @@ python mcp_server.py --transport http --port 8788   # shared MCP
 | `CATALOG_API_TOKEN` | unset | Require `Authorization: Bearer …` on data routes |
 | `RATE_LIMIT_RPM` | `300` | Per-client req/min; `0` disables |
 | `CATALOG_LOG` | `json` | `off` silences access logs |
-| `HOST` / `PORT` | `127.0.0.1` / `8787` | Bind address / port |
+| `HOST` / `PORT` | `127.0.0.1` / `8787` | HTTP API bind address / port |
+| `MCP_PORT` | `9100` | MCP HTTP port (serves /mcp, /dashboard, /health, /ready) |
 | `CATALOG_DB` | `data/active_nvidia_nim.sqlite3` | Database path |
 
 Secrets (provider API keys) go in `.env.local` or real env vars — never in

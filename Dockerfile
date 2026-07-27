@@ -3,8 +3,9 @@
 # Build:  docker build -t ai-model-catalog .
 # Run:    docker run -p 8787:8787 -v "$PWD/data:/app/data:ro" ai-model-catalog
 # MCP:    docker run -i ai-model-catalog python mcp_server.py            # stdio
-#         docker run -p 8788:8788 ai-model-catalog \
-#           python mcp_server.py --transport http --host 0.0.0.0 --port 8788
+#         docker run -p 9100:9100 ai-model-catalog \
+#           python mcp_server.py --transport http --host 0.0.0.0 --port 9100
+#         (port 9100 serves /mcp protocol + /dashboard + /health + /ready)
 #
 # The pipeline (make catalog) generates data/active_nvidia_nim.sqlite3 on the
 # host first; this image serves it read-only. Rebuild the DB on a schedule.

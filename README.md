@@ -38,7 +38,11 @@ environment variables. See `.env.example`.
 make install          # deps
 make catalog          # build the NIM + provider catalog (key-less)
 make mcp              # stdio (Claude Desktop / Claude Code)
-make mcp-http         # Streamable HTTP on 127.0.0.1:8788
+make mcp-http         # Streamable HTTP + dashboard on 127.0.0.1:9100
+#   http://127.0.0.1:9100/mcp        MCP protocol endpoint (Streamable HTTP)
+#   http://127.0.0.1:9100/dashboard  live HTML dashboard (also served at /)
+#   http://127.0.0.1:9100/health     liveness probe
+#   http://127.0.0.1:9100/ready      readiness probe
 ```
 
 Claude Desktop / Code config (`.mcp.json` is included in the repo):
@@ -63,7 +67,7 @@ Tools: `search_models`, `get_model`, `get_usage_example`, `get_endpoints`,
 Version **2.0.0** — enterprise-grade serving, stdlib-only hardening:
 
 ```bash
-docker compose up -d                 # API :8787 + MCP HTTP :8788 (hardened containers)
+docker compose up -d                 # API :8787 + MCP HTTP :9100 (hardened containers)
 docker compose run --rm refresher    # scheduled catalog rebuild
 ```
 
@@ -177,7 +181,7 @@ make providers    # refresh only the multi-provider catalogs
 make dashboard    # regenerate exports/dashboard.html
 make service      # read-only catalog HTTP API on 127.0.0.1:8787
 make mcp          # MCP server over stdio (Claude Desktop / Claude Code)
-make mcp-http     # MCP server over Streamable HTTP on 127.0.0.1:8788
+make mcp-http     # MCP server + dashboard over Streamable HTTP on 127.0.0.1:9100
 make image        # build the catalog_service Docker image
 make ci-local     # reproduce the CI key-less pipeline locally
 ```

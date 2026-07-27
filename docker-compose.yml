@@ -34,14 +34,15 @@ services:
       start_period: 10s
 
   # MCP server over Streamable HTTP for shared/remote MCP clients.
+  # Port 9100 serves /mcp (protocol), /dashboard, /health, /ready.
   mcp:
     image: ai-model-catalog:latest
     restart: unless-stopped
     command: ["python", "mcp_server.py", "--transport", "http",
-              "--host", "0.0.0.0", "--port", "8788",
+              "--host", "0.0.0.0", "--port", "9100",
               "--database", "/app/data/active_nvidia_nim.sqlite3"]
     ports:
-      - "${MCP_PORT:-8788}:8788"
+      - "${MCP_PORT:-9100}:9100"
     volumes:
       - ./data:/app/data:ro
     environment:

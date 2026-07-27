@@ -65,8 +65,8 @@ service: ## Run the read-only catalog HTTP API on 127.0.0.1:8787
 mcp: ## Run the MCP server over stdio (for Claude Desktop / Claude Code)
 	python mcp_server.py --database "$(DB)"
 
-mcp-http: ## Run the MCP server over Streamable HTTP on 127.0.0.1:8788
-	python mcp_server.py --database "$(DB)" --transport http --port 8788
+mcp-http: ## Run the MCP server + dashboard over Streamable HTTP on 127.0.0.1:9100
+	python mcp_server.py --database "$(DB)" --transport http --port 9100
 
 image: ## Build the catalog_service Docker image (serve data/ read-only)
 	docker build -t nvidia-nim-catalog .
