@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# Load .env exactly once, up-front, so tests that monkeypatch FREE_ONLY are
+# not later overridden by a lazy first import of env_config.
+import env_config  # noqa: E402,F401
+
 
 def pytest_configure(config):
     config.addinivalue_line(

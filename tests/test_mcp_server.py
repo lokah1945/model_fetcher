@@ -108,7 +108,7 @@ def test_tool_search_models_publisher_filter(catalog_db_path):
 
 
 def test_tool_list_providers_without_provider_table(catalog_db_path, monkeypatch):
-    monkeypatch.delenv("FREE_ONLY", raising=False)
+    monkeypatch.setenv("FREE_ONLY", "no")
     M._DB_PATH = catalog_db_path
     out = _run(_call("list_providers", {}))
     ids = [p["provider"] for p in out["providers"]]
