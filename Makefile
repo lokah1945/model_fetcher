@@ -29,6 +29,9 @@ lint: ## Ruff lint gate (same as CI)
 build: ## Discover + parse active Build models into the SQLite DB (no API key)
 	python audit_catalog.py --database "$(DB)" build --workers "$(WORKERS)" --timeout "$(TIMEOUT)"
 
+providers: ## Fetch OpenRouter/Nous/opencode/Blackbox/Vercel model catalogs (no API key)
+	python providers.py --database "$(DB)" --output exports --timeout "$(TIMEOUT)"
+
 verify: ## Live-test free-endpoint models (needs NVIDIA_API_KEY; VERIFY_RESUME=1 to continue)
 	@if [ "$(VERIFY_RESUME)" = "1" ]; then RESUME=--resume; else RESUME=; fi; \
 	python audit_catalog.py --database "$(DB)" verify $$RESUME --rpm "$(RPM)" --timeout "$(VERIFY_TIMEOUT)"
@@ -51,7 +54,7 @@ strict: ## Export only live-inference-passed models (run after `make verify`)
 validate: ## Structural + data-integrity validation
 	python validate_project.py --database "$(DB)"
 
-catalog: build upstreams finalize export unified validate ## Full key-less pipeline + validation
+catalog: build providers upstreams finalize export unified validate ## Full key-less pipeline + validation
 
 service: ## Run the read-only catalog HTTP API on 127.0.0.1:8787
 	python catalog_service.py --database "$(DB)"

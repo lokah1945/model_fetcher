@@ -63,6 +63,7 @@ jobs:
           test -f exports/active-catalog.json
           test -f exports/tiered-audit.json
           test -f exports/upstream-audit.json
+          test -f exports/provider-models.json
           test -f unified-output/unified-inventory.json
           echo "All pipeline artifacts present."
 
@@ -76,4 +77,5 @@ jobs:
             exports/active-catalog.json
             exports/tiered-audit.json
             exports/upstream-audit.json
+            exports/provider-models.json
             unified-output/unified-inventory.json

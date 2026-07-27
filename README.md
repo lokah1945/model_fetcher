@@ -1,21 +1,83 @@
-# NVIDIA NIM Active & Tiered-Verified Catalog
+# AI Model Catalog MCP Server — NVIDIA NIM + Multi-Provider
 
-Canonical source: `https://build.nvidia.com/models`. The tool fetches the current count and all pages without an API key, excludes every model carrying Build's `DEPRECATION` attribute, resolves embedded Next.js Flight/OpenAPI/templates, generates cURL + Node.js + Python, and stores tiered verification evidence.
+An MCP (Model Context Protocol) server that gives any MCP client (Claude
+Desktop / Claude Code, Cursor, IDEs) a live, audited catalog of AI models:
+
+- **NVIDIA NIM** — canonical source `https://build.nvidia.com/models`; fetched
+  without an API key, deprecated models excluded, OpenAPI/templates resolved,
+  cURL + Node.js + Python examples generated, tiered verification evidence
+  stored. The hosted NIM catalog is **100% free to call** with an NVIDIA API key.
+- **OpenRouter** — `https://openrouter.ai/api/v1/models` (official API)
+- **Nous Portal** — `https://inference-api.nousresearch.com/v1/models` (official API)
+- **opencode Zen** — `https://models.dev/api.json` (opencode's official catalog; see `https://opencode.ai/docs/zen`)
+- **Blackbox AI** — official docs pricing table (`docs.blackbox.ai`); authenticated `https://api.blackbox.ai/v1/models` when `BLACKBOX_API_KEY` is set
+- **Vercel AI Gateway** — `https://ai-gateway.vercel.sh/v1/models` (official API)
+
+## FREE_ONLY mode
+
+`.env` (tracked, no secrets) ships with:
+
+```bash
+FREE_ONLY=yes
+```
+
+With `FREE_ONLY=yes`, every provider listing — MCP tools, MCP resources, and
+HTTP routes — only surfaces **free** models. Paid models cannot be listed *or*
+looked up directly (server-side enforcement, not client-side filtering).
+NVIDIA NIM is exempt because its hosted catalog is 100% free to call.
+Free detection per provider uses each official source: `:free`/`-free` id
+suffixes and zero prompt+completion pricing (OpenRouter/Nous/Vercel), zero/absent
+cost (opencode Zen), and "Free" pricing rows (Blackbox docs).
+
+API keys never go into `.env` — put them in `.env.local` (gitignored) or real
+environment variables. See `.env.example`.
+
+## MCP server (primary interface)
+
+```bash
+make install          # deps
+make catalog          # build the NIM + provider catalog (key-less)
+make mcp              # stdio (Claude Desktop / Claude Code)
+make mcp-http         # Streamable HTTP on 127.0.0.1:8788
+```
+
+Claude Desktop / Code config (`.mcp.json` is included in the repo):
+
+```json
+{
+  "mcpServers": {
+    "nim-catalog": {
+      "command": "python",
+      "args": ["mcp_server.py", "--database", "data/active_nvidia_nim.sqlite3"]
+    }
+  }
+}
+```
+
+Tools: `search_models`, `get_model`, `get_usage_example`, `get_endpoints`,
+`recommend_models`, `get_stats`, `list_tiers`, `list_publishers` (NVIDIA NIM) +
+`list_providers`, `search_provider_models`, `get_provider_model` (multi-provider).
+Resources: `nim://stats`, `nim://models`, `nim://tiers`,
+`nim://models/{publisher}/{slug}[/{language}]`, `providers://catalog`,
+`providers://{provider}/models`.
 
 ## Current audited result
 
-Counts drift as NVIDIA adds/deprecates models; the numbers below are from the
+Counts drift as providers add/remove models; the numbers below are from the
 last audited run (2026-07-28). Re-run `make catalog` for fresh numbers — the
 `/stats` endpoint and `exports/tiered-audit.json` always reflect your local DB.
 
-- Build index (`/models` search total): 139
-- Active non-deprecated Build models: 124 (future deprecation dates remain active until effective)
-- Free hosted endpoint: 57 · Downloadable: 96 · Partner: 36
-- Tiers (key-less run): 96 downloadable · 24 contract-unverified · 4 partner
+- NVIDIA NIM: Build index 139 → active non-deprecated **124**
+  (57 free-hosted · 96 downloadable · 36 partner)
+- OpenRouter: 341 models (18 free) · Nous Portal: 289 (5 free) ·
+  opencode Zen: 85 (24 free) · Blackbox AI: 47 (2 free) ·
+  Vercel AI Gateway: 307 (3 free)
 - Live inference verification requires `NVIDIA_API_KEY` (`make verify`); gateway
   reconciliation requires the same key (`python ingest_gateway.py`).
 
-`data/active_nvidia_nim.sqlite3` contains all active official models and audit evidence. `exports/verified-working.sqlite3` contains only latest live-verified hosted models.
+`data/active_nvidia_nim.sqlite3` contains all active official models, the
+multi-provider catalog (`provider_models`), and audit evidence.
+`exports/verified-working.sqlite3` contains only latest live-verified hosted models.
 
 ## Gateway `/v1/models` reconciliation
 
@@ -34,6 +96,7 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python audit_catalog.py --database data/active_nvidia_nim.sqlite3 build
+python providers.py --database data/active_nvidia_nim.sqlite3 --output exports
 python audit_catalog.py --database data/active_nvidia_nim.sqlite3 export --output exports
 python finalize_audit.py --database data/active_nvidia_nim.sqlite3 --output exports
 ```
@@ -74,7 +137,8 @@ The same pipeline is available as Make targets (`make help` for the full list):
 make install      # pip install -r requirements.txt -r requirements-dev.txt -r requirements-mcp.txt
 make test         # pytest unit suite (no network/API key needed)
 make lint         # ruff lint gate (same as CI)
-make catalog      # full key-less pipeline: build -> upstreams -> finalize -> export -> unified -> validate
+make catalog      # full key-less pipeline: build -> providers -> upstreams -> finalize -> export -> unified -> validate
+make providers    # refresh only the multi-provider catalogs
 make service      # read-only catalog HTTP API on 127.0.0.1:8787
 make mcp          # MCP server over stdio (Claude Desktop / Claude Code)
 make mcp-http     # MCP server over Streamable HTTP on 127.0.0.1:8788

@@ -13,9 +13,12 @@ WORKDIR /app
 COPY requirements.txt requirements-mcp.txt ./
 RUN pip install --no-cache-dir -r requirements.txt -r requirements-mcp.txt
 
-# Application code.
-COPY catalog_service.py catalog_queries.py mcp_server.py ./
+# Application code (shared query layer + transports + provider fetcher).
+COPY catalog_service.py catalog_queries.py mcp_server.py env_config.py providers.py ./
 COPY audit_catalog.py nvidia_build_catalog_scraper.py ./
+# FREE_ONLY default for containers; override with -e FREE_ONLY=no or a
+# mounted .env.local (keys never bake into the image).
+COPY .env ./
 
 # The SQLite catalog is provided at runtime via a volume mount.
 ENV CATALOG_DB=/app/data/active_nvidia_nim.sqlite3

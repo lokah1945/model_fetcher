@@ -38,6 +38,29 @@ def main():
 
     mapped = db.execute('select count(distinct mapped_catalog_id) from gateway_models where mapped_catalog_id is not null').fetchone()[0]
     hosted = db.execute('select count(*) from models where hosted_inventory=1').fetchone()[0]
+
+    # --- Multi-provider catalog (providers.py) -------------------------------
+    if 'provider_models' in tables:
+        prov_rows = db.execute('select provider, count(*), sum(free) from provider_models group by 1').fetchall()
+        prov_counts = {r[0]: (r[1], r[2] or 0) for r in prov_rows}
+        expected_providers = {'openrouter', 'nous', 'opencode', 'blackbox', 'vercel'}
+        fetched = set(prov_counts)
+        check(fetched <= expected_providers, 'provider ids are known', errors)
+        for prov, (total, free) in sorted(prov_counts.items()):
+            check(total > 0, f'provider {prov} has models ({total}, {free} free)', errors)
+            check(free <= total, f'provider {prov} free count sane', errors)
+        bad_price = db.execute(
+            'select count(*) from provider_models where free=1 and '
+            '(coalesce(price_input_per_1m,0)>0 or coalesce(price_output_per_1m,0)>0)'
+        ).fetchone()[0]
+        check(bad_price == 0, 'no free-flagged provider model carries a nonzero price', errors)
+        missing_endpoint = db.execute(
+            "select count(*) from provider_models where endpoint is null or endpoint=''"
+        ).fetchone()[0]
+        check(missing_endpoint == 0, 'every provider model has an endpoint', errors)
+    else:
+        print('SKIP provider catalog (run `python providers.py` / `make providers`)')
+
     check(mapped == hosted, 'hosted_inventory synchronized with gateway mapping', errors)
 
     check(db.execute("select count(*) from models m where not exists(select 1 from operations o where o.catalog_id=m.catalog_id)").fetchone()[0] == 0, 'every Build model has operation', errors)
