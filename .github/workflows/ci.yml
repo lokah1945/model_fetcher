@@ -48,6 +48,11 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
 
+      - name: Dependency CVE audit (pip-audit)
+        run: |
+          pip install -q pip-audit
+          pip-audit -r requirements.txt -r requirements-mcp.txt -r requirements-dev.txt
+
       - name: Unit tests (no network / no API key)
         env:
           CATALOG_LOG: "off"
