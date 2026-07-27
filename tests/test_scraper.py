@@ -123,3 +123,49 @@ def test_flight_strings_and_raw_json_objects():
     assert chunks and "openAPISpec" in chunks[0]
     objs = S.raw_json_objects(chunks, "openAPISpec")
     assert objs and objs[0]["servers"] == "x"
+
+
+# --- infer_modality / _prose_lines ------------------------------------------
+
+_PLAYGROUND_JS = (
+    'const mediaConfig = {"image": {"mimetypes": {".png": "image/png", ".jpg": "image/jpeg"}}, '
+    '"video": {"mimetypes": {}}, "audio": {"mimetypes": {}, "defaultformat": "wav"}};\n'
+    "const stripnulls = (x) => x;\n"
+)
+
+
+def test_prose_lines_drops_embedded_javascript():
+    assert S._prose_lines(_PLAYGROUND_JS) == ""
+    mixed = "This model understands speech input.\n" + _PLAYGROUND_JS
+    assert "speech" in S._prose_lines(mixed)
+    assert "mimetypes" not in S._prose_lines(mixed)
+
+
+def test_infer_modality_ignores_playground_media_map():
+    # Regression: every Build page embeds a JS media map mentioning
+    # "video"/"audio", which used to mis-tag vision-only models.
+    record = {
+        "title": "Llama 3.2 11B Vision Instruct",
+        "description": "Cutting-edge vision-language model excelling in reasoning from images.",
+        "operations": [{"path": "/chat/completions", "summary": "Chat"}],
+        "guides": [{"language": "javascript", "content": _PLAYGROUND_JS}],
+    }
+    mods = S.infer_modality(record)
+    assert "image/vision" in mods
+    assert "audio/speech" not in mods
+    assert "video" not in mods
+
+
+def test_infer_modality_still_detects_real_speech_models():
+    record = {
+        "title": "Riva ASR",
+        "description": "Automatic speech recognition that transcribes audio to text.",
+        "operations": [],
+        "guides": [],
+    }
+    mods = S.infer_modality(record)
+    assert "audio/speech" in mods
+
+
+def test_infer_modality_no_signal_falls_back():
+    assert S.infer_modality({"title": "", "description": "", "operations": [], "guides": []}) == ["other/custom"]

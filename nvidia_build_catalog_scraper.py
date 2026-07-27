@@ -217,11 +217,28 @@ def useful_guides(chunks: list[str]) -> list[dict]:
     return guides[:16]
 
 
+def _prose_lines(content: str) -> str:
+    """Keep only prose-looking lines from a guide.
+
+    Build playground pages embed helper JavaScript (e.g. a media mimetype map
+    mentioning "video" and "audio") in every model's guides, which caused
+    false modality tags on text/vision-only models. Lines containing code
+    punctuation are dropped before keyword matching.
+    """
+    keep = []
+    for line in content.splitlines():
+        s = line.strip()
+        if not s or "{" in s or "}" in s or ";" in s or s.startswith(("const ", "import ", "curl ", "#!")):
+            continue
+        keep.append(s)
+    return " ".join(keep)
+
+
 def infer_modality(record: dict) -> list[str]:
     text = " ".join([
         record.get("title") or "", record.get("description") or "",
         " ".join(op.get("path", "") + " " + (op.get("summary") or "") for op in record.get("operations", [])),
-        " ".join(g.get("content", "")[:1000] for g in record.get("guides", [])),
+        " ".join(_prose_lines(g.get("content", "")[:1000]) for g in record.get("guides", [])),
     ]).lower()
     result = []
     tests = [

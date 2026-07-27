@@ -175,3 +175,18 @@ def test_grpc_code_is_documentation_not_runnable():
     op = {"method": "POST", "url": "grpc://grpc.nvcf.nvidia.com:443", "transport": "grpc"}
     curl, runnable = A.curl_code(op)
     assert runnable is False and "grpcurl" in curl
+
+
+def test_modality_drops_placeholder_when_real_tag_found():
+    # audit_catalog.modality() merges page modalities with label/description
+    # keywords; "other/custom" must not survive alongside real tags.
+    page = {"modalities": ["other/custom"]}
+    r = {"description": "Protein structure prediction", "labels": {}}
+    mods = A.modality(page, r)
+    assert "biology" in mods and "other/custom" not in mods
+
+
+def test_modality_keeps_placeholder_when_nothing_matches():
+    page = {"modalities": []}
+    r = {"description": "A model.", "labels": {}}
+    assert A.modality(page, r) == ["other/custom"]

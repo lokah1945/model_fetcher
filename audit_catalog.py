@@ -233,9 +233,11 @@ def choose_served_id(cid,page,api_ids):
 
 def modality(page,r):
     mods=list(page.get("modalities",[]));text=(r.get("description","")+" "+" ".join(chain.from_iterable(labels(r).values()))).lower()
-    checks=[("audio/speech",("tts","speech","audio","asr")),("video",("video",)),("ocr/document",("ocr","document","table extraction")),("image/vision",("image","vision","visual")),("embedding",("embedding","retrieval")),("reranking",("rerank",)),("biology",("protein","drug","molecule","genomic")),("simulation",("simulation","weather","fluid"))]
+    checks=[("audio/speech",("tts","speech","audio","asr")),("video",("video",)),("ocr/document",("ocr","document","table extraction")),("image/vision",("image","vision","visual")),("embedding",("embedding","embeddings")),("reranking",("rerank",)),("biology",("protein","drug","molecule","genomic")),("simulation",("simulation","weather","fluid"))]
     for m,words in checks:
         if any(w in text for w in words) and m not in mods:mods.append(m)
+    # Drop the "no modality detected" placeholder once a real tag exists.
+    if len(mods)>1 and "other/custom" in mods:mods.remove("other/custom")
     return mods or ["other/custom"]
 
 
