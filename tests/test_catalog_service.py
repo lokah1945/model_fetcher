@@ -97,3 +97,15 @@ def test_missing_db_returns_503(tmp_path):
         assert status == 503 and "error" in body
     finally:
         httpd.shutdown()
+
+
+def test_publishers_route(server):
+    status, body = _get(server + "/publishers")
+    assert status == 200
+    assert any(p["publisher"] == "nvidia" for p in body["publishers"])
+
+
+def test_models_publisher_filter(server):
+    status, body = _get(server + "/models?publisher=meta")
+    assert status == 200
+    assert all(m["publisher"] == "meta" for m in body["models"])

@@ -210,3 +210,50 @@ def test_partial_build_recommend_falls_back(tmp_path):
     # Must NOT be empty: it falls back to the free-endpoint model with a note.
     assert len(rec) == 1 and rec[0]["catalog_id"] == "meta/llama-3.1-8b-instruct"
     assert "fallback" in rec[0]["note"].lower()
+
+
+def test_search_models_publisher_filter(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        meta = Q.search_models(db, publisher="meta")
+        upper = Q.search_models(db, publisher="META")  # case-insensitive
+        none = Q.search_models(db, publisher="unknown-pub")
+    finally:
+        db.close()
+    assert [m["publisher"] for m in meta] == ["meta"]
+    assert len(upper) == len(meta)
+    assert none == []
+
+
+def test_list_publishers(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        pubs = Q.list_publishers(db)
+    finally:
+        db.close()
+    by = {p["publisher"]: p["models"] for p in pubs}
+    assert by["nvidia"] == 2 and by["meta"] == 1
+    # ordered by count desc
+    assert pubs[0]["publisher"] == "nvidia"
+
+
+def test_recommend_models_infers_modality_from_task(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        # "embed documents for RAG" appears in no description; the embedding
+        # modality must be inferred so nvidia/nv-embed-v1 is recommended.
+        recs = Q.recommend_models(db, task="embed documents for RAG")
+    finally:
+        db.close()
+    assert any(r["catalog_id"] == "nvidia/nv-embed-v1" for r in recs)
+
+
+def test_recommend_models_explicit_modality_wins(catalog_db_path):
+    db = Q.open_db(catalog_db_path)
+    try:
+        recs = Q.recommend_models(db, task="embed documents", modality="text/chat")
+    finally:
+        db.close()
+    # explicit modality is respected; task stays a text query so nothing
+    # containing "embed documents" matches the chat models.
+    assert all("embedding" not in r["modalities"] for r in recs)

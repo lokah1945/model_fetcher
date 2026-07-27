@@ -8,7 +8,8 @@ so both transports stay consistent by construction.
 Routes:
   GET /health                                  -> {"ok": true}
   GET /stats                                   -> catalog counts + per-tier breakdown
-  GET /models?q=&tier=&working=&free=&limit=   -> list of model summaries
+  GET /publishers                              -> publishers with model counts
+  GET /models?q=&tier=&working=&free=&modality=&publisher=&limit= -> model summaries
   GET /model?id=publisher/slug                 -> full model detail + operations
 """
 import argparse
@@ -63,9 +64,12 @@ class Handler(BaseHTTPRequestHandler):
                     tier=(qs.get("tier", [None])[0]),
                     working_only=_flag(qs, "working"),
                     free_only=_flag(qs, "free"),
+                    publisher=(qs.get("publisher", [None])[0]),
                     limit=limit,
                 )
                 return _send(self, {"count": len(models), "models": models})
+            if u.path == "/publishers":
+                return _send(self, {"publishers": Q.list_publishers(db)})
             if u.path == "/model":
                 mid = qs.get("id", [None])[0]
                 model = Q.get_model(db, mid) if mid else None
@@ -73,8 +77,8 @@ class Handler(BaseHTTPRequestHandler):
                     return _send(self, {"error": "not found"}, 404)
                 return _send(self, model)
             return _send(self, {"routes": [
-                "/health", "/stats",
-                "/models?q=&tier=&working=&free=&modality=&limit=",
+                "/health", "/stats", "/publishers",
+                "/models?q=&tier=&working=&free=&modality=&publisher=&limit=",
                 "/model?id=publisher/slug",
             ]}, 404)
         except Exception as exc:  # pragma: no cover - defensive: never drop the connection

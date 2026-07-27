@@ -67,6 +67,7 @@ def search_models(
     tier: Annotated[str, "Filter by verification tier (see description). Empty = any tier."] = "",
     working_only: Annotated[bool, "If true, only models eligible for production (working_eligible)."] = False,
     free_only: Annotated[bool, "If true, only models with a free hosted endpoint."] = False,
+    publisher: Annotated[str, "Filter by publisher, e.g. 'meta', 'nvidia', 'mistralai'. Empty = any."] = "",
     limit: Annotated[int, "Maximum number of results (1-500)."] = 50,
 ) -> str:
     db = _db()
@@ -78,11 +79,25 @@ def search_models(
             tier=(tier or None),
             working_only=working_only,
             free_only=free_only,
+            publisher=(publisher or None),
             limit=limit,
         )
     finally:
         db.close()
     return json.dumps({"count": len(results), "models": results}, ensure_ascii=False, indent=2)
+
+
+@mcp.tool(
+    name="list_publishers",
+    description="List every publisher in the catalog with its model count. Useful before filtering search_models by publisher.",
+)
+def list_publishers() -> str:
+    db = _db()
+    try:
+        pubs = Q.list_publishers(db)
+    finally:
+        db.close()
+    return json.dumps({"publishers": pubs}, ensure_ascii=False, indent=2)
 
 
 @mcp.tool(

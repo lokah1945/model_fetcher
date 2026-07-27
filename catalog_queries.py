@@ -167,6 +167,7 @@ def search_models(
     tier: str | None = None,
     working_only: bool = False,
     free_only: bool = False,
+    publisher: str | None = None,
     limit: int = 50,
 ) -> list[dict]:
     """Search active models with optional filters. Empty filters = all models."""
@@ -179,6 +180,9 @@ def search_models(
     if modality:
         clauses.append("lower(m.modalities_json) like ?")
         params.append(f'%"{modality.lower()}"%')
+    if publisher:
+        clauses.append("lower(m.publisher)=?")
+        params.append(publisher.lower())
     if free_only:
         clauses.append("m.free_endpoint=1")
     if tier or working_only:
@@ -303,6 +307,18 @@ def get_endpoints(db: sqlite3.Connection, catalog_id: str) -> list[dict] | None:
     return out
 
 
+def list_publishers(db: sqlite3.Connection) -> list[dict]:
+    """Publishers with model counts, ordered by count descending."""
+    if not _table_exists(db, "models"):
+        return []
+    return [
+        {"publisher": r[0], "models": r[1]}
+        for r in db.execute(
+            "select publisher, count(*) from models group by 1 order by 2 desc, 1"
+        )
+    ]
+
+
 def list_tiers(db: sqlite3.Connection) -> dict:
     """All verification tiers with their member counts and descriptions."""
     descriptions = {
@@ -323,6 +339,30 @@ def list_tiers(db: sqlite3.Connection) -> dict:
                       for r in rows}, "audit_populated": True}
 
 
+# Task-phrase keywords -> catalog modality tag, used by recommend_models so a
+# natural task like "embed documents for RAG" matches embedding models even
+# though the literal phrase appears in no model description.
+_TASK_MODALITY_HINTS = [
+    ("embedding", ("embed", "embedding", "vector", "retrieval", "rag", "semantic search")),
+    ("reranking", ("rerank", "re-rank", "ranking")),
+    ("image/vision", ("image", "vision", "visual", "picture", "photo")),
+    ("ocr/document", ("ocr", "document", "pdf", "table extraction", "parse")),
+    ("audio/speech", ("speech", "audio", "voice", "tts", "asr", "transcribe", "transcription")),
+    ("video", ("video",)),
+    ("biology", ("protein", "molecule", "drug", "genomic", "biology")),
+    ("safety/moderation", ("safety", "moderation", "guardrail", "jailbreak", "pii")),
+    ("text/chat", ("chat", "conversation", "assistant", "llm", "text generation", "summariz", "translat")),
+]
+
+
+def _infer_task_modality(task: str) -> str | None:
+    low = task.lower()
+    for mod, words in _TASK_MODALITY_HINTS:
+        if any(w in low for w in words):
+            return mod
+    return None
+
+
 def recommend_models(
     db: sqlite3.Connection,
     task: str | None = None,
@@ -341,6 +381,16 @@ def recommend_models(
     note rather than returning an empty list that looks like "no models exist".
     """
     populated = _audit_populated(db)
+
+    # A natural-language task phrase rarely appears verbatim in descriptions;
+    # convert it into a modality filter when the caller didn't pass one, and
+    # drop the literal text query in that case so keyword mismatch doesn't
+    # hide every result.
+    if task and not modality:
+        inferred = _infer_task_modality(task)
+        if inferred:
+            modality = inferred
+            task = None
 
     def _fallback(reason_note: str) -> list[dict]:
         fb = search_models(db, query=task, modality=modality, free_only=True, limit=limit)

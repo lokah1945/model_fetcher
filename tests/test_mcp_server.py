@@ -24,7 +24,7 @@ def test_registry_completeness(catalog_db_path):
     prompts = _run(M.mcp.list_prompts())
     assert {t.name for t in tools} == {
         "search_models", "get_model", "get_usage_example", "get_endpoints",
-        "recommend_models", "get_stats", "list_tiers",
+        "recommend_models", "get_stats", "list_tiers", "list_publishers",
     }
     assert {str(r.uri) for r in resources} == {"nim://stats", "nim://models", "nim://tiers"}
     assert {t.uriTemplate for t in templates} == {
@@ -88,3 +88,16 @@ def test_prompt_renders(catalog_db_path):
         return pr.messages[0].content.text
     text = _run(go())
     assert "meta/llama-3.1-8b-instruct" in text and "summarize" in text
+
+
+def test_tool_list_publishers(catalog_db_path):
+    M._DB_PATH = catalog_db_path
+    out = _run(_call("list_publishers", {}))
+    assert {p["publisher"] for p in out["publishers"]} >= {"meta", "nvidia"}
+
+
+def test_tool_search_models_publisher_filter(catalog_db_path):
+    M._DB_PATH = catalog_db_path
+    out = _run(_call("search_models", {"publisher": "meta"}))
+    assert out["count"] >= 1
+    assert all(m["publisher"] == "meta" for m in out["models"])
