@@ -58,6 +58,28 @@ Tools: `search_models`, `get_model`, `get_usage_example`, `get_endpoints`,
 `recommend_models`, `get_stats`, `list_tiers`, `list_publishers` (NVIDIA NIM) +
 `list_providers`, `search_provider_models`, `get_provider_model` (multi-provider).
 
+## Production deployment
+
+Version **2.0.0** — enterprise-grade serving, stdlib-only hardening:
+
+```bash
+docker compose up -d                 # API :8787 + MCP HTTP :8788 (hardened containers)
+docker compose run --rm refresher    # scheduled catalog rebuild
+```
+
+| Feature | How |
+|---|---|
+| Liveness / readiness | `GET /health` / `GET /ready` (DB present **and** populated) |
+| Prometheus metrics | `GET /metrics` — requests, latency histogram, catalog gauges |
+| Bearer auth | `CATALOG_API_TOKEN=…` (probes stay open) |
+| Rate limiting | `RATE_LIMIT_RPM=300` (429 + Retry-After; 0 disables) |
+| Structured logs | JSON access logs to stderr (`CATALOG_LOG=off` to silence) |
+| Graceful shutdown | SIGTERM/SIGINT finishes in-flight requests |
+| Security headers | nosniff, DENY, CSP, no-store on every response |
+
+Operations guide: [`docs/OPERATIONS.md`](docs/OPERATIONS.md) · Security policy:
+[`SECURITY.md`](SECURITY.md) · Release notes: [`CHANGELOG.md`](CHANGELOG.md)
+
 ## Dashboard
 
 `make dashboard` generates `exports/dashboard.html` — a self-contained
