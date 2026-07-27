@@ -57,6 +57,19 @@ Claude Desktop / Code config (`.mcp.json` is included in the repo):
 Tools: `search_models`, `get_model`, `get_usage_example`, `get_endpoints`,
 `recommend_models`, `get_stats`, `list_tiers`, `list_publishers` (NVIDIA NIM) +
 `list_providers`, `search_provider_models`, `get_provider_model` (multi-provider).
+
+## Dashboard
+
+`make dashboard` generates `exports/dashboard.html` — a self-contained
+(no-CDN) HTML dashboard with KPIs, NIM verification tiers/modalities/
+publishers/transports, per-provider totals vs free with fetch health,
+a searchable free-model explorer, a searchable NIM model explorer, and a
+data-quality panel mirroring `validate_project.py`. The HTTP service serves
+it live at `GET /dashboard` (also `/`):
+
+```bash
+make service   # then open http://127.0.0.1:8787/dashboard
+```
 Resources: `nim://stats`, `nim://models`, `nim://tiers`,
 `nim://models/{publisher}/{slug}[/{language}]`, `providers://catalog`,
 `providers://{provider}/models`.
@@ -139,6 +152,7 @@ make test         # pytest unit suite (no network/API key needed)
 make lint         # ruff lint gate (same as CI)
 make catalog      # full key-less pipeline: build -> providers -> upstreams -> finalize -> export -> unified -> validate
 make providers    # refresh only the multi-provider catalogs
+make dashboard    # regenerate exports/dashboard.html
 make service      # read-only catalog HTTP API on 127.0.0.1:8787
 make mcp          # MCP server over stdio (Claude Desktop / Claude Code)
 make mcp-http     # MCP server over Streamable HTTP on 127.0.0.1:8788

@@ -232,3 +232,14 @@ def test_store_is_idempotent_per_provider(provider_db, fake_network):
     n = db.execute("select count(*) from provider_models where provider='openrouter'").fetchone()[0]
     db.close()
     assert n == 3  # replaced, not appended
+
+
+def test_price_per_1m_negative_means_dynamic_pricing():
+    # OpenRouter uses -1 per-token prices for dynamic routers (e.g.
+    # openrouter/auto); those must not become absurd negative $/1M figures.
+    assert P._price_per_1m(-0.000001) is None
+    assert P._price_per_1m("-1") is None
+    assert P._price_per_1m(0) == 0.0
+    assert P._price_per_1m("0.000008") == 8.0
+    assert P._price_per_1m(None) is None
+    assert P._price_per_1m("garbage") is None

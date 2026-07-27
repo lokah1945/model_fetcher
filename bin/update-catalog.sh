@@ -22,3 +22,5 @@ python export_unified.py --database "$DB" --output unified-output
 # Structural + data-integrity validation (key-less safe: gateway/verify/strict
 # checks are skipped automatically when those artifacts are absent).
 python validate_project.py --database "$DB"
+# Self-contained HTML dashboard of catalog contents + audit results.
+python dashboard.py --database "$DB" --output exports/dashboard.html

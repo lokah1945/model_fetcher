@@ -54,7 +54,10 @@ strict: ## Export only live-inference-passed models (run after `make verify`)
 validate: ## Structural + data-integrity validation
 	python validate_project.py --database "$(DB)"
 
-catalog: build providers upstreams finalize export unified validate ## Full key-less pipeline + validation
+dashboard: ## Generate the self-contained HTML dashboard (exports/dashboard.html)
+	python dashboard.py --database "$(DB)" --output exports/dashboard.html
+
+catalog: build providers upstreams finalize export unified validate dashboard ## Full key-less pipeline + validation
 
 service: ## Run the read-only catalog HTTP API on 127.0.0.1:8787
 	python catalog_service.py --database "$(DB)"

@@ -65,6 +65,7 @@ jobs:
           test -f exports/upstream-audit.json
           test -f exports/provider-models.json
           test -f unified-output/unified-inventory.json
+          test -f exports/dashboard.html
           echo "All pipeline artifacts present."
 
       - name: Upload catalog artifacts
@@ -78,4 +79,5 @@ jobs:
             exports/tiered-audit.json
             exports/upstream-audit.json
             exports/provider-models.json
+            exports/dashboard.html
             unified-output/unified-inventory.json

@@ -54,6 +54,11 @@ def main():
             '(coalesce(price_input_per_1m,0)>0 or coalesce(price_output_per_1m,0)>0)'
         ).fetchone()[0]
         check(bad_price == 0, 'no free-flagged provider model carries a nonzero price', errors)
+        neg_price = db.execute(
+            'select count(*) from provider_models where '
+            'coalesce(price_input_per_1m,0)<0 or coalesce(price_output_per_1m,0)<0'
+        ).fetchone()[0]
+        check(neg_price == 0, 'no provider model carries a negative price', errors)
         missing_endpoint = db.execute(
             "select count(*) from provider_models where endpoint is null or endpoint=''"
         ).fetchone()[0]

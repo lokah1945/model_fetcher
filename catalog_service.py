@@ -12,6 +12,7 @@ Routes:
   GET /providers                               -> supported AI providers + counts
   GET /provider-models?q=&provider=&free=&limit= -> multi-provider model list
   GET /provider-model?provider=&id=            -> one provider model detail
+  GET /dashboard                               -> self-contained HTML dashboard
   GET /models?q=&tier=&working=&free=&modality=&publisher=&limit= -> model summaries
   GET /model?id=publisher/slug                 -> full model detail + operations
 """
@@ -53,6 +54,15 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if u.path == "/health":
                 return _send(self, {"ok": True})
+            if u.path in ("/dashboard", "/"):
+                import dashboard as D
+                page = D.render_html(D.build_data(db)).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(page)))
+                self.end_headers()
+                self.wfile.write(page)
+                return None
             if u.path == "/stats":
                 return _send(self, Q.stats(db))
             if u.path == "/models":
@@ -105,7 +115,7 @@ class Handler(BaseHTTPRequestHandler):
                     return _send(self, {"error": "not found"}, 404)
                 return _send(self, model)
             return _send(self, {"routes": [
-                "/health", "/stats", "/publishers", "/providers",
+                "/health", "/dashboard", "/stats", "/publishers", "/providers",
                 "/models?q=&tier=&working=&free=&modality=&publisher=&limit=",
                 "/model?id=publisher/slug",
                 "/provider-models?q=&provider=&free=&limit=",

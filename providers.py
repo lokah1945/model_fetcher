@@ -148,13 +148,20 @@ def _get(url: str, *, timeout: int, headers: dict | None = None, retries: int = 
 
 
 def _price_per_1m(per_token: object) -> float | None:
-    """OpenRouter/Vercel prices are USD per token; convert to USD per 1M tokens."""
+    """OpenRouter/Vercel prices are USD per token; convert to USD per 1M tokens.
+
+    Negative prices (OpenRouter uses -1 for dynamic-pricing router models)
+    are "not a fixed price" -> None.
+    """
     if per_token in (None, ""):
         return None
     try:
-        return round(float(per_token) * 1_000_000, 6)
+        value = float(per_token)
     except (TypeError, ValueError):
         return None
+    if value < 0:
+        return None
+    return round(value * 1_000_000, 6)
 
 
 def _record(provider: str, model_id: str, **kw) -> dict:
