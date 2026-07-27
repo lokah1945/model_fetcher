@@ -435,3 +435,153 @@ def recommend_models(
         seen.add(m["catalog_id"])
         merged.append(m)
     return merged[: max(1, min(limit, 100))]
+
+
+# --------------------------------------------------------------------------- #
+# Multi-provider catalog (providers.py populates provider_models).
+# --------------------------------------------------------------------------- #
+
+# NVIDIA NIM hosted endpoints are 100% free to call with an NVIDIA API key, so
+# FREE_ONLY never filters the NIM catalog — only paid-capable providers.
+PROVIDER_IDS = ("openrouter", "nous", "opencode", "blackbox", "vercel")
+
+
+def _free_only_env() -> bool:
+    from env_config import free_only
+    return free_only()
+
+
+def provider_stats(db: sqlite3.Connection) -> dict:
+    """Per-provider model/free counts + last fetch info."""
+    out: dict[str, Any] = {"providers": {}, "free_only": _free_only_env()}
+    if not _table_exists(db, "provider_models"):
+        out["note"] = "Provider catalog not fetched yet. Run `python providers.py` or `make providers`."
+        return out
+    for r in db.execute(
+        "select provider, count(*), sum(free) from provider_models group by 1 order by 1"
+    ):
+        out["providers"][r[0]] = {"models": r[1], "free": r[2] or 0}
+    if _table_exists(db, "provider_fetch_runs"):
+        for r in db.execute(
+            "select provider, max(fetched_at), status from provider_fetch_runs group by provider"
+        ):
+            if r[0] in out["providers"]:
+                out["providers"][r[0]]["fetched_at"] = r[1]
+                out["providers"][r[0]]["last_status"] = r[2]
+    return out
+
+
+def _shape_provider_row(r: sqlite3.Row) -> dict:
+    return {
+        "provider": r["provider"],
+        "model_id": r["model_id"],
+        "name": r["name"],
+        "description": (r["description"] or "")[:280] or None,
+        "context_length": r["context_length"],
+        "input_modalities": _loads(r["input_modalities_json"], []),
+        "output_modalities": _loads(r["output_modalities_json"], []),
+        "price_input_per_1m": r["price_input_per_1m"],
+        "price_output_per_1m": r["price_output_per_1m"],
+        "free": bool(r["free"]),
+        "endpoint": r["endpoint"],
+        "auth_env": r["auth_env"],
+        "docs_url": r["docs_url"],
+    }
+
+
+def search_provider_models(
+    db: sqlite3.Connection,
+    query: str | None = None,
+    provider: str | None = None,
+    free_flag: bool | None = None,
+    limit: int = 50,
+) -> list[dict]:
+    """Search the multi-provider catalog.
+
+    ``free_flag=None`` defers to the FREE_ONLY environment setting: when
+    FREE_ONLY is enabled, only free models are returned; otherwise all models.
+    Pass ``free_flag=True``/``False`` to force either behavior per call —
+    except that FREE_ONLY=yes is a hard server-side floor and cannot be
+    overridden to include paid models.
+    """
+    if not _table_exists(db, "provider_models"):
+        return []
+    clauses: list[str] = []
+    params: list[Any] = []
+    if provider:
+        clauses.append("provider=?")
+        params.append(provider.lower())
+    if query:
+        clauses.append("(model_id like ? or name like ? or description like ?)")
+        q = f"%{query}%"
+        params += [q, q, q]
+    enforce_free = _free_only_env() or bool(free_flag)
+    if enforce_free:
+        clauses.append("free=1")
+    where = " and ".join(clauses) if clauses else "1=1"
+    rows = db.execute(
+        f"select * from provider_models where {where} order by provider, model_id limit ?",
+        [*params, max(1, min(int(limit), 2000))],
+    )
+    return [_shape_provider_row(r) for r in rows]
+
+
+def get_provider_model(db: sqlite3.Connection, provider: str, model_id: str) -> dict | None:
+    """Full detail (including raw provider payload) for one provider model.
+
+    Under FREE_ONLY, paid models are hidden here too so no transport can leak
+    them by direct lookup.
+    """
+    if not _table_exists(db, "provider_models"):
+        return None
+    row = db.execute(
+        "select * from provider_models where provider=? and model_id=?",
+        (provider.lower(), model_id),
+    ).fetchone()
+    if not row:
+        return None
+    if _free_only_env() and not row["free"]:
+        return None
+    detail = _shape_provider_row(row)
+    detail["description"] = row["description"]
+    detail["source_url"] = row["source_url"]
+    detail["fetched_at"] = row["fetched_at"]
+    detail["raw"] = _loads(row["raw_json"], {})
+    return detail
+
+
+def list_providers(db: sqlite3.Connection) -> list[dict]:
+    """All supported providers with endpoint/auth info and current counts."""
+    stats = provider_stats(db).get("providers", {})
+    free_mode = _free_only_env()
+    out = []
+    meta = {
+        "openrouter": ("OpenRouter", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", "https://openrouter.ai/docs"),
+        "nous": ("Nous Portal", "https://inference-api.nousresearch.com/v1", "NOUS_API_KEY", "https://portal.nousresearch.com"),
+        "opencode": ("opencode Zen", "https://opencode.ai/zen/v1", "OPENCODE_API_KEY", "https://opencode.ai/docs/zen"),
+        "blackbox": ("Blackbox AI", "https://api.blackbox.ai/v1", "BLACKBOX_API_KEY", "https://docs.blackbox.ai"),
+        "vercel": ("Vercel AI Gateway", "https://ai-gateway.vercel.sh/v1", "AI_GATEWAY_API_KEY", "https://vercel.com/docs/ai-gateway"),
+    }
+    for pid in PROVIDER_IDS:
+        name, endpoint, auth_env, docs = meta[pid]
+        entry = {
+            "provider": pid, "name": name, "endpoint": endpoint,
+            "auth_env": auth_env, "docs_url": docs,
+            "models": stats.get(pid, {}).get("models", 0),
+            "free_models": stats.get(pid, {}).get("free", 0),
+        }
+        if free_mode:
+            entry["visible_models"] = entry["free_models"]
+        out.append(entry)
+    # NVIDIA NIM is a first-class provider too (its own richer pipeline).
+    nim_total = 0
+    if _table_exists(db, "models"):
+        nim_total = db.execute("select count(*) from models").fetchone()[0]
+    out.insert(0, {
+        "provider": "nvidia-nim", "name": "NVIDIA NIM (build.nvidia.com)",
+        "endpoint": "https://integrate.api.nvidia.com/v1", "auth_env": "NVIDIA_API_KEY",
+        "docs_url": "https://build.nvidia.com/models",
+        "models": nim_total, "free_models": nim_total,
+        "note": "Hosted NIM endpoints are 100% free to call with an NVIDIA API key; FREE_ONLY never hides them.",
+    })
+    return out

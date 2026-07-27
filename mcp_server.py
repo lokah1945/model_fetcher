@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""NVIDIA NIM Model Fetcher — MCP (Model Context Protocol) server.
+"""NVIDIA NIM + multi-provider model catalog — MCP (Model Context Protocol) server.
 
-Exposes the NIM model catalog as Model Context Protocol tools, resources, and a
-prompt so that MCP clients (Claude Desktop, Claude Code, Cursor, IDEs) can
-discover models, read their served IDs / endpoints, and get runnable cURL and
-Node.js examples on demand.
+The MCP server is the primary interface of this project. It exposes:
+
+1. The audited NVIDIA NIM catalog (tools/resources/prompt over the SQLite DB
+   built by audit_catalog.py -> finalize_audit.py), and
+2. A multi-provider model catalog covering OpenRouter, Nous Portal, opencode
+   Zen, Blackbox AI, and Vercel AI Gateway, fetched from each provider's
+   official source by providers.py.
+
+FREE_ONLY mode (.env or environment, FREE_ONLY=yes): all provider listings are
+filtered server-side to free models only — paid models cannot be listed or
+looked up through any tool/resource. NVIDIA NIM is exempt because its hosted
+catalog is 100% free to call with an NVIDIA API key.
 
 The server is a thin, read-only adapter over the shared query layer
-(catalog_queries.py), which reads the SQLite catalog built by the audit
-pipeline (audit_catalog.py build → finalize_audit.py). The pipeline, not this
-server, owns freshness; rebuild the DB on a schedule (CI/cron/`make catalog`).
+(catalog_queries.py), which reads the SQLite catalog built by the pipeline.
+The pipeline, not this server, owns freshness; rebuild on a schedule
+(CI/cron/`make catalog` + `make providers`).
 
 Transports:
   stdio            local IDE integration (default; client spawns the server)
@@ -232,6 +240,89 @@ def list_tiers() -> str:
 
 
 # --------------------------------------------------------------------------- #
+# Multi-provider tools — OpenRouter, Nous Portal, opencode Zen, Blackbox AI,
+# Vercel AI Gateway (populated by providers.py from each official source).
+# When FREE_ONLY=yes (env or .env), paid models are filtered server-side and
+# cannot be surfaced by any tool. NVIDIA NIM is exempt: its hosted catalog is
+# 100% free to call, so it is always fully visible.
+# --------------------------------------------------------------------------- #
+
+
+@mcp.tool(
+    name="list_providers",
+    description=(
+        "List every supported AI provider (nvidia-nim, openrouter, nous, "
+        "opencode, blackbox, vercel) with its API endpoint, auth environment "
+        "variable, docs URL, and current model/free-model counts."
+    ),
+)
+def list_providers() -> str:
+    db = _db()
+    try:
+        provs = Q.list_providers(db)
+    finally:
+        db.close()
+    return json.dumps({"free_only": Q._free_only_env(), "providers": provs},
+                      ensure_ascii=False, indent=2)
+
+
+@mcp.tool(
+    name="search_provider_models",
+    description=(
+        "Search models across OpenRouter, Nous Portal, opencode Zen, Blackbox "
+        "AI, and Vercel AI Gateway. Each result includes pricing per 1M "
+        "tokens, a `free` flag, the provider endpoint, and the auth env var. "
+        "When the server runs with FREE_ONLY=yes only free models are "
+        "returned. For NVIDIA NIM models use search_models instead."
+    ),
+)
+def search_provider_models(
+    query: Annotated[str, "Free-text over model id, name, description. Empty = all."] = "",
+    provider: Annotated[str, "Filter: openrouter, nous, opencode, blackbox, or vercel. Empty = all."] = "",
+    free_only: Annotated[bool, "If true, only free models (always true when server FREE_ONLY=yes)."] = False,
+    limit: Annotated[int, "Maximum results (1-2000)."] = 50,
+) -> str:
+    db = _db()
+    try:
+        results = Q.search_provider_models(
+            db, query=(query or None), provider=(provider or None),
+            free_flag=(True if free_only else None), limit=limit,
+        )
+    finally:
+        db.close()
+    return json.dumps({
+        "count": len(results),
+        "free_only_enforced": Q._free_only_env(),
+        "models": results,
+    }, ensure_ascii=False, indent=2)
+
+
+@mcp.tool(
+    name="get_provider_model",
+    description=(
+        "Full detail for one provider model (pricing, modalities, context "
+        "window, endpoint, auth, raw provider payload). Providers: "
+        "openrouter, nous, opencode, blackbox, vercel. Hidden when the model "
+        "is paid and the server runs with FREE_ONLY=yes."
+    ),
+)
+def get_provider_model(
+    provider: Annotated[str, "Provider id, e.g. 'openrouter'."],
+    model_id: Annotated[str, "Model id as listed by that provider, e.g. 'meta-llama/llama-3.3-70b-instruct:free'."],
+) -> str:
+    db = _db()
+    try:
+        model = Q.get_provider_model(db, provider, model_id)
+    finally:
+        db.close()
+    if model is None:
+        hint = " (note: server runs FREE_ONLY=yes; paid models are hidden)" if Q._free_only_env() else ""
+        return json.dumps({"error": f"Model '{model_id}' not found for provider '{provider}'{hint}. "
+                                    "Use search_provider_models to list ids."})
+    return json.dumps(model, ensure_ascii=False, indent=2)
+
+
+# --------------------------------------------------------------------------- #
 # Resources — URI-addressable data the client can read directly.
 # --------------------------------------------------------------------------- #
 
@@ -264,6 +355,28 @@ def tiers_resource() -> str:
         return json.dumps(Q.list_tiers(db), ensure_ascii=False, indent=2)
     finally:
         db.close()
+
+
+@mcp.resource("providers://catalog")
+def providers_resource() -> str:
+    """All supported providers with endpoints, auth env vars, and counts."""
+    db = _db()
+    try:
+        return json.dumps(Q.list_providers(db), ensure_ascii=False, indent=2)
+    finally:
+        db.close()
+
+
+@mcp.resource("providers://{provider}/models")
+def provider_models_resource(provider: str) -> str:
+    """Model list for one provider (respects FREE_ONLY)."""
+    db = _db()
+    try:
+        models = Q.search_provider_models(db, provider=provider, limit=2000)
+    finally:
+        db.close()
+    return json.dumps({"provider": provider, "count": len(models), "models": models},
+                      ensure_ascii=False, indent=2)
 
 
 @mcp.resource("nim://models/{publisher}/{slug}")

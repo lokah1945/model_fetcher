@@ -9,6 +9,9 @@ Routes:
   GET /health                                  -> {"ok": true}
   GET /stats                                   -> catalog counts + per-tier breakdown
   GET /publishers                              -> publishers with model counts
+  GET /providers                               -> supported AI providers + counts
+  GET /provider-models?q=&provider=&free=&limit= -> multi-provider model list
+  GET /provider-model?provider=&id=            -> one provider model detail
   GET /models?q=&tier=&working=&free=&modality=&publisher=&limit= -> model summaries
   GET /model?id=publisher/slug                 -> full model detail + operations
 """
@@ -70,6 +73,31 @@ class Handler(BaseHTTPRequestHandler):
                 return _send(self, {"count": len(models), "models": models})
             if u.path == "/publishers":
                 return _send(self, {"publishers": Q.list_publishers(db)})
+            if u.path == "/providers":
+                return _send(self, {"free_only": Q._free_only_env(),
+                                    "providers": Q.list_providers(db)})
+            if u.path == "/provider-models":
+                try:
+                    limit = int(qs.get("limit", ["100"])[0])
+                except ValueError:
+                    return _send(self, {"error": "limit must be an integer"}, 400)
+                models = Q.search_provider_models(
+                    db,
+                    query=(qs.get("q", [None])[0]),
+                    provider=(qs.get("provider", [None])[0]),
+                    free_flag=(True if _flag(qs, "free") else None),
+                    limit=limit,
+                )
+                return _send(self, {"count": len(models),
+                                    "free_only_enforced": Q._free_only_env(),
+                                    "models": models})
+            if u.path == "/provider-model":
+                prov = qs.get("provider", [None])[0]
+                mid = qs.get("id", [None])[0]
+                model = Q.get_provider_model(db, prov, mid) if prov and mid else None
+                if model is None:
+                    return _send(self, {"error": "not found"}, 404)
+                return _send(self, model)
             if u.path == "/model":
                 mid = qs.get("id", [None])[0]
                 model = Q.get_model(db, mid) if mid else None
@@ -77,9 +105,11 @@ class Handler(BaseHTTPRequestHandler):
                     return _send(self, {"error": "not found"}, 404)
                 return _send(self, model)
             return _send(self, {"routes": [
-                "/health", "/stats", "/publishers",
+                "/health", "/stats", "/publishers", "/providers",
                 "/models?q=&tier=&working=&free=&modality=&publisher=&limit=",
                 "/model?id=publisher/slug",
+                "/provider-models?q=&provider=&free=&limit=",
+                "/provider-model?provider=&id=",
             ]}, 404)
         except Exception as exc:  # pragma: no cover - defensive: never drop the connection
             _send(self, {"error": f"internal error: {type(exc).__name__}"}, 500)

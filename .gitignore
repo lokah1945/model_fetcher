@@ -18,8 +18,7 @@ __pycache__/
 venv/
 env/
 
-# Environment files
-.env
+# Environment files (.env is tracked: flags only, no secrets)
 .env.local
 
 # Logs
