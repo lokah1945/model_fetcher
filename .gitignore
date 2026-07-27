@@ -24,6 +24,9 @@ env/
 # Logs
 *.log
 
+# install.sh runtime (pids + service logs)
+.run/
+
 # OS files
 .DS_Store
 Thumbs.db

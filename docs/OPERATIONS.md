@@ -31,7 +31,20 @@ docker compose up -d               # catalog API :8787 + MCP HTTP :9100
 docker compose run --rm refresher  # scheduled refresh (cron/systemd timer)
 ```
 
-### Bare process
+### install.sh (bare metal / VM)
+
+```bash
+./install.sh --install    # one-shot: venv, deps, tests, catalog build, start
+./install.sh --restart    # restart services (e.g. after --update or .env change)
+./install.sh --status     # health + ports + catalog counts
+./install.sh --update     # refresh catalog (cron-friendly), then --restart
+./install.sh --logs 100   # tail service logs
+```
+
+Ports/binding come from `.env` (`MCP_PORT=9100`, `PORT=8787`, `HOST`);
+PID files and logs live in `.run/` (gitignored).
+
+### Bare process (manual)
 
 ```bash
 CATALOG_API_TOKEN=… RATE_LIMIT_RPM=300 python catalog_service.py --host 0.0.0.0

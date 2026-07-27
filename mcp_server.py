@@ -44,6 +44,7 @@ from typing import Annotated
 from mcp.server.fastmcp import FastMCP
 
 import catalog_queries as Q
+import env_config  # noqa: F401  (loads .env / .env.local so MCP_PORT/HOST/FREE_ONLY apply)
 from version import __version__
 
 # Resolved from --database at startup; every call reopens read-only so a

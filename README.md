@@ -32,6 +32,21 @@ cost (opencode Zen), and "Free" pricing rows (Blackbox docs).
 API keys never go into `.env` — put them in `.env.local` (gitignored) or real
 environment variables. See `.env.example`.
 
+## Quick start (install.sh)
+
+```bash
+./install.sh --install    # venv + deps + tests + build catalog + start services
+./install.sh --status     # service state, ports, catalog counts
+./install.sh --restart    # restart both services
+./install.sh --update     # refresh catalog data, then --restart to serve it
+./install.sh --logs       # tail service logs
+./install.sh --stop / --uninstall
+```
+
+Ports live in `.env` (tracked): `MCP_PORT=9100` (MCP + dashboard),
+`PORT=8787` (JSON API), `HOST=127.0.0.1`. Real env vars always win;
+put secrets only in `.env.local`.
+
 ## MCP server (primary interface)
 
 ```bash
