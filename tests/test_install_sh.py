@@ -90,3 +90,14 @@ def test_systemd_generates_valid_user_units(tmp_path):
     assert "NoNewPrivileges=true" in mcp_unit
     logged = calls.read_text()
     assert "daemon-reload" in logged and "enable" in logged
+
+
+def test_update_includes_all_export_steps():
+    """Regression (round-4 audit): --update must produce the full export set
+    (active-catalog.json + unified-inventory), not just providers/tiers."""
+    content = Path(SH).read_text()
+    update_body = content.split("cmd_update()", 1)[1].split("cmd_install()", 1)[0]
+    assert "audit_catalog.py --database \"$DB\" export" in update_body
+    assert "export_unified.py" in update_body
+    assert "dashboard.py" in update_body
+    assert "validate_project.py" in update_body

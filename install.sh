@@ -181,6 +181,8 @@ cmd_update() {
   py providers.py --database "$DB" --output exports
   py audit_upstreams.py --database "$DB" --output exports >/dev/null
   py finalize_audit.py --database "$DB" --output exports >/dev/null
+  py audit_catalog.py --database "$DB" export --output exports >/dev/null
+  py export_unified.py --database "$DB" --output unified-output >/dev/null
   py validate_project.py --database "$DB" | tail -3
   py dashboard.py --database "$DB" --output exports/dashboard.html
   log "catalog updated. Restart services to serve fresh data: ./install.sh --restart"
