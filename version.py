@@ -6,7 +6,7 @@ Bump on every release; CHANGELOG.md documents what changed. Exposed by:
   - MCP:   server instructions / get_stats
   - CLI:   python version.py
 """
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 APP_NAME = "ai-model-catalog"
 
 if __name__ == "__main__":

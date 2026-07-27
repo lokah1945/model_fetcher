@@ -10,6 +10,7 @@
 #   ./install.sh --status       show service status + endpoint health
 #   ./install.sh --update       refresh catalog data (NIM + providers) + dashboard
 #   ./install.sh --logs [n]     tail last n lines of service logs (default 40)
+#   ./install.sh --systemd      install systemd units (auto-start on boot; needs sudo/root)
 #   ./install.sh --uninstall    stop services + remove venv/runtime files (keeps data/)
 #   ./install.sh --help         this help
 #
@@ -67,7 +68,11 @@ pid_of() { # pid_of <name>  -> prints pid if alive, else nothing
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then echo "$pid"; else rm -f "$f"; fi
 }
 
-http_code() { curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$1" 2>/dev/null || echo "000"; }
+http_code() { # prints 3-digit code; curl already emits 000 on connect failure
+  local out
+  out="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$1" 2>/dev/null)" || true
+  echo "${out:-000}"
+}
 
 wait_healthy() { # wait_healthy <url> <seconds>
   local url="$1" deadline=$(( $(date +%s) + ${2:-15} ))
@@ -208,6 +213,77 @@ cmd_uninstall() {
   log "removed .venv and .run (data/ and exports/ kept). Delete data/ manually if desired."
 }
 
+cmd_systemd() {
+  # Generate + install systemd units so services survive reboots and crashes.
+  load_env
+  command -v systemctl >/dev/null || die "systemd not available on this host"
+  local unit_dir="/etc/systemd/system"
+  local user_flag=""
+  if [ "$(id -u)" -ne 0 ]; then
+    # Fall back to user units when not root (no sudo needed).
+    unit_dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+    user_flag="--user"
+    mkdir -p "$unit_dir"
+    warn "not root: installing user units to $unit_dir (needs 'loginctl enable-linger $USER' to survive logout)"
+  fi
+  local pybin="$VENV/bin/python"
+  [ -x "$pybin" ] || pybin="$(command -v python3)"
+  local svc_user=""
+  [ -z "$user_flag" ] && svc_user="User=$(id -un)"
+  local wanted_by="multi-user.target"
+  [ -n "$user_flag" ] && wanted_by="default.target"
+
+  cat > "$unit_dir/ai-catalog-mcp.service" <<UNIT
+[Unit]
+Description=AI Model Catalog - MCP server + dashboard (:$MCP_PORT)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+$svc_user
+WorkingDirectory=$ROOT
+ExecStart=$pybin $ROOT/mcp_server.py --transport http --host $HOST --port $MCP_PORT --database $ROOT/$DB
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadOnlyPaths=$ROOT
+PrivateTmp=true
+
+[Install]
+WantedBy=$wanted_by
+UNIT
+
+  cat > "$unit_dir/ai-catalog-api.service" <<UNIT
+[Unit]
+Description=AI Model Catalog - JSON API + metrics (:$PORT)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+$svc_user
+WorkingDirectory=$ROOT
+ExecStart=$pybin $ROOT/catalog_service.py --host $HOST --port $PORT --database $ROOT/$DB
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadOnlyPaths=$ROOT
+PrivateTmp=true
+
+[Install]
+WantedBy=$wanted_by
+UNIT
+
+  systemctl $user_flag daemon-reload
+  systemctl $user_flag enable ai-catalog-mcp.service ai-catalog-api.service
+  log "systemd units installed + enabled in $unit_dir"
+  log "start now with: systemctl $user_flag start ai-catalog-mcp ai-catalog-api"
+  log "(stop install.sh-managed processes first: ./install.sh --stop)"
+}
+
 # ---------------------------------------------------------------- dispatch
 
 case "${1:---help}" in
@@ -218,9 +294,10 @@ case "${1:---help}" in
   --status)    cmd_status ;;
   --update)    cmd_update ;;
   --logs)      cmd_logs "${2:-40}" ;;
+  --systemd)   cmd_systemd ;;
   --uninstall) cmd_uninstall ;;
   --help|-h|help)
-     sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//' | grep -v '^=*$' ;;
+     sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//' | grep -v '^=*$' ;;
   *)
     die "unknown option: $1 (see ./install.sh --help)" ;;
 esac

@@ -111,6 +111,23 @@ jobs:
           curl -fsS "http://127.0.0.1:8787/provider-models?limit=9999" | python -c "import json,sys; d=json.load(sys.stdin); assert d['free_only_enforced'] and all(m['free'] for m in d['models']), 'FREE_ONLY breach'; print('FREE_ONLY OK:', d['count'], 'models')"
           kill $SVC
 
+      - name: install.sh lifecycle smoke test (start/status/restart/stop on :9100)
+        env:
+          CATALOG_LOG: "off"
+        run: |
+          chmod +x install.sh
+          # Reuse the system python env (deps already installed) instead of a venv.
+          ./install.sh --start
+          ./install.sh --status | tee /tmp/status.txt
+          grep -q "ready:200" /tmp/status.txt
+          curl -fsS http://127.0.0.1:9100/health | grep -q '"ok"'
+          curl -fsS http://127.0.0.1:9100/dashboard | grep -q "AI Model Catalog Dashboard"
+          ./install.sh --restart
+          sleep 1
+          curl -fsS http://127.0.0.1:9100/ready | grep -q '"ready":true'
+          ./install.sh --stop
+          ./install.sh --status | grep -q "stopped"
+
       - name: Upload catalog artifacts
         uses: actions/upload-artifact@v4
         with:

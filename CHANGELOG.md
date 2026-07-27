@@ -3,6 +3,26 @@
 All notable changes to this project. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com); versions follow SemVer.
 
+## [2.1.0] — 2026-07-28
+
+### Added
+- **Single-port MCP deployment**: `mcp_server.py --transport http` serves the
+  MCP protocol (`/mcp`), the live dashboard (`/dashboard`, root redirect),
+  and probes (`/health`, `/ready`) on one port — default **9100**
+  (`MCP_PORT` in `.env`).
+- **`install.sh` service manager**: `--install`, `--start`, `--stop`,
+  `--restart`, `--status`, `--update`, `--logs [n]`, `--systemd`,
+  `--uninstall`. PID files + logs under `.run/` (gitignored); idempotent
+  start; health-wait; graceful stop with SIGKILL fallback.
+- **Ports in `.env`** (tracked, no secrets): `MCP_PORT=9100`, `PORT=8787`,
+  `HOST=127.0.0.1`; precedence env var > `.env.local` > `.env`.
+- **systemd integration** (`--systemd`): generates hardened units
+  (Restart=on-failure, NoNewPrivileges, ProtectSystem=strict, PrivateTmp)
+  for root (system) or non-root (user) installs.
+
+### Fixed
+- `--status` health-code rendering when a service is down (`000`).
+
 ## [2.0.0] — 2026-07-28
 
 ### Added

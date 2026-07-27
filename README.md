@@ -40,6 +40,7 @@ environment variables. See `.env.example`.
 ./install.sh --restart    # restart both services
 ./install.sh --update     # refresh catalog data, then --restart to serve it
 ./install.sh --logs       # tail service logs
+./install.sh --systemd    # systemd units (auto-start on boot, auto-restart)
 ./install.sh --stop / --uninstall
 ```
 

@@ -44,6 +44,18 @@ docker compose run --rm refresher  # scheduled refresh (cron/systemd timer)
 Ports/binding come from `.env` (`MCP_PORT=9100`, `PORT=8787`, `HOST`);
 PID files and logs live in `.run/` (gitignored).
 
+For boot persistence + crash auto-restart, install systemd units:
+
+```bash
+./install.sh --stop        # hand over from install.sh-managed processes
+sudo ./install.sh --systemd && sudo systemctl start ai-catalog-mcp ai-catalog-api
+# non-root alternative: ./install.sh --systemd  (user units; enable lingering)
+```
+
+Units are hardened (Restart=on-failure, NoNewPrivileges, ProtectSystem=strict,
+read-only project dir, PrivateTmp) and read ports from `.env` at install time —
+rerun `--systemd` after changing ports.
+
 ### Bare process (manual)
 
 ```bash
