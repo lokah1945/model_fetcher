@@ -1,7 +1,6 @@
 """Shared pytest configuration: repo root on sys.path + a deterministic
 fixture catalog DB so query-layer and MCP tests need no network/API key.
 """
-import json
 import sqlite3
 import sys
 from pathlib import Path

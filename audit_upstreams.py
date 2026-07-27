@@ -9,10 +9,14 @@ def host(url):
  p=urlparse(url)
  return p.hostname or (p.path.split(':')[0] if p.scheme=='grpc' else '')
 def walk(x):
- if isinstance(x,str):return [x]
- if isinstance(x,list):return sum((walk(v) for v in x),[])
- if isinstance(x,dict):return sum((walk(v) for v in x.values()),[])
- return []
+ out=[]
+ stack=[x]
+ while stack:
+  v=stack.pop()
+  if isinstance(v,str):out.append(v)
+  elif isinstance(v,list):stack.extend(v)
+  elif isinstance(v,dict):stack.extend(v.values())
+ return out
 def evidence_hosts(page):
  hs=set()
  for op in page.get('operations',[]):

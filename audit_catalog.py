@@ -8,9 +8,9 @@ The key is never persisted.
 from __future__ import annotations
 import argparse, base64, csv, hashlib, json, os, re, sqlite3, sys, time, zlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from itertools import chain
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 import requests
 sys.path.insert(0,str(Path(__file__).parent))
 from nvidia_build_catalog_scraper import (
@@ -232,7 +232,7 @@ def choose_served_id(cid,page,api_ids):
 
 
 def modality(page,r):
-    mods=list(page.get("modalities",[]));text=(r.get("description","")+" "+" ".join(sum(labels(r).values(),[]))).lower()
+    mods=list(page.get("modalities",[]));text=(r.get("description","")+" "+" ".join(chain.from_iterable(labels(r).values()))).lower()
     checks=[("audio/speech",("tts","speech","audio","asr")),("video",("video",)),("ocr/document",("ocr","document","table extraction")),("image/vision",("image","vision","visual")),("embedding",("embedding","retrieval")),("reranking",("rerank",)),("biology",("protein","drug","molecule","genomic")),("simulation",("simulation","weather","fluid"))]
     for m,words in checks:
         if any(w in text for w in words) and m not in mods:mods.append(m)
@@ -292,7 +292,6 @@ def fallback_operation(mid,page,r):
     if mid=='nvidia/magpie-tts-zeroshot':
         return {"method":"POST","path":"","url":"grpc://grpc.nvcf.nvidia.com:443","transport":"grpc","body":None,"summary":"Hosted Riva TTS gRPC preview; function-id required","source":"official-riva-docs"}
     labs=labels(r);pg=" ".join(labs.get("playgroundType",[])).lower();mods=modality(page,r);text=" ".join(mods).lower()
-    guide=" ".join(x.get("content","") for x in page.get("guides",[])).lower()
     official_url,official_transport=guide_upstream(page)
     if official_transport=='grpc':return {"method":"POST","path":"","url":official_url,"transport":"grpc","body":None,"summary":"Build gRPC/NVCF guide","source":"build-guide"}
     if official_url:
@@ -303,7 +302,7 @@ def fallback_operation(mid,page,r):
     if "chat" in pg:
         # Decide multimodality from catalog description/labels, not model-card
         # prose (which often mentions training images even for text-only LLMs).
-        public_text=(r.get("description","")+" "+" ".join(sum(labs.values(),[]))).lower()
+        public_text=(r.get("description","")+" "+" ".join(chain.from_iterable(labs.values()))).lower()
         mm=any(x in public_text for x in ("image-to-text","visual qa","vision-language","multimodal","ocr","image understanding"))
         return {"method":"POST","path":"/chat/completions","url":GATEWAY+"/chat/completions","transport":"http-json","body":chat_body(mid,mm,"ocr" in public_text),"summary":"Chat completions","source":"official-llm-docs-fallback"}
     return {"method":"POST","path":"","url":page["build_url"],"transport":"documentation-only","body":None,"summary":"Use Build deploy/API guide","source":"build-guide"}
@@ -567,7 +566,7 @@ def smoke_payload(model,op):
 
 
 def verify(args):
-    key=os.getenv("NVIDIA_API_KEY");
+    key=os.getenv("NVIDIA_API_KEY")
     if not key:raise SystemExit("NVIDIA_API_KEY required for verify")
     if args.rpm <= 0:raise SystemExit("--rpm must be greater than zero")
     if args.timeout <= 0:raise SystemExit("--timeout must be greater than zero")

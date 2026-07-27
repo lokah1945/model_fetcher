@@ -48,7 +48,7 @@ def _get_with_retry(url,*,timeout,headers,retries=3,backoff=1.5):
 
 def main():
  p=argparse.ArgumentParser();p.add_argument('--database',default='data/active_nvidia_nim.sqlite3');p.add_argument('--output',default='exports');p.add_argument('--verify-unmapped',action='store_true');p.add_argument('--rpm',type=float,default=20);p.add_argument('--timeout',type=int,default=120);a=p.parse_args()
- key=os.getenv('NVIDIA_API_KEY');
+ key=os.getenv('NVIDIA_API_KEY')
  if a.rpm<=0 or a.timeout<=0:raise SystemExit('--rpm and --timeout must be greater than zero')
  if not key:raise SystemExit('NVIDIA_API_KEY required to fetch /v1/models')
  q=_get_with_retry(BASE+'/models',timeout=a.timeout,headers={'Authorization':'Bearer '+key});q.raise_for_status()

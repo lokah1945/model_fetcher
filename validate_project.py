@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fail-fast structural and data-integrity validation for generated artifacts."""
-import argparse, glob, re, sqlite3, sys, json
+import argparse, glob, re, sqlite3, sys
 from pathlib import Path
 
 def check(ok, msg, errors):
