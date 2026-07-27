@@ -52,7 +52,10 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/stats":
                 return _send(self, Q.stats(db))
             if u.path == "/models":
-                limit = int(qs.get("limit", ["50"])[0])
+                try:
+                    limit = int(qs.get("limit", ["50"])[0])
+                except ValueError:
+                    return _send(self, {"error": "limit must be an integer"}, 400)
                 models = Q.search_models(
                     db,
                     query=(qs.get("q", [None])[0]),
@@ -74,6 +77,8 @@ class Handler(BaseHTTPRequestHandler):
                 "/models?q=&tier=&working=&free=&modality=&limit=",
                 "/model?id=publisher/slug",
             ]}, 404)
+        except Exception as exc:  # pragma: no cover - defensive: never drop the connection
+            _send(self, {"error": f"internal error: {type(exc).__name__}"}, 500)
         finally:
             db.close()
 

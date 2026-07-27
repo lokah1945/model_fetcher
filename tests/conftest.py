@@ -51,10 +51,8 @@ FIXTURES = [
 ]
 
 
-@pytest.fixture
-def catalog_db_path(tmp_path):
-    """Build a small, deterministic catalog DB and return its filesystem path."""
-    dbp = tmp_path / "catalog.sqlite3"
+def build_fixture_db(dbp: str) -> str:
+    """Create the small, deterministic fixture catalog DB at *dbp*."""
     db = sqlite3.connect(dbp)
     db.executescript(SCHEMA)
     for (cid, sid, pub, name, title, desc, mods, nims, free, dl, tier, working) in FIXTURES:
@@ -84,3 +82,10 @@ def catalog_db_path(tmp_path):
     db.commit()
     db.close()
     return str(dbp)
+
+
+@pytest.fixture
+def catalog_db_path(tmp_path):
+    """Build a small, deterministic catalog DB and return its filesystem path."""
+    return build_fixture_db(str(tmp_path / "catalog.sqlite3"))
+
