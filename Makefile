@@ -23,6 +23,9 @@ install: ## Install dependencies into the active env
 test: ## Run the pytest unit suite (no network/API key needed)
 	python -m pytest tests/ -q
 
+lint: ## Ruff lint gate (same as CI)
+	ruff check .
+
 build: ## Discover + parse active Build models into the SQLite DB (no API key)
 	python audit_catalog.py --database "$(DB)" build --workers "$(WORKERS)" --timeout "$(TIMEOUT)"
 

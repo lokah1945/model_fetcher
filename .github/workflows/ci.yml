@@ -28,12 +28,19 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            requirements-mcp.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt -r requirements-mcp.txt
+
+      - name: Lint (ruff)
+        run: |
+          ruff check .
 
       - name: Run unit tests
         run: |
@@ -58,3 +65,15 @@ jobs:
           test -f exports/upstream-audit.json
           test -f unified-output/unified-inventory.json
           echo "All pipeline artifacts present."
+
+      - name: Upload catalog artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nim-catalog-${{ github.run_id }}
+          retention-days: 14
+          path: |
+            data/active_nvidia_nim.sqlite3
+            exports/active-catalog.json
+            exports/tiered-audit.json
+            exports/upstream-audit.json
+            unified-output/unified-inventory.json

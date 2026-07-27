@@ -4,17 +4,16 @@ Canonical source: `https://build.nvidia.com/models`. The tool fetches the curren
 
 ## Current audited result
 
+Counts drift as NVIDIA adds/deprecates models; the numbers below are from the
+last audited run (2026-07-28). Re-run `make catalog` for fresh numbers — the
+`/stats` endpoint and `exports/tiered-audit.json` always reflect your local DB.
+
 - Build index (`/models` search total): 139
-- Active non-deprecated Build models (after partner merge from sitemap): 143 (future deprecation dates remain active until effective)
-- `/v1/models` gateway inventory: 118
-- Gateway IDs mapped to current Build: 66
-- Gateway-only IDs: 52
-- Union inventory: 195
-- Live inference verified in current Build catalog: 55 (rerun `verify` to refresh)
-- Official downloadable contract tier: 108
-- Official specialized transport tier: 5
-- Official contract unverified tier: 28
-- Live-test failed and excluded from working: 6
+- Active non-deprecated Build models: 124 (future deprecation dates remain active until effective)
+- Free hosted endpoint: 57 · Downloadable: 96 · Partner: 36
+- Tiers (key-less run): 96 downloadable · 24 contract-unverified · 4 partner
+- Live inference verification requires `NVIDIA_API_KEY` (`make verify`); gateway
+  reconciliation requires the same key (`python ingest_gateway.py`).
 
 `data/active_nvidia_nim.sqlite3` contains all active official models and audit evidence. `exports/verified-working.sqlite3` contains only latest live-verified hosted models.
 
@@ -74,6 +73,7 @@ The same pipeline is available as Make targets (`make help` for the full list):
 ```bash
 make install      # pip install -r requirements.txt -r requirements-dev.txt -r requirements-mcp.txt
 make test         # pytest unit suite (no network/API key needed)
+make lint         # ruff lint gate (same as CI)
 make catalog      # full key-less pipeline: build -> upstreams -> finalize -> export -> unified -> validate
 make service      # read-only catalog HTTP API on 127.0.0.1:8787
 make mcp          # MCP server over stdio (Claude Desktop / Claude Code)
