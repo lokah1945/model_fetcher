@@ -36,3 +36,30 @@ Model-specific NVCF function ID, gRPC target, test timestamp, standard health st
 
 - `active_nvidia_nim.sqlite3`: all 134 active non-deprecated official models.
 - `verified-working.sqlite3`: only live-inference-verified models eligible for hosted routing.
+
+## provider_models (multi-provider catalog, providers.py)
+
+| column | meaning |
+|---|---|
+| provider | `openrouter` \| `nous` \| `opencode` \| `blackbox` \| `vercel` |
+| model_id | Model id exactly as listed by the provider |
+| name / description | Provider-supplied metadata |
+| context_length | Context window (tokens) when published |
+| input/output_modalities_json | JSON arrays, e.g. `["text","image"]` |
+| price_input_per_1m / price_output_per_1m | USD per 1M tokens (0 = free; NULL = unpublished) |
+| free | 1 when the model is free per the official source (`:free`/`-free` suffix or zero pricing) |
+| endpoint | Base API endpoint for calling the model |
+| auth_env | Environment variable holding the provider API key |
+| source_url | Official source the record was fetched from |
+| raw_json | Unmodified provider payload for the model |
+
+## provider_fetch_runs
+
+One row per provider fetch attempt: `fetched_at`, `model_count`, `free_count`,
+`status` (`ok`/`error`), `error`. A provider outage never blocks the others.
+
+## FREE_ONLY
+
+`FREE_ONLY=yes` in `.env`/environment filters every `provider_models` read
+(search + direct lookup, MCP + HTTP) to `free=1`. NVIDIA NIM tables are exempt
+(hosted NIM catalog is 100% free to call).
