@@ -43,7 +43,7 @@ def _get(url):
 
 def test_health(server):
     status, body = _get(server + "/health")
-    assert status == 200 and body == {"ok": True}
+    assert status == 200 and body["ok"] is True and "version" in body
 
 
 def test_stats(server):
