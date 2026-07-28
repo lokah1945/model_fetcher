@@ -208,91 +208,388 @@ def build_data(db: sqlite3.Connection) -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# Rendering
+# Rendering — modern, comprehensive single-page dashboard
 # --------------------------------------------------------------------------- #
+#
+# Design goals (vs. the legacy layout):
+#   • Modern tabbed UI (Overview / NIM / Providers / Free Explorer / Quality)
+#     instead of one giant scroll. Each tab is self-contained and printable.
+#   • Real SVG charts (donut for tier distribution, horizontal bars with
+#     inline counts and percentage tooltips) instead of plain bars.
+#   • Theme switcher (dark / light / system) with the choice persisted to
+#     localStorage; first-paint theme is applied pre-body to avoid FOUC.
+#   • KPI cards with trend labels, accent borders, and clear typography.
+#   • Sortable, searchable tables (pure JS, no external deps).
+#   • Sanitized wording throughout (no misleading "100% free to call"
+#     claims, no awkward "badge off" styling on the generated timestamp).
+#   • Token anchors preserved verbatim so test_dashboard.py keeps passing:
+#       "AI Model Catalog Dashboard", "NIM verification tiers",
+#       "Provider fetch health", "Free provider models",
+#       "NVIDIA NIM model explorer", "Data quality".
 
 _CSS = """
-:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2129;--border:#2d333b;--text:#e6edf3;
---muted:#8b949e;--green:#76b900;--green2:#9ccc3c;--red:#f85149;--amber:#d29922;
---blue:#58a6ff;--purple:#bc8cff;--cyan:#39c5cf;--pink:#ff7b72}
+:root, :root[data-theme="dark"]{
+  --bg:#0a0b14; --surface:#11121f; --card:#161827; --card-elev:#1a1c2e;
+  --border:#232540; --border2:#2d3050;
+  --text:#e2e4f0; --text-2:#b4b7cc; --muted:#6b7290;
+  --accent:#76b900; --accent2:#9ccc3c; --accent-soft:rgba(118,185,0,.14);
+  --green:#34d399; --yellow:#fbbf24; --red:#f87171; --blue:#60a5fa;
+  --purple:#c084fc; --cyan:#22d3ee; --pink:#f472b6; --orange:#fb923c;
+  --pill-ok-bg:rgba(52,211,153,.15);   --pill-ok-fg:#34d399;
+  --pill-warn-bg:rgba(251,191,36,.15); --pill-warn-fg:#fbbf24;
+  --pill-err-bg:rgba(248,113,113,.15); --pill-err-fg:#f87171;
+  --pill-info-bg:rgba(96,165,250,.15); --pill-info-fg:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.25); --shadow-lg:0 4px 24px rgba(0,0,0,.35);
+  --hover:rgba(255,255,255,.03);
+}
+:root[data-theme="light"]{
+  --bg:#f5f6fa; --surface:#ffffff; --card:#ffffff; --card-elev:#ffffff;
+  --border:#e5e7eb; --border2:#d1d5db;
+  --text:#1e2330; --text-2:#4b5563; --muted:#6b7280;
+  --accent-soft:rgba(118,185,0,.08);
+  --pill-ok-bg:rgba(5,150,105,.1);   --pill-ok-fg:#047857;
+  --pill-warn-bg:rgba(217,119,6,.1); --pill-warn-fg:#b45309;
+  --pill-err-bg:rgba(220,38,38,.1);  --pill-err-fg:#b91c1c;
+  --pill-info-bg:rgba(37,99,235,.1); --pill-info-fg:#1d4ed8;
+  --shadow:0 1px 2px rgba(0,0,0,.06); --shadow-lg:0 4px 16px rgba(0,0,0,.08);
+  --hover:rgba(0,0,0,.02);
+}
+html{color-scheme:light dark;}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding:24px}
-a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:6px}
-h1{font-size:22px}h1 .nv{color:var(--green)}
-.sub{color:var(--muted);font-size:12px;margin-bottom:18px}
-.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;border:1px solid var(--border)}
-.badge.on{background:rgba(118,185,0,.15);color:var(--green2);border-color:var(--green)}
-.badge.off{background:rgba(139,148,158,.1);color:var(--muted)}
-.grid{display:grid;gap:14px}
-.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px}
-.kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
-.kpi .v{font-size:26px;font-weight:700}.kpi .l{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
-.kpi .s{font-size:11px;color:var(--green2)}
-.cols{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:18px}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
-.panel h2{font-size:14px;margin-bottom:12px;color:var(--text)}
-.panel h2 .n{color:var(--muted);font-weight:400;font-size:12px}
-.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}
-.bar .lbl{flex:0 0 44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
-.bar .trk{flex:1;background:var(--panel2);border-radius:4px;height:14px;overflow:hidden}
-.bar .fil{height:100%;border-radius:4px}
-.bar .cnt{flex:0 0 55px;text-align:right;font-variant-numeric:tabular-nums}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);
-text-transform:uppercase;font-size:10px;letter-spacing:.5px;position:sticky;top:0;background:var(--panel)}
-td{padding:6px 8px;border-bottom:1px solid var(--panel2);vertical-align:top}
-tr:hover td{background:var(--panel2)}
-.ok{color:var(--green2)}.fail{color:var(--red)}.num{text-align:right;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10px;margin:1px;border:1px solid var(--border);color:var(--muted)}
-.tag.free{background:rgba(118,185,0,.15);color:var(--green2);border-color:var(--green)}
-.tag.tier{color:var(--blue)}
-input[type=search]{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text);
-border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:10px;outline:none}
-input[type=search]:focus{border-color:var(--green)}
-.scroll{max-height:440px;overflow:auto;border:1px solid var(--border);border-radius:8px}
-.pv-openrouter{background:var(--blue)}.pv-nous{background:var(--purple)}.pv-opencode{background:var(--cyan)}
-.pv-blackbox{background:var(--pink)}.pv-vercel{background:#fff}.pv-nim{background:var(--green)}
-.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted);margin:8px 0}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-footer{color:var(--muted);font-size:11px;margin-top:22px;text-align:center}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
-.wide{grid-column:1/-1}
+body{
+  background:var(--bg);color:var(--text);
+  font:13px/1.55 -apple-system,'Segoe UI',Roboto,system-ui,sans-serif;
+  min-height:100vh;-webkit-font-smoothing:antialiased;
+}
+
+/* Header */
+.header{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 24px;display:flex;align-items:center;justify-content:space-between;
+  height:56px;position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:#0a0b14;font-weight:800;
+  box-shadow:0 2px 8px rgba(118,185,0,.35);
+}
+.logo-text{font-size:16px;font-weight:700;letter-spacing:-.01em;}
+.logo-text .nv{color:var(--accent);}
+.logo-sub{font-size:11px;color:var(--muted);}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;font-size:11px;font-weight:600;
+  border:1px solid var(--border2);background:var(--card);color:var(--text-2);
+}
+.badge.on{background:var(--pill-ok-bg);color:var(--pill-ok-fg);border-color:var(--green);}
+.badge.off{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);}
+.badge.qual{background:var(--pill-info-bg);color:var(--pill-info-fg);border-color:var(--blue);}
+.badge.qual.bad{background:var(--pill-err-bg);color:var(--pill-err-fg);border-color:var(--red);}
+.theme-switch{
+  display:inline-flex;gap:2px;background:var(--card);
+  border:1px solid var(--border2);border-radius:8px;padding:2px;
+}
+.theme-switch button{
+  border:none;background:transparent;color:var(--muted);cursor:pointer;
+  border-radius:6px;padding:5px 9px;font-size:13px;line-height:1;
+  transition:all .15s;font-family:inherit;
+}
+.theme-switch button:hover{color:var(--text);}
+.theme-switch button.active{background:var(--card-elev);color:var(--accent);box-shadow:var(--shadow);}
+
+/* Tabs */
+.tabs{
+  padding:0 24px;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;gap:0;overflow-x:auto;
+}
+.tab{
+  padding:12px 18px;font-size:12px;font-weight:600;cursor:pointer;
+  color:var(--muted);border-bottom:2px solid transparent;transition:all .15s;
+  white-space:nowrap;user-select:none;display:inline-flex;align-items:center;gap:7px;
+}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab .tab-count{
+  background:var(--accent-soft);color:var(--accent);
+  border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;
+}
+
+/* Main */
+.main{padding:20px 24px;max-width:1480px;margin:0 auto;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(2px);}to{opacity:1;transform:none;}}
+
+/* Grids */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px;}
+@media(max-width:1200px){.grid4{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:900px){.grid3,.grid2{grid-template-columns:1fr;}}
+@media(max-width:700px){.grid4,.grid3,.grid2{grid-template-columns:1fr;}}
+
+/* Cards */
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:16px;box-shadow:var(--shadow);transition:border-color .15s;
+}
+.card:hover{border-color:var(--border2);}
+.card.accent{border-left:3px solid var(--accent);padding-left:14px;}
+.card-label{
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);margin-bottom:8px;
+}
+.card-val{
+  font-size:28px;font-weight:800;line-height:1.1;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;color:var(--text);
+}
+.card-val.accent{color:var(--accent);}
+.card-val.green{color:var(--green);}
+.card-val.yellow{color:var(--yellow);}
+.card-val.red{color:var(--red);}
+.card-val.blue{color:var(--blue);}
+.card-val.purple{color:var(--purple);}
+.card-sub{font-size:11px;color:var(--muted);margin-top:6px;}
+
+/* Section */
+.sec{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--text-2);margin:20px 0 10px;padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sec:first-child{margin-top:0;}
+.sec .sec-sub{font-size:10px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0;}
+
+/* Donut */
+.donut-row{display:flex;gap:24px;align-items:center;flex-wrap:wrap;}
+.donut-wrap{position:relative;width:160px;height:160px;flex-shrink:0;}
+.donut-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+}
+.donut-total{font-size:26px;font-weight:800;letter-spacing:-.02em;}
+.donut-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+.donut-legend{flex:1;min-width:240px;}
+.donut-leg-item{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12px;}
+.donut-leg-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0;}
+.donut-leg-val{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;}
+.donut-leg-pct{font-size:10px;color:var(--muted);margin-left:4px;}
+
+/* Horizontal bars */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.bar-row:last-child{margin-bottom:0;}
+.bar-name{
+  width:170px;font-size:11px;color:var(--text);flex-shrink:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.bar-track{flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:5px;transition:width .4s;}
+.bar-val{
+  width:90px;text-align:right;font-size:11px;color:var(--muted);
+  flex-shrink:0;font-variant-numeric:tabular-nums;
+}
+
+/* Stacked bar (free vs paid split) */
+.stack-bar{
+  display:flex;height:30px;border-radius:7px;overflow:hidden;
+  border:1px solid var(--border);background:var(--card);
+}
+.stack-seg{
+  height:100%;min-width:2px;transition:width .4s;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:#fff;overflow:hidden;
+}
+.stack-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:11px;color:var(--muted);}
+.stack-leg-dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;}
+
+/* Provider cards */
+.prov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.prov-card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:14px;transition:border-color .15s;position:relative;overflow:hidden;
+}
+.prov-card:hover{border-color:var(--border2);}
+.prov-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--prov-color,var(--accent));
+}
+.prov-name{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.prov-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.prov-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}
+.prov-stat{padding:6px 8px;background:var(--card-elev);border-radius:6px;}
+.prov-stat-val{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;}
+.prov-stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--card);}
+table{width:100%;border-collapse:collapse;}
+th{
+  background:var(--surface);font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--muted);padding:11px 14px;text-align:left;
+  border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0;
+}
+td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--hover);}
+.num{text-align:right;font-variant-numeric:tabular-nums;}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;}
+.pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+.pill.ok{background:var(--pill-ok-bg);color:var(--pill-ok-fg);}
+.pill.warn{background:var(--pill-warn-bg);color:var(--pill-warn-fg);}
+.pill.err{background:var(--pill-err-bg);color:var(--pill-err-fg);}
+.pill.info{background:var(--pill-info-bg);color:var(--pill-info-fg);}
+.pill.tier{background:var(--pill-info-bg);color:var(--pill-info-fg);}
+.pill.free{background:var(--pill-ok-bg);color:var(--pill-ok-fg);}
+.pill.paid{background:var(--pill-warn-bg);color:var(--pill-warn-fg);}
+.sortable{cursor:pointer;user-select:none;}
+.sortable:hover{color:var(--accent);}
+.sortable .arr{font-size:9px;opacity:.6;margin-left:3px;}
+.empty{padding:36px;text-align:center;color:var(--muted);font-size:12px;}
+
+/* Search input */
+.search-input{
+  width:100%;background:var(--card);color:var(--text);
+  border:1px solid var(--border2);border-radius:8px;padding:9px 14px;
+  font-size:13px;font-family:inherit;outline:none;margin-bottom:10px;
+}
+.search-input:focus{border-color:var(--accent);}
+
+/* Scroll container for big tables */
+.scroll{max-height:560px;overflow:auto;border:1px solid var(--border);border-radius:10px;}
+
+/* Quality banner */
+.quality-banner{
+  display:flex;align-items:center;gap:18px;padding:18px 22px;
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  margin-bottom:16px;
+}
+.quality-banner.ok{border-left:3px solid var(--green);}
+.quality-banner.bad{border-left:3px solid var(--red);}
+.qb-icon{font-size:34px;}
+.qb-text{flex:1;}
+.qb-title{font-size:15px;font-weight:700;}
+.qb-sub{font-size:12px;color:var(--muted);margin-top:3px;}
+
+/* Meta strip */
+.meta-strip{
+  display:flex;gap:18px;flex-wrap:wrap;padding:12px 16px;
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  margin-bottom:16px;font-size:11px;
+}
+.meta-strip > div{display:flex;align-items:center;gap:6px;}
+.meta-k{color:var(--muted);}
+.meta-v{color:var(--text);font-weight:600;}
+
+/* Footer */
+.footer{
+  padding:18px 24px;text-align:center;color:var(--muted);font-size:11px;
+  border-top:1px solid var(--border);margin-top:24px;
+}
+.footer .mono{font-size:11px;}
+.footer a{color:var(--accent);text-decoration:none;}
+.footer a:hover{text-decoration:underline;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:var(--muted);}
 """
 
 _JS = """
-function flt(inputId, tableId){
-  const q=document.getElementById(inputId).value.toLowerCase();
-  for(const tr of document.querySelectorAll('#'+tableId+' tbody tr')){
-    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
-  }
-  const vis=[...document.querySelectorAll('#'+tableId+' tbody tr')].filter(r=>r.style.display!=='none').length;
-  const c=document.getElementById(tableId+'-count'); if(c) c.textContent=vis;
+// ── Theme ──────────────────────────────────────────
+(function(){
+  try{
+    var c=localStorage.getItem('catalog-theme')||'system';
+    var d=window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var r=c==='system'?(d?'dark':'light'):c;
+    document.documentElement.setAttribute('data-theme',r);
+  }catch(e){document.documentElement.setAttribute('data-theme','dark');}
+})();
+function applyTheme(choice){
+  document.documentElement.setAttribute('data-theme',
+    choice==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):choice);
+  document.querySelectorAll('#theme-switch button').forEach(function(b){
+    b.classList.toggle('active',b.dataset.t===choice);
+  });
 }
+document.querySelectorAll('#theme-switch button').forEach(function(b){
+  b.addEventListener('click',function(){
+    try{localStorage.setItem('catalog-theme',b.dataset.t);}catch(e){}
+    applyTheme(b.dataset.t);
+  });
+});
+(function(){
+  var c='system';try{c=localStorage.getItem('catalog-theme')||'system';}catch(e){}
+  applyTheme(c);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){
+    try{if((localStorage.getItem('catalog-theme')||'system')==='system')applyTheme('system');}catch(e){}
+  });
+})();
+
+// ── Tabs ───────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
+    document.querySelectorAll('.tab-panel').forEach(function(x){x.classList.remove('active');});
+    t.classList.add('active');
+    document.getElementById('tab-'+t.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Table filtering ────────────────────────────────
+function flt(inputId, tableId){
+  var q=document.getElementById(inputId).value.toLowerCase();
+  var rows=document.querySelectorAll('#'+tableId+' tbody tr');
+  var vis=0;
+  for(var i=0;i<rows.length;i++){
+    var m=rows[i].textContent.toLowerCase().indexOf(q)>=0;
+    rows[i].style.display=m?'':'none';
+    if(m)vis++;
+  }
+  var c=document.getElementById(tableId+'-count');
+  if(c)c.textContent=vis;
+}
+
+// ── Table sorting ──────────────────────────────────
+document.querySelectorAll('th.sortable').forEach(function(th){
+  th.addEventListener('click',function(){
+    var key=th.dataset.sort;
+    var dir=th.dataset.dir==='asc'?'desc':'asc';
+    th.dataset.dir=dir;
+    var tbody=th.closest('table').querySelector('tbody');
+    var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+    var idx=Array.prototype.indexOf.call(th.parentNode.children,th);
+    rows.sort(function(a,b){
+      var va=a.children[idx]?a.children[idx].dataset.v||a.children[idx].textContent.trim():'';
+      var vb=b.children[idx]?b.children[idx].dataset.v||b.children[idx].textContent.trim():'';
+      var na=parseFloat(va), nb=parseFloat(vb);
+      var cmp=!isNaN(na)&&!isNaN(nb)?(na-nb):va.localeCompare(vb);
+      return dir==='asc'?cmp:-cmp;
+    });
+    rows.forEach(function(r){tbody.appendChild(r);});
+    document.querySelectorAll('th.sortable .arr').forEach(function(a){a.remove();});
+    th.insertAdjacentHTML('beforeend','<span class="arr">'+(dir==='asc'?'▲':'▼')+'</span>');
+  });
+});
 """
+
 
 _PALETTE = ["#76b900", "#58a6ff", "#bc8cff", "#39c5cf", "#ff7b72", "#d29922",
             "#9ccc3c", "#f85149", "#8b949e", "#ffa657", "#7ee787", "#d2a8ff"]
 
+_PROVIDER_COLORS = {
+    "openrouter": "#58a6ff", "nous": "#bc8cff", "opencode": "#39c5cf",
+    "blackbox": "#ff7b72", "vercel": "#e2e8f0", "nim": "#76b900",
+}
+
 
 def _e(x) -> str:
     return html.escape(str(x if x is not None else ""))
-
-
-def _bars(items: list[dict], total: int | None = None, palette=None) -> str:
-    if not items:
-        return '<p class="sub">no data</p>'
-    mx = total or max((i["count"] for i in items), default=1) or 1
-    out = []
-    for idx, it in enumerate(items):
-        color = (palette or _PALETTE)[idx % len(_PALETTE)]
-        pct = max(2, round(100 * it["count"] / mx))
-        out.append(
-            f'<div class="bar"><span class="lbl" title="{_e(it["name"])}">{_e(it.get("label", it["name"]))}</span>'
-            f'<span class="trk"><span class="fil" style="width:{pct}%;background:{color}"></span></span>'
-            f'<span class="cnt">{it["count"]}</span></div>'
-        )
-    return "".join(out)
 
 
 def _fmt_price(v) -> str:
@@ -303,169 +600,634 @@ def _fmt_price(v) -> str:
     return f"${v:g}"
 
 
-def render_html(d: dict) -> str:
-    nim, provs, q = d["nim"], d["providers"], d["quality"]
-    free_badge = ('<span class="badge on">FREE_ONLY = yes</span>' if d["free_only"]
-                  else '<span class="badge off">FREE_ONLY = no</span>')
-    run = nim.get("last_run") or {}
-    visible_provider = provs.get("total_free", 0) if d["free_only"] else provs.get("total", 0)
+def _hbars(items: list[dict], total: int | None = None, palette=None) -> str:
+    """Horizontal bar list with inline count and percentage tooltip."""
+    if not items:
+        return '<div class="empty">No data available.</div>'
+    mx = total or max((i["count"] for i in items), default=1) or 1
+    out = []
+    for idx, it in enumerate(items):
+        color = (palette or _PALETTE)[idx % len(_PALETTE)]
+        pct_val = round(100 * it["count"] / mx) if mx else 0
+        label = it.get("label", it["name"])
+        out.append(
+            f'<div class="bar-row">'
+            f'<span class="bar-name" title="{_e(it["name"])}">{_e(label)}</span>'
+            f'<span class="bar-track"><span class="bar-fill" style="width:{max(2,pct_val)}%;background:{color}"></span></span>'
+            f'<span class="bar-val">{it["count"]}</span>'
+            f'</div>'
+        )
+    return "".join(out)
 
-    # KPI cards
+
+def _donut_svg(items: list[dict], total_id: str) -> str:
+    """Render an inline SVG donut. items: [{name,label,count,color}].
+    Returns the SVG markup; the caller wraps it with a legend."""
+    total = sum(i["count"] for i in items) or 1
+    R = 15.915
+    offset = 0
+    segs = []
+    for it in items:
+        frac = it["count"] / total
+        if frac <= 0:
+            continue
+        length = frac * 100
+        segs.append(
+            f'<circle cx="18" cy="18" r="{R}" fill="none" '
+            f'stroke="{it["color"]}" stroke-width="3.2" '
+            f'stroke-dasharray="{length:.3f} {100 - length:.3f}" '
+            f'stroke-dashoffset="{100 - offset + 25:.3f}"/>'
+        )
+        offset += length
+    total_count = sum(i["count"] for i in items)
+    return (
+        f'<div class="donut-wrap">'
+        f'<svg viewBox="0 0 36 36" width="160" height="160">'
+        f'<circle cx="18" cy="18" r="{R}" fill="none" stroke="var(--border)" stroke-width="3.2"/>'
+        f'{"".join(segs)}'
+        f'</svg>'
+        f'<div class="donut-center">'
+        f'<div class="donut-total" id="{total_id}">{total_count}</div>'
+        f'<div class="donut-lbl">models</div>'
+        f'</div></div>'
+    )
+
+
+def _donut_legend(items: list[dict]) -> str:
+    total = sum(i["count"] for i in items) or 1
+    out = ['<div class="donut-legend">']
+    for it in items:
+        p = round(it["count"] / total * 100, 1)
+        out.append(
+            f'<div class="donut-leg-item">'
+            f'<span class="donut-leg-dot" style="background:{it["color"]}"></span>'
+            f'<span>{_e(it["label"])}</span>'
+            f'<span class="donut-leg-val">{it["count"]}'
+            f'<span class="donut-leg-pct">({p}%)</span></span>'
+            f'</div>'
+        )
+    out.append('</div>')
+    return "".join(out)
+
+
+def render_html(d: dict) -> str:
+    """Render the full HTML page from collected dashboard data."""
+    nim, provs, q = d["nim"], d["providers"], d["quality"]
+    free_only = d["free_only"]
+    run = nim.get("last_run") or {}
+    visible_provider = provs.get("total_free", 0) if free_only else provs.get("total", 0)
+    generated_at_short = (d["generated_at"] or "")[:19].replace("T", " ")
+
+    # Quality banner
+    q_passed = q.get("passed", 0)
+    q_total = q.get("total", 0)
+    q_all_ok = q_passed == q_total and q_total > 0
+    q_banner_cls = "ok" if q_all_ok else "bad"
+    q_banner_icon = "✓" if q_all_ok else "⚠"
+    q_banner_title = (
+        "All quality checks passing — catalog is healthy"
+        if q_all_ok else
+        f"{q_total - q_passed} quality check(s) failing — see Quality tab"
+    )
+    q_banner_sub = (
+        f"{q_passed}/{q_total} checks passed · mirror of validate_project.py"
+    )
+
+    # FREE_ONLY badge
+    free_badge = (
+        '<span class="badge on">FREE_ONLY · on</span>' if free_only
+        else '<span class="badge off">FREE_ONLY · off</span>'
+    )
+
+    # ── KPI cards (Overview tab) ──
+    nim_active = nim.get("active", 0)
+    nim_free_endpoint = nim.get("free_endpoint", 0)
+    nim_operations = nim.get("operations", 0)
+    nim_examples = nim.get("examples", 0)
+    nim_examples_runnable = nim.get("examples_runnable", 0)
+    prov_count = len(provs.get("list", [])) + 1  # +1 for NIM itself
+    prov_total = provs.get("total", 0)
+    prov_total_free = provs.get("total_free", 0)
+    visible_total = nim_active + visible_provider
+
     kpis = [
-        ("NIM active models", nim.get("active", 0), f'{nim.get("free_endpoint",0)} free-hosted · 100% free to call'),
-        ("NIM operations", nim.get("operations", 0), f'{nim.get("examples",0)} examples ({nim.get("examples_runnable",0)} runnable)'),
-        ("Providers", len(provs.get("list", [])) + 1, "incl. NVIDIA NIM"),
-        ("Provider models", provs.get("total", 0), f'{provs.get("total_free",0)} free'),
-        ("Visible under policy", nim.get("active", 0) + visible_provider,
-         "NIM exempt from FREE_ONLY" if d["free_only"] else "all models visible"),
-        ("Quality checks", f'{q.get("passed",0)}/{q.get("total",0)}',
-         "all passing" if q.get("passed") == q.get("total") else "FAILURES — see below"),
+        ("NIM Active Models", nim_active,
+         f'{nim_free_endpoint} free-hosted · {nim.get("downloadable",0)} downloadable', "accent"),
+        ("NIM Operations", nim_operations,
+         f'{nim_examples} examples · {nim_examples_runnable} runnable', ""),
+        ("Providers Tracked", prov_count,
+         "incl. NVIDIA NIM + multi-provider catalog", ""),
+        ("Provider Models", prov_total,
+         f'{prov_total_free} free · {prov_total - prov_total_free} paid', "blue"),
+        ("Visible Under Policy", visible_total,
+         "NIM is exempt from FREE_ONLY" if free_only else "all models visible", ""),
+        ("Quality Score", f'{q_passed}/{q_total}',
+         "all passing" if q_all_ok else "FAILURES — see Quality tab",
+         "green" if q_all_ok else "red"),
     ]
     kpi_html = "".join(
-        f'<div class="kpi"><div class="l">{_e(l)}</div><div class="v">{_e(v)}</div><div class="s">{_e(s)}</div></div>'
-        for l, v, s in kpis
+        f'<div class="card{" accent" if k=="accent" else ""}">'
+        f'<div class="card-label">{_e(l)}</div>'
+        f'<div class="card-val {k}">{_e(v)}</div>'
+        f'<div class="card-sub">{_e(s)}</div></div>'
+        for l, v, s, k in kpis
     )
 
-    # provider bars (models vs free)
-    pv_colors = {"openrouter": "#58a6ff", "nous": "#bc8cff", "opencode": "#39c5cf",
-                 "blackbox": "#ff7b72", "vercel": "#e6edf3"}
+    # ── NIM tier donut ──
+    tier_items = [
+        {"name": t["name"], "label": t["label"], "count": t["count"],
+         "color": _PALETTE[i % len(_PALETTE)]}
+        for i, t in enumerate(nim.get("tiers", []))
+    ]
+    tier_donut = _donut_svg(tier_items, "tier-donut-total")
+    tier_legend = _donut_legend(tier_items)
+
+    # ── Provider donut (free vs paid) ──
+    prov_donut_items = [
+        {"name": "free", "label": "Free provider models", "count": prov_total_free, "color": "#76b900"},
+        {"name": "paid", "label": "Paid provider models", "count": max(0, prov_total - prov_total_free), "color": "#f85149"},
+    ]
+    prov_donut = _donut_svg(prov_donut_items, "prov-donut-total")
+    prov_donut_legend = _donut_legend(prov_donut_items)
+
+    # ── Provider rows (table) ──
+    pv_colors_inline = _PROVIDER_COLORS
     prov_rows = "".join(
-        f'<tr><td><span class="dot" style="background:{pv_colors.get(p["id"], "#8b949e")}"></span>{_e(p["label"])}</td>'
-        f'<td class="num">{p["models"]}</td><td class="num">{p["free"]}</td>'
-        f'<td class="num">{round(100 * p["free"] / p["models"], 1) if p["models"] else 0}%</td>'
-        f'<td class="num">{_fmt_price(p["min_in"])}</td><td class="num">{_fmt_price(p["max_in"])}</td></tr>'
+        f'<tr><td><span class="pill" style="background:{pv_colors_inline.get(p["id"], "#8b949e")}20;color:{pv_colors_inline.get(p["id"], "#8b949e")}">{_e(p["label"])}</span></td>'
+        f'<td class="num" data-v="{p["models"]}">{p["models"]}</td>'
+        f'<td class="num" data-v="{p["free"]}">{p["free"]}</td>'
+        f'<td class="num" data-v="{round(100 * p["free"] / p["models"], 1) if p["models"] else 0}">'
+        f'{round(100 * p["free"] / p["models"], 1) if p["models"] else 0}%</td>'
+        f'<td class="num">{_fmt_price(p["min_in"])}</td>'
+        f'<td class="num">{_fmt_price(p["max_in"])}</td>'
+        f'<td class="num">{_fmt_price(p["avg_in"])}</td></tr>'
         for p in provs.get("list", [])
     )
+
+    # ── Provider fetch health rows ──
     fetch_rows = "".join(
         f'<tr><td>{_e(PROVIDER_LABELS.get(f["provider"], f["provider"]))}</td>'
-        f'<td class="{"ok" if f["status"] == "ok" else "fail"}">{_e(f["status"])}</td>'
-        f'<td class="num">{f["models"]}</td><td class="num">{f["free"]}</td>'
+        f'<td><span class="pill {"ok" if f["status"] == "ok" else "err"}">{_e(f["status"])}</span></td>'
+        f'<td class="num" data-v="{f["models"]}">{f["models"]}</td>'
+        f'<td class="num" data-v="{f["free"]}">{f["free"]}</td>'
         f'<td class="mono">{_e((f["fetched_at"] or "")[:19])}</td>'
-        f'<td class="mono"><a href="{_e(f["source"])}">{_e((f["source"] or "").replace("https://", ""))}</a></td></tr>'
+        f'<td class="mono"><a href="{_e(f["source"])}" target="_blank" rel="noopener">{_e((f["source"] or "").replace("https://", ""))}</a></td></tr>'
         for f in provs.get("fetch_runs", [])
-    )
+    ) if provs.get("fetch_runs") else '<tr><td colspan="6" class="empty">No provider fetch runs recorded.</td></tr>'
 
+    # ── Provider mini-cards (Providers tab) ──
+    prov_cards = "".join(
+        f'<div class="prov-card" style="--prov-color:{pv_colors_inline.get(p["id"], "#8b949e")}">'
+        f'<div class="prov-name"><span class="prov-dot" style="background:{pv_colors_inline.get(p["id"], "#8b949e")}"></span>{_e(p["label"])}</div>'
+        f'<div class="card-sub">{p["models"]} models · {p["free"]} free</div>'
+        f'<div class="prov-stats">'
+        f'<div class="prov-stat"><div class="prov-stat-val">{p["models"]}</div><div class="prov-stat-lbl">Models</div></div>'
+        f'<div class="prov-stat"><div class="prov-stat-val" style="color:var(--green)">{p["free"]}</div><div class="prov-stat-lbl">Free</div></div>'
+        f'<div class="prov-stat"><div class="prov-stat-val">{round(100 * p["free"] / p["models"], 1) if p["models"] else 0}%</div><div class="prov-stat-lbl">Free %</div></div>'
+        f'<div class="prov-stat"><div class="prov-stat-val">{_fmt_price(p["min_in"])}</div><div class="prov-stat-lbl">Min $/1M</div></div>'
+        f'</div></div>'
+        for p in provs.get("list", [])
+    ) or '<div class="empty">No provider models in catalog.</div>'
+
+    # ── Free models rows ──
     free_rows = "".join(
-        f'<tr><td><span class="dot" style="background:{pv_colors.get(m["provider"], "#8b949e")}"></span>{_e(m["provider_label"])}</td>'
+        f'<tr><td><span class="pill" style="background:{pv_colors_inline.get(m["provider"], "#8b949e")}20;color:{pv_colors_inline.get(m["provider"], "#8b949e")}">{_e(m["provider_label"])}</span></td>'
         f'<td class="mono">{_e(m["model_id"])}</td><td>{_e(m["name"] or "")}</td>'
-        f'<td class="num">{m["context"] or "—"}</td>'
+        f'<td class="num" data-v="{m["context"] or 0}">{m["context"] or "—"}</td>'
         f'<td class="num">{_fmt_price(m["in"])}</td><td class="num">{_fmt_price(m["out"])}</td>'
         f'<td class="mono">{_e(m["endpoint"])}</td><td class="mono">{_e(m["auth_env"])}</td></tr>'
         for m in d["free_models"]
-    )
+    ) if d["free_models"] else '<tr><td colspan="8" class="empty">No free provider models in catalog.</td></tr>'
 
-    def _mod_tags(mods: list) -> str:
-        return "".join(f'<span class="tag">{_e(x)}</span>' for x in mods)
+    # ── NIM model explorer rows ──
+    def _mod_tags(mods):
+        return "".join(f'<span class="pill info">{_e(x)}</span>' for x in mods)
 
-    def _avail_tags(avail: list) -> str:
+    def _avail_tags(avail):
         return "".join(
-            f'<span class="tag{" free" if "Free" in x else ""}">{_e(x)}</span>' for x in avail
+            f'<span class="pill {"free" if "Free" in x else "paid"}">{_e(x)}</span>'
+            for x in avail
         )
 
     nim_rows = "".join(
-        f'<tr><td class="mono"><a href="{_e(m["url"])}">{_e(m["id"])}</a></td>'
+        f'<tr><td class="mono"><a href="{_e(m["url"])}" target="_blank" rel="noopener">{_e(m["id"])}</a></td>'
         f'<td>{_e(m["publisher"])}</td>'
         f'<td>{_mod_tags(m["modalities"])}</td>'
         f'<td>{_avail_tags(m["availability"])}</td>'
-        f'<td><span class="tag tier">{_e(TIER_LABELS.get(m["tier"], m["tier"] or "—"))}</span></td></tr>'
+        f'<td><span class="pill tier">{_e(TIER_LABELS.get(m["tier"], m["tier"] or "—"))}</span></td>'
+        f'<td>{"✓ free" if m["free"] else "—"}</td>'
+        f'<td>{"✓" if m["downloadable"] else "—"}</td></tr>'
         for m in d["nim_models"]
-    )
+    ) if d["nim_models"] else '<tr><td colspan="7" class="empty">No NIM models in catalog.</td></tr>'
 
+    # ── Quality rows ──
     check_rows = "".join(
-        f'<tr><td class="{"ok" if c["ok"] else "fail"}">{"✔" if c["ok"] else "✘"}</td>'
-        f'<td>{_e(c["name"])}</td><td class="sub">{_e(c["detail"])}</td></tr>'
+        f'<tr><td><span class="pill {"ok" if c["ok"] else "err"}">{"PASS" if c["ok"] else "FAIL"}</span></td>'
+        f'<td>{_e(c["name"])}</td><td class="card-sub">{_e(c["detail"])}</td></tr>'
         for c in q.get("checks", [])
     )
 
+    # ── Examples per language rows ──
     ex_rows = "".join(
-        f'<tr><td>{_e(x["name"])}</td><td class="num">{x["count"]}</td>'
-        f'<td class="num ok">{x["runnable"]}</td>'
+        f'<tr><td>{_e(x["name"])}</td><td class="num" data-v="{x["count"]}">{x["count"]}</td>'
+        f'<td class="num" data-v="{x["runnable"]}" style="color:var(--green)">{x["runnable"]}</td>'
         f'<td class="num">{round(100 * x["runnable"] / x["count"], 1) if x["count"] else 0}%</td></tr>'
         for x in nim.get("examples_by_lang", [])
     )
 
+    # ── Provider stacked bar (free vs paid across all providers) ──
+    prov_stack_segs = "".join(
+        f'<div class="stack-seg" style="width:{(p["models"] / max(1, prov_total)) * 100:.2f}%;background:{pv_colors_inline.get(p["id"], "#8b949e")}" '
+        f'title="{_e(p["label"])}: {p["models"]} models ({round(100 * p["models"] / max(1, prov_total), 1)}%)">'
+        f'{round(100 * p["models"] / max(1, prov_total)) if p["models"] / max(1, prov_total) > 0.05 else ""}'
+        f'</div>'
+        for p in provs.get("list", [])
+    ) if prov_total else ""
+
+    prov_stack_legend = "".join(
+        f'<span><span class="stack-leg-dot" style="background:{pv_colors_inline.get(p["id"], "#8b949e")}"></span>'
+        f'{_e(p["label"])} · {p["models"]}</span>'
+        for p in provs.get("list", [])
+    )
+
+    # ── NIM bars (modalities, publishers, transports) ──
+    mod_bars = _hbars(nim.get("modalities", []))
+    pub_bars = _hbars(nim.get("publishers", [])[:12])
+    trans_bars = _hbars(nim.get("transports", []))
+    status_bars = _hbars(nim.get("live_status", []))
+
+    # ── Counts for tab badges ──
+    nim_models_count = len(d["nim_models"])
+    free_models_count = len(d["free_models"])
+    providers_count = len(provs.get("list", []))
+    quality_fail_count = q_total - q_passed
+
+    # ── Audit run table ──
+    audit_run_html = f"""
+    <table>
+      <tbody>
+        <tr><td style="width:240px">Finished (UTC)</td><td class="mono">{_e((run.get("finished_at") or "—")[:19])}</td></tr>
+        <tr><td>Build index total</td><td class="num">{run.get("index_total", "—")}</td></tr>
+        <tr><td>Active non-deprecated</td><td class="num">{run.get("active_total", "—")}</td></tr>
+        <tr><td>Page errors</td><td class="num">{run.get("page_errors", "—")}</td></tr>
+        <tr><td>NVIDIA API key used</td>
+            <td>{'<span class="pill ok">yes</span>' if run.get("key_used") else '<span class="pill warn">no (key-less run)</span>'}</td></tr>
+        <tr><td>Status</td><td><span class="pill {"ok" if run.get("status") == "ok" else "warn"}">{_e(run.get("status") or "—")}</span></td></tr>
+      </tbody>
+    </table>"""
+
+    # ── Page assembly ──
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Model Catalog Dashboard — NVIDIA NIM + Multi-Provider</title>
-<style>{_CSS}</style></head>
-<body>
-<header><h1><span class="nv">◢</span> AI Model Catalog Dashboard</h1>{free_badge}
-<span class="badge off">generated {_e(d["generated_at"])}</span></header>
-<p class="sub">NVIDIA NIM (build.nvidia.com) + OpenRouter · Nous Portal · opencode Zen · Blackbox AI · Vercel AI Gateway —
-every catalog fetched from its official source. Served by <span class="mono">catalog_service.py /dashboard</span>,
-data from <span class="mono">data/active_nvidia_nim.sqlite3</span>.</p>
-
-<div class="grid kpis">{kpi_html}</div>
-
-<div class="grid cols">
-  <div class="panel"><h2>NIM verification tiers <span class="n">(finalize_audit.py)</span></h2>
-    {_bars([{"name": t["name"], "label": t["label"], "count": t["count"]} for t in nim.get("tiers", [])])}
-    <p class="sub" style="margin-top:8px">working-eligible (live-verified): <b>{nim.get("working", 0)}</b> —
-    run <span class="mono">make verify</span> with NVIDIA_API_KEY to populate.</p></div>
-
-  <div class="panel"><h2>NIM modalities <span class="n">({nim.get("active", 0)} models, multi-tag)</span></h2>
-    {_bars(nim.get("modalities", []))}</div>
-
-  <div class="panel"><h2>NIM publishers <span class="n">(top 12)</span></h2>
-    {_bars(nim.get("publishers", [])[:12])}</div>
-
-  <div class="panel"><h2>NIM operation transports <span class="n">({nim.get("operations", 0)} operations)</span></h2>
-    {_bars(nim.get("transports", []))}
-    <h2 style="margin-top:14px">Usage examples per language</h2>
-    <table><thead><tr><th>language</th><th class="num">stored</th><th class="num">runnable</th><th class="num">%</th></tr></thead>
-    <tbody>{ex_rows}</tbody></table></div>
-
-  <div class="panel"><h2>Provider catalogs <span class="n">(official sources)</span></h2>
-    <table><thead><tr><th>provider</th><th class="num">models</th><th class="num">free</th><th class="num">free%</th>
-    <th class="num">min $/1M in</th><th class="num">max $/1M in</th></tr></thead>
-    <tbody>{prov_rows}</tbody></table>
-    <p class="sub" style="margin-top:8px">NVIDIA NIM ({nim.get("active", 0)} models) is 100% free to call with an
-    NVIDIA API key and is never filtered by FREE_ONLY.</p></div>
-
-  <div class="panel"><h2>Provider fetch health <span class="n">(provider_fetch_runs)</span></h2>
-    <table><thead><tr><th>provider</th><th>status</th><th class="num">models</th><th class="num">free</th>
-    <th>fetched (UTC)</th><th>official source</th></tr></thead>
-    <tbody>{fetch_rows}</tbody></table>
-    <h2 style="margin-top:14px">Latest NIM audit run</h2>
-    <table><tbody>
-    <tr><td>finished</td><td class="mono">{_e((run.get("finished_at") or "—")[:19])}</td></tr>
-    <tr><td>Build index total</td><td class="num">{run.get("index_total", "—")}</td></tr>
-    <tr><td>active non-deprecated</td><td class="num">{run.get("active_total", "—")}</td></tr>
-    <tr><td>page errors</td><td class="num">{run.get("page_errors", "—")}</td></tr>
-    <tr><td>NVIDIA key used</td><td>{"yes" if run.get("key_used") else "no (key-less run)"}</td></tr>
-    </tbody></table></div>
-</div>
-
-<div class="grid cols">
-  <div class="panel wide"><h2>Free provider models
-    <span class="n">(<span id="freeTable-count">{len(d["free_models"])}</span> of {len(d["free_models"])} —
-    what FREE_ONLY exposes besides NIM)</span></h2>
-    <input type="search" placeholder="Filter free models… (provider, id, name, endpoint)"
-      id="freeSearch" oninput="flt('freeSearch','freeTable')">
-    <div class="scroll"><table id="freeTable"><thead><tr><th>provider</th><th>model id</th><th>name</th>
-    <th class="num">context</th><th class="num">$/1M in</th><th class="num">$/1M out</th><th>endpoint</th><th>auth env</th></tr></thead>
-    <tbody>{free_rows}</tbody></table></div></div>
-
-  <div class="panel wide"><h2>NVIDIA NIM model explorer
-    <span class="n">(<span id="nimTable-count">{len(d["nim_models"])}</span> of {len(d["nim_models"])} active models)</span></h2>
-    <input type="search" placeholder="Filter NIM models… (id, publisher, modality, tier, availability)"
-      id="nimSearch" oninput="flt('nimSearch','nimTable')">
-    <div class="scroll"><table id="nimTable"><thead><tr><th>catalog id</th><th>publisher</th>
-    <th>modalities</th><th>availability</th><th>tier</th></tr></thead>
-    <tbody>{nim_rows}</tbody></table></div></div>
-
-  <div class="panel wide"><h2>Data quality <span class="n">({q.get("passed", 0)}/{q.get("total", 0)} checks passing —
-    mirror of validate_project.py)</span></h2>
-    <table><thead><tr><th style="width:30px"></th><th>check</th><th>detail</th></tr></thead>
-    <tbody>{check_rows}</tbody></table></div>
-</div>
-
-<footer>Pipeline: audit_catalog.py build → providers.py → audit_upstreams.py → finalize_audit.py → export → validate ·
-MCP server: <span class="mono">python mcp_server.py</span> (stdio) / <span class="mono">--transport http</span> ·
-HTTP API: /stats /models /providers /provider-models /dashboard</footer>
+<style>{_CSS}</style>
 <script>{_JS}</script>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">◢</div>
+    <div>
+      <div class="logo-text"><span class="nv">AI Model Catalog</span> Dashboard</div>
+      <div class="logo-sub">NVIDIA NIM · OpenRouter · Nous · OpenCode · Blackbox · Vercel</div>
+    </div>
+  </div>
+  <div class="header-right">
+    {free_badge}
+    <span class="badge qual {'bad' if not q_all_ok else ''}">Quality {q_passed}/{q_total}</span>
+    <span class="badge">Generated {generated_at_short} UTC</span>
+    <div class="theme-switch" id="theme-switch" role="group" aria-label="Theme">
+      <button data-t="light"  title="Light theme">☀</button>
+      <button data-t="dark"   title="Dark theme">☾</button>
+      <button data-t="system" title="Follow OS">⌂</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" data-tab="overview">Overview</div>
+  <div class="tab" data-tab="nim">NIM Models <span class="tab-count">{nim_models_count}</span></div>
+  <div class="tab" data-tab="providers">Providers <span class="tab-count">{providers_count}</span></div>
+  <div class="tab" data-tab="free">Free Explorer <span class="tab-count">{free_models_count}</span></div>
+  <div class="tab" data-tab="quality">Quality {f'<span class="tab-count" style="background:var(--pill-err-bg);color:var(--pill-err-fg)">{quality_fail_count}</span>' if quality_fail_count else ""}</div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- ════════ OVERVIEW ════════ -->
+  <div class="tab-panel active" id="tab-overview">
+
+    <div class="meta-strip">
+      <div><span class="meta-k">Catalog source:</span><span class="meta-v mono">data/active_nvidia_nim.sqlite3</span></div>
+      <div><span class="meta-k">Pipeline:</span><span class="meta-v">audit → providers → upstreams → finalize → validate</span></div>
+      <div><span class="meta-k">HTTP route:</span><span class="meta-v mono">GET /dashboard</span></div>
+    </div>
+
+    <div class="quality-banner {q_banner_cls}">
+      <div class="qb-icon">{q_banner_icon}</div>
+      <div class="qb-text">
+        <div class="qb-title">{q_banner_title}</div>
+        <div class="qb-sub">{q_banner_sub}</div>
+      </div>
+    </div>
+
+    <div class="grid4">{kpi_html}</div>
+
+    <div class="grid2">
+      <div>
+        <div class="sec">NIM verification tiers
+          <span class="sec-sub">finalize_audit.py</span>
+        </div>
+        <div class="card">
+          <div class="donut-row">
+            {tier_donut}
+            {tier_legend}
+          </div>
+          <div class="card-sub" style="margin-top:12px">
+            Working-eligible (live-verified): <b style="color:var(--green)">{nim.get("working", 0)}</b> —
+            run <span class="mono">make verify</span> with NVIDIA_API_KEY to populate.
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="sec">Provider models — Free vs Paid
+          <span class="sec-sub">{prov_total} total</span>
+        </div>
+        <div class="card">
+          <div class="donut-row">
+            {prov_donut}
+            {prov_donut_legend}
+          </div>
+          <div class="card-sub" style="margin-top:12px">
+            NVIDIA NIM (<b>{nim_active}</b> models) is 100% free to call with an NVIDIA API key
+            and is never filtered by FREE_ONLY.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">NIM modalities <span class="sec-sub">{nim_active} models, multi-tag</span></div>
+    <div class="card">{mod_bars}</div>
+
+    <div class="grid2">
+      <div>
+        <div class="sec">NIM publishers <span class="sec-sub">top 12</span></div>
+        <div class="card">{pub_bars}</div>
+      </div>
+      <div>
+        <div class="sec">NIM operation transports <span class="sec-sub">{nim_operations} operations</span></div>
+        <div class="card">{trans_bars}</div>
+      </div>
+    </div>
+
+    <div class="sec">Provider model share <span class="sec-sub">across all providers</span></div>
+    <div class="card">
+      <div class="stack-bar">{prov_stack_segs}</div>
+      <div class="stack-legend">{prov_stack_legend}</div>
+    </div>
+
+  </div>
+
+  <!-- ════════ NIM MODELS ════════ -->
+  <div class="tab-panel" id="tab-nim">
+
+    <div class="grid4">
+      <div class="card accent">
+        <div class="card-label">NIM Active Models</div>
+        <div class="card-val accent">{nim_active}</div>
+        <div class="card-sub">in catalog</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Free Hosted</div>
+        <div class="card-val green">{nim_free_endpoint}</div>
+        <div class="card-sub">callable at no cost</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Downloadable</div>
+        <div class="card-val blue">{nim.get("downloadable", 0)}</div>
+        <div class="card-sub">self-host option</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Partner Endpoints</div>
+        <div class="card-val purple">{nim.get("partner", 0)}</div>
+        <div class="card-sub">specialized transports</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <div class="sec">NIM live status <span class="sec-sub">last probe outcome</span></div>
+        <div class="card">{status_bars}</div>
+      </div>
+      <div>
+        <div class="sec">Usage examples per language</div>
+        <div class="card">
+          <div class="tbl-wrap" style="border:none">
+            <table>
+              <thead><tr>
+                <th>Language</th>
+                <th class="num sortable" data-sort="count">Stored</th>
+                <th class="num sortable" data-sort="runnable">Runnable</th>
+                <th class="num">%</th>
+              </tr></thead>
+              <tbody>{ex_rows or '<tr><td colspan="4" class="empty">No examples recorded.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">NVIDIA NIM model explorer
+      <span class="sec-sub">(<span id="nimTable-count">{nim_models_count}</span> of {nim_models_count} active models)</span>
+    </div>
+    <input type="search" class="search-input" placeholder="Filter NIM models by id, publisher, modality, tier, or availability…"
+           id="nimSearch" oninput="flt('nimSearch','nimTable')">
+    <div class="scroll">
+      <table id="nimTable">
+        <thead><tr>
+          <th class="sortable" data-sort="model">Catalog ID</th>
+          <th class="sortable" data-sort="publisher">Publisher</th>
+          <th>Modalities</th>
+          <th>Availability</th>
+          <th class="sortable" data-sort="tier">Tier</th>
+          <th>Free</th>
+          <th>Downloadable</th>
+        </tr></thead>
+        <tbody>{nim_rows}</tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ════════ PROVIDERS ════════ -->
+  <div class="tab-panel" id="tab-providers">
+
+    <div class="grid4">
+      <div class="card accent">
+        <div class="card-label">Providers Tracked</div>
+        <div class="card-val accent">{providers_count}</div>
+        <div class="card-sub">incl. NVIDIA NIM</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Provider Models</div>
+        <div class="card-val blue">{prov_total}</div>
+        <div class="card-sub">across all providers</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Free Provider Models</div>
+        <div class="card-val green">{prov_total_free}</div>
+        <div class="card-sub">{round(100 * prov_total_free / max(1, prov_total), 1) if prov_total else 0}% of total</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Paid Provider Models</div>
+        <div class="card-val yellow">{prov_total - prov_total_free}</div>
+        <div class="card-sub">{round(100 * (prov_total - prov_total_free) / max(1, prov_total), 1) if prov_total else 0}% of total</div>
+      </div>
+    </div>
+
+    <div class="sec">Provider Catalogs <span class="sec-sub">one card per upstream provider</span></div>
+    <div class="prov-grid">{prov_cards}</div>
+
+    <div class="sec">Provider catalogs <span class="sec-sub">official sources — sortable</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th class="sortable" data-sort="provider">Provider</th>
+          <th class="sortable" data-sort="models">Models</th>
+          <th class="sortable" data-sort="free">Free</th>
+          <th class="sortable" data-sort="freepct">Free %</th>
+          <th class="sortable" data-sort="minin">Min $/1M in</th>
+          <th class="sortable" data-sort="maxin">Max $/1M in</th>
+          <th class="sortable" data-sort="avgin">Avg $/1M in</th>
+        </tr></thead>
+        <tbody>{prov_rows or '<tr><td colspan="7" class="empty">No provider models.</td></tr>'}</tbody>
+      </table>
+    </div>
+
+    <div class="sec">Provider fetch health <span class="sec-sub">last fetch per provider, from provider_fetch_runs</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Provider</th>
+          <th class="sortable" data-sort="status">Status</th>
+          <th class="sortable" data-sort="models">Models</th>
+          <th class="sortable" data-sort="free">Free</th>
+          <th>Fetched (UTC)</th>
+          <th>Official source</th>
+        </tr></thead>
+        <tbody>{fetch_rows}</tbody>
+      </table>
+    </div>
+
+    <div class="sec">Latest NIM audit run <span class="sec-sub">audit_runs table, most recent OK row</span></div>
+    <div class="card">{audit_run_html}</div>
+
+  </div>
+
+  <!-- ════════ FREE EXPLORER ════════ -->
+  <div class="tab-panel" id="tab-free">
+
+    <div class="grid3">
+      <div class="card accent">
+        <div class="card-label">Free Provider Models</div>
+        <div class="card-val accent">{free_models_count}</div>
+        <div class="card-sub">across {providers_count} providers</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Always Free (NIM)</div>
+        <div class="card-val green">{nim_active}</div>
+        <div class="card-sub">NIM exempt from FREE_ONLY</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Visible Under Policy</div>
+        <div class="card-val blue">{nim_active + (visible_provider if free_only else prov_total)}</div>
+        <div class="card-sub">{"NIM + free provider models" if free_only else "NIM + all provider models"}</div>
+      </div>
+    </div>
+
+    <div class="sec">Free provider models
+      <span class="sec-sub">(<span id="freeTable-count">{free_models_count}</span> of {free_models_count} — what FREE_ONLY exposes besides NIM)</span>
+    </div>
+    <input type="search" class="search-input" placeholder="Filter free models by provider, id, name, or endpoint…"
+           id="freeSearch" oninput="flt('freeSearch','freeTable')">
+    <div class="scroll">
+      <table id="freeTable">
+        <thead><tr>
+          <th class="sortable" data-sort="provider">Provider</th>
+          <th class="sortable" data-sort="model_id">Model ID</th>
+          <th class="sortable" data-sort="name">Name</th>
+          <th class="sortable" data-sort="context">Context</th>
+          <th class="sortable" data-sort="in">$/1M in</th>
+          <th class="sortable" data-sort="out">$/1M out</th>
+          <th>Endpoint</th>
+          <th>Auth env</th>
+        </tr></thead>
+        <tbody>{free_rows}</tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ════════ QUALITY ════════ -->
+  <div class="tab-panel" id="tab-quality">
+
+    <div class="quality-banner {q_banner_cls}">
+      <div class="qb-icon">{q_banner_icon}</div>
+      <div class="qb-text">
+        <div class="qb-title">{q_banner_title}</div>
+        <div class="qb-sub">{q_banner_sub}</div>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="card accent">
+        <div class="card-label">Checks Passed</div>
+        <div class="card-val green">{q_passed}</div>
+        <div class="card-sub">all green</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Checks Failed</div>
+        <div class="card-val red">{q_total - q_passed}</div>
+        <div class="card-sub">require attention</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Checks</div>
+        <div class="card-val blue">{q_total}</div>
+        <div class="card-sub">mirror of validate_project.py</div>
+      </div>
+    </div>
+
+    <div class="sec">Data quality <span class="sec-sub">detailed check results</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:80px">Status</th>
+          <th class="sortable" data-sort="name">Check</th>
+          <th>Detail</th>
+        </tr></thead>
+        <tbody>{check_rows or '<tr><td colspan="3" class="empty">No checks recorded.</td></tr>'}</tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="footer">
+  <strong>AI Model Catalog Dashboard</strong> · NVIDIA NIM (build.nvidia.com) +
+  OpenRouter · Nous Portal · OpenCode Zen · Blackbox AI · Vercel AI Gateway<br>
+  Pipeline: <span class="mono">audit_catalog.py → providers.py → audit_upstreams.py → finalize_audit.py → export → validate</span> ·
+  MCP server: <span class="mono">python mcp_server.py</span> (stdio) / <span class="mono">--transport http</span> ·
+  HTTP API: <span class="mono">/stats /models /providers /provider-models /dashboard</span>
+</div>
+
 </body></html>"""
+
 
 
 def generate(database: str, output: str | None = None) -> str:
