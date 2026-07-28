@@ -33,12 +33,32 @@ def fetch_docs(mid,timeout):
    if r.status_code==200 and t and 'not found' not in t.lower():return url,r.status_code,t,d
   except Exception:pass
  return candidates[0],None,None,None
+def _get_with_retry(url,*,timeout,headers,retries=3,backoff=1.5):
+    last=None
+    for attempt in range(retries):
+        try:
+            r=requests.get(url,timeout=timeout,headers=headers)
+            if r.status_code<500:return r
+            last=RuntimeError(f'HTTP {r.status_code} on {url}')
+        except requests.RequestException as e:last=e
+        if attempt<retries-1:time.sleep(backoff**(attempt+1))
+    if last:raise last
+    raise RuntimeError(f'GET failed for {url}')
+
+
 def main():
  p=argparse.ArgumentParser();p.add_argument('--database',default='data/active_nvidia_nim.sqlite3');p.add_argument('--output',default='exports');p.add_argument('--verify-unmapped',action='store_true');p.add_argument('--rpm',type=float,default=20);p.add_argument('--timeout',type=int,default=120);a=p.parse_args()
- key=os.getenv('NVIDIA_API_KEY');
+ key=os.getenv('NVIDIA_API_KEY')
  if a.rpm<=0 or a.timeout<=0:raise SystemExit('--rpm and --timeout must be greater than zero')
  if not key:raise SystemExit('NVIDIA_API_KEY required to fetch /v1/models')
- q=requests.get(BASE+'/models',headers={'Authorization':'Bearer '+key},timeout=a.timeout);q.raise_for_status();items=q.json().get('data',[]);fetched=now()
+ q=_get_with_retry(BASE+'/models',timeout=a.timeout,headers={'Authorization':'Bearer '+key});q.raise_for_status()
+ body=q.json()
+ # Fail fast if NVIDIA ever adds pagination to /v1/models so we never silently
+ # store a truncated inventory. Today's response is single-page with no
+ # has_more/next_page/next_cursor fields.
+ if not isinstance(body,dict) or 'data' not in body:raise SystemExit(f'Unexpected /v1/models shape: {type(body).__name__}')
+ if body.get('has_more') or body.get('next_page') or body.get('next_cursor'):raise SystemExit('/v1/models now signals pagination; ingest_gateway.py must walk pages.')
+ items=body.get('data',[]);fetched=now()
  db=sqlite3.connect(a.database);db.row_factory=sqlite3.Row
  db.executescript('''
  CREATE TABLE IF NOT EXISTS gateway_models(id TEXT PRIMARY KEY,object TEXT,created INTEGER,owned_by TEXT,fetched_at TEXT,mapped_catalog_id TEXT,mapping_method TEXT,build_current INTEGER,endpoint_family TEXT,expected_endpoint TEXT,docs_url TEXT,raw_json TEXT);

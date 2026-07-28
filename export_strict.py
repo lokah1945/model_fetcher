@@ -9,7 +9,7 @@ def main():
  p=argparse.ArgumentParser();p.add_argument('--database',default='data/active_nvidia_nim.sqlite3');p.add_argument('--output',default='strict-output');a=p.parse_args();out=Path(a.output);out.mkdir(parents=True,exist_ok=True)
  src=sqlite3.connect(a.database);src.row_factory=sqlite3.Row
  ids=[r[0] for r in src.execute("select catalog_id from models where live_status='verified_working' and (free_endpoint=1 or downloadable=1) order by catalog_id")]
- target=out/'free-downloadable-verified.sqlite3';
+ target=out/'free-downloadable-verified.sqlite3'
  if target.exists():target.unlink()
  shutil.copy2(a.database,target);db=sqlite3.connect(target);db.execute('pragma foreign_keys=on')
  marks=','.join('?' for _ in ids) if ids else 'SELECT NULL WHERE 0'
@@ -45,7 +45,7 @@ def main():
  result={'generated_at':now(),'policy':'Only real live-inference-passed models; Free/Downloadable labels only.','count':len(models),'models':models}
  (out/'free-downloadable-verified.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');(out/'free-downloadable-verified.md').write_text('\n'.join(md))
  with (out/'free-downloadable-verified.csv').open('w',newline='',encoding='utf-8') as f:
-  w=csv.writer(f);w.writerow(['catalog_id','served_model_id','availability','build_url']);
+  w=csv.writer(f);w.writerow(['catalog_id','served_model_id','availability','build_url'])
   for x in models:w.writerow([x['catalog_id'],x['served_model_id'],';'.join(x['availability']),x['build_url']])
  print(json.dumps({'strict_models':len(models),'free':sum(x['free_endpoint'] for x in models),'downloadable':sum(x['downloadable'] for x in models)},indent=2))
 if __name__=='__main__':main()

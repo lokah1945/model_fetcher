@@ -1,34 +1,450 @@
 #!/usr/bin/env python3
-import argparse,json,sqlite3
-from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-from urllib.parse import parse_qs,urlparse
-class H(BaseHTTPRequestHandler):
- dbpath='data/active_nvidia_nim.sqlite3'
- def db(self):c=sqlite3.connect(f'file:{self.dbpath}?mode=ro',uri=True);c.row_factory=sqlite3.Row;return c
- def sendj(self,x,s=200):
-  b=json.dumps(x,ensure_ascii=False,indent=2).encode();self.send_response(s);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
- def do_GET(self):
-  u=urlparse(self.path);q=parse_qs(u.query);d=self.db()
-  try:
-   if u.path=='/health':return self.sendj({'ok':True})
-   if u.path=='/stats':
-    tiers={r[0]:r[1] for r in d.execute('select verification_tier,count(*) from model_audit group by 1')}
-    return self.sendj({'active':d.execute('select count(*) from models').fetchone()[0],'working':d.execute('select count(*) from model_audit where working_eligible=1').fetchone()[0],'tiers':tiers})
-   if u.path=='/models':
-    sql='select m.catalog_id,m.served_model_id,m.build_url,m.nim_types_json,m.modalities_json,a.verification_tier,a.working_eligible,a.latest_live_status from models m join model_audit a using(catalog_id) where 1=1';p=[]
-    if q.get('working',[''])[0].lower() in ('1','true','yes'):sql+=' and a.working_eligible=1'
-    if q.get('tier'):sql+=' and a.verification_tier=?';p.append(q['tier'][0])
-    if q.get('q'):sql+=' and (m.catalog_id like ? or m.description like ?)';x='%'+q['q'][0]+'%';p += [x,x]
-    sql+=' order by m.catalog_id';return self.sendj([dict(r) for r in d.execute(sql,p)])
-   if u.path=='/model':
-    mid=q.get('id',[None])[0];m=d.execute('select m.*,a.* from models m join model_audit a using(catalog_id) where m.catalog_id=?',(mid,)).fetchone()
-    if not m:return self.sendj({'error':'not found'},404)
-    x=dict(m);x['operations']=[]
-    for o in d.execute('select * from operations where catalog_id=? order by path',(mid,)):
-     z=dict(o);z['examples']=[dict(e) for e in d.execute('select language,runnable,code from examples where operation_id=? order by language',(o['id'],))];x['operations'].append(z)
-    return self.sendj(x)
-   return self.sendj({'routes':['/health','/stats','/models?working=true','/model?id=...']},404)
-  finally:d.close()
- def log_message(self,*a):pass
-if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--database',default='data/active_nvidia_nim.sqlite3');p.add_argument('--host',default='127.0.0.1');p.add_argument('--port',type=int,default=8787);a=p.parse_args();H.dbpath=a.database;ThreadingHTTPServer((a.host,a.port),H).serve_forever()
+"""Production-grade read-only HTTP API + dashboard for the model catalog.
+
+Thin HTTP transport over the shared query layer (catalog_queries.py). The MCP
+server (mcp_server.py) exposes the same data over the Model Context Protocol,
+so both transports stay consistent by construction.
+
+Enterprise features (all stdlib, zero new dependencies):
+  - Structured JSON access logs to stderr (one line per request)
+  - Prometheus metrics at GET /metrics (requests, latency, catalog gauges)
+  - Liveness (GET /health) and readiness (GET /ready) probes for k8s/compose
+  - Optional bearer-token auth: set CATALOG_API_TOKEN to require
+    `Authorization: Bearer <token>` on every data route (probes stay open)
+  - Per-client rate limiting: RATE_LIMIT_RPM (default 300, 0 disables),
+    with standard 429 + Retry-After responses
+  - Security headers on every response; request timeouts; graceful shutdown
+    on SIGTERM/SIGINT (finishes in-flight requests)
+  - HOST/PORT/CATALOG_DB environment overrides for container deployment
+
+Routes:
+  GET /health                                  -> liveness {"ok": true}
+  GET /ready                                   -> readiness (DB present + populated)
+  GET /metrics                                 -> Prometheus text format
+  GET /version                                 -> app name, version, uptime
+  GET /dashboard  (also /)                     -> self-contained HTML dashboard
+  GET /stats                                   -> catalog counts + per-tier breakdown
+  GET /publishers                              -> publishers with model counts
+  GET /providers                               -> supported AI providers + counts
+  GET /provider-models?q=&provider=&free=&limit= -> multi-provider model list
+  GET /provider-model?provider=&id=            -> one provider model detail
+  GET /models?q=&tier=&working=&free=&modality=&publisher=&limit= -> model summaries
+  GET /model?id=publisher/slug                 -> full model detail + operations
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import signal
+import sys
+import threading
+import time
+from collections import defaultdict, deque
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+import catalog_queries as Q
+import env_config  # noqa: F401  (loads .env / .env.local on import)
+from version import APP_NAME, __version__
+
+_START_MONO = time.monotonic()
+_START_WALL = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+# Routes that must stay reachable without auth (orchestrator probes).
+_OPEN_ROUTES = {"/health", "/ready"}
+
+_SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": (
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
+        "img-src data:; base-uri 'none'; form-action 'none'"
+    ),
+}
+
+# Latency histogram buckets (seconds) — Prometheus convention.
+_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0)
+
+
+class Metrics:
+    """Thread-safe in-process metrics registry (Prometheus text exposition)."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.requests: dict[tuple[str, int], int] = defaultdict(int)
+        self.bucket_counts: dict[float, int] = {b: 0 for b in _BUCKETS}
+        self.latency_sum = 0.0
+        self.latency_count = 0
+        self.rate_limited = 0
+        self.auth_failures = 0
+
+    def observe(self, route: str, status: int, seconds: float) -> None:
+        with self._lock:
+            self.requests[(route, status)] += 1
+            self.latency_sum += seconds
+            self.latency_count += 1
+            for b in _BUCKETS:
+                if seconds <= b:
+                    self.bucket_counts[b] += 1
+
+    def render(self, dbpath: str) -> str:
+        lines = [
+            "# HELP catalog_info Build/version information.",
+            "# TYPE catalog_info gauge",
+            f'catalog_info{{app="{APP_NAME}",version="{__version__}"}} 1',
+            "# HELP catalog_uptime_seconds Seconds since process start.",
+            "# TYPE catalog_uptime_seconds gauge",
+            f"catalog_uptime_seconds {time.monotonic() - _START_MONO:.1f}",
+            "# HELP catalog_http_requests_total HTTP requests by route and status.",
+            "# TYPE catalog_http_requests_total counter",
+        ]
+        with self._lock:
+            for (route, status), count in sorted(self.requests.items()):
+                lines.append(
+                    f'catalog_http_requests_total{{route="{route}",status="{status}"}} {count}')
+            lines += [
+                "# HELP catalog_http_request_duration_seconds Request latency histogram.",
+                "# TYPE catalog_http_request_duration_seconds histogram",
+            ]
+            for b in _BUCKETS:
+                lines.append(
+                    f'catalog_http_request_duration_seconds_bucket{{le="{b}"}} {self.bucket_counts[b]}')
+            lines.append(
+                f'catalog_http_request_duration_seconds_bucket{{le="+Inf"}} {self.latency_count}')
+            lines.append(f"catalog_http_request_duration_seconds_sum {self.latency_sum:.6f}")
+            lines.append(f"catalog_http_request_duration_seconds_count {self.latency_count}")
+            lines += [
+                "# HELP catalog_rate_limited_total Requests rejected by the rate limiter.",
+                "# TYPE catalog_rate_limited_total counter",
+                f"catalog_rate_limited_total {self.rate_limited}",
+                "# HELP catalog_auth_failures_total Requests rejected by bearer auth.",
+                "# TYPE catalog_auth_failures_total counter",
+                f"catalog_auth_failures_total {self.auth_failures}",
+            ]
+        # Catalog gauges (best-effort; absent DB just omits them).
+        try:
+            db = Q.open_db(dbpath)
+            try:
+                stats = Q.stats(db)
+                pstats = Q.provider_stats(db)
+            finally:
+                db.close()
+            lines += [
+                "# HELP catalog_nim_models Active NVIDIA NIM models.",
+                "# TYPE catalog_nim_models gauge",
+                f"catalog_nim_models {stats.get('active', 0)}",
+                "# HELP catalog_provider_models Models per provider.",
+                "# TYPE catalog_provider_models gauge",
+                "# HELP catalog_provider_free_models Free models per provider.",
+                "# TYPE catalog_provider_free_models gauge",
+            ]
+            for pid, info in sorted(pstats.get("providers", {}).items()):
+                lines.append(f'catalog_provider_models{{provider="{pid}"}} {info["models"]}')
+                lines.append(f'catalog_provider_free_models{{provider="{pid}"}} {info["free"]}')
+            lines += [
+                "# HELP catalog_free_only FREE_ONLY policy state (1=on).",
+                "# TYPE catalog_free_only gauge",
+                f"catalog_free_only {1 if pstats.get('free_only') else 0}",
+            ]
+        except FileNotFoundError:
+            pass
+        return "\n".join(lines) + "\n"
+
+
+class RateLimiter:
+    """Sliding-window per-client limiter. rpm=0 disables limiting."""
+
+    def __init__(self, rpm: int) -> None:
+        self.rpm = max(0, int(rpm))
+        self._lock = threading.Lock()
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def allow(self, client: str) -> tuple[bool, int]:
+        """Return (allowed, retry_after_seconds)."""
+        if self.rpm == 0:
+            return True, 0
+        now = time.monotonic()
+        with self._lock:
+            window = self._hits[client]
+            cutoff = now - 60.0
+            while window and window[0] <= cutoff:
+                window.popleft()
+            if len(window) >= self.rpm:
+                return False, max(1, int(window[0] + 60.0 - now) + 1)
+            window.append(now)
+            # opportunistic cleanup of idle clients
+            if len(self._hits) > 10_000:
+                for key in [k for k, v in self._hits.items() if not v][:5_000]:
+                    self._hits.pop(key, None)
+            return True, 0
+
+
+METRICS = Metrics()
+
+
+def _log(record: dict) -> None:
+    # CATALOG_LOG=off silences access logs (e.g. in unit tests / batch jobs).
+    if os.environ.get("CATALOG_LOG", "json").lower() in ("off", "none", "0", "false"):
+        return
+    print(json.dumps(record, ensure_ascii=False, separators=(",", ":")),
+          file=sys.stderr, flush=True)
+
+
+class Handler(BaseHTTPRequestHandler):
+    dbpath = Q.DEFAULT_DB
+    api_token: str | None = None
+    limiter: RateLimiter = RateLimiter(0)
+    server_version = f"{APP_NAME}/{__version__}"
+    sys_version = ""
+    protocol_version = "HTTP/1.1"
+    timeout = 30  # socket timeout per request
+
+    # ------------------------------------------------------------------ util
+
+    def _client(self) -> str:
+        # Honor the first X-Forwarded-For hop when behind a trusted proxy.
+        fwd = self.headers.get("X-Forwarded-For")
+        if fwd:
+            return fwd.split(",")[0].strip()
+        return self.client_address[0]
+
+    def _send_raw(self, body: bytes, status: int, content_type: str) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        for k, v in _SECURITY_HEADERS.items():
+            self.send_header(k, v)
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def _send(self, payload, status: int = 200) -> None:
+        body = json.dumps(payload, ensure_ascii=False, indent=2).encode()
+        self._send_raw(body, status, "application/json; charset=utf-8")
+
+    def _authorized(self, path: str) -> bool:
+        if not self.api_token or path in _OPEN_ROUTES:
+            return True
+        header = self.headers.get("Authorization", "")
+        return header == f"Bearer {self.api_token}"
+
+    # ------------------------------------------------------------------ HTTP
+
+    def do_GET(self):  # noqa: C901 - single dispatch table, kept flat on purpose
+        started = time.monotonic()
+        u = urlparse(self.path)
+        route = u.path if len(u.path) <= 64 else u.path[:64]
+        status = 500
+        try:
+            status = self._route(u, route)
+        except (BrokenPipeError, ConnectionResetError):
+            status = 499  # client went away
+        except Exception as exc:  # defensive: never drop the connection silently
+            status = 500
+            try:
+                self._send({"error": f"internal error: {type(exc).__name__}"}, 500)
+            except Exception:
+                pass
+            _log({"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+                  "level": "error", "event": "exception", "route": route,
+                  "error": f"{type(exc).__name__}: {exc}"})
+        finally:
+            elapsed = time.monotonic() - started
+            METRICS.observe(route, status, elapsed)
+            _log({"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+                  "level": "info", "event": "request", "method": "GET",
+                  "route": route, "query": u.query[:256], "status": status,
+                  "duration_ms": round(elapsed * 1000, 2), "client": self._client()})
+
+    def _route(self, u, route: str) -> int:
+        qs = parse_qs(u.query)
+
+        # ---- unauthenticated probes ------------------------------------
+        if route == "/health":
+            self._send({"ok": True, "version": __version__})
+            return 200
+        if route == "/ready":
+            try:
+                db = Q.open_db(self.dbpath)
+            except FileNotFoundError as exc:
+                self._send({"ready": False, "reason": str(exc)}, 503)
+                return 503
+            try:
+                active = Q.stats(db).get("active", 0)
+            finally:
+                db.close()
+            if active <= 0:
+                self._send({"ready": False, "reason": "catalog empty; run the pipeline"}, 503)
+                return 503
+            self._send({"ready": True, "nim_models": active})
+            return 200
+
+        # ---- auth + rate limit -------------------------------------------
+        if not self._authorized(route):
+            METRICS.auth_failures += 1
+            self._send({"error": "unauthorized"}, 401)
+            return 401
+        allowed, retry_after = self.limiter.allow(self._client())
+        if not allowed:
+            METRICS.rate_limited += 1
+            body = json.dumps({"error": "rate limit exceeded",
+                               "retry_after_seconds": retry_after}).encode()
+            self.send_response(429)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Retry-After", str(retry_after))
+            self.send_header("Content-Length", str(len(body)))
+            for k, v in _SECURITY_HEADERS.items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+            return 429
+
+        # ---- observability ------------------------------------------------
+        if route == "/metrics":
+            self._send_raw(METRICS.render(self.dbpath).encode(), 200,
+                           "text/plain; version=0.0.4; charset=utf-8")
+            return 200
+        if route == "/version":
+            self._send({"app": APP_NAME, "version": __version__,
+                        "started_at": _START_WALL,
+                        "uptime_seconds": round(time.monotonic() - _START_MONO, 1)})
+            return 200
+
+        # ---- data routes ----------------------------------------------------
+        try:
+            db = Q.open_db(self.dbpath)
+        except FileNotFoundError as exc:
+            self._send({"error": str(exc)}, 503)
+            return 503
+        try:
+            if route in ("/dashboard", "/"):
+                import dashboard as D
+                page = D.render_html(D.build_data(db)).encode()
+                self._send_raw(page, 200, "text/html; charset=utf-8")
+                return 200
+            if route == "/stats":
+                self._send(Q.stats(db))
+                return 200
+            if route == "/models":
+                try:
+                    limit = int(qs.get("limit", ["50"])[0])
+                except ValueError:
+                    self._send({"error": "limit must be an integer"}, 400)
+                    return 400
+                models = Q.search_models(
+                    db,
+                    query=(qs.get("q", [None])[0]),
+                    modality=(qs.get("modality", [None])[0]),
+                    tier=(qs.get("tier", [None])[0]),
+                    working_only=_flag(qs, "working"),
+                    free_only=_flag(qs, "free"),
+                    publisher=(qs.get("publisher", [None])[0]),
+                    limit=limit,
+                )
+                self._send({"count": len(models), "models": models})
+                return 200
+            if route == "/publishers":
+                self._send({"publishers": Q.list_publishers(db)})
+                return 200
+            if route == "/providers":
+                self._send({"free_only": Q._free_only_env(),
+                            "providers": Q.list_providers(db)})
+                return 200
+            if route == "/provider-models":
+                try:
+                    limit = int(qs.get("limit", ["100"])[0])
+                except ValueError:
+                    self._send({"error": "limit must be an integer"}, 400)
+                    return 400
+                models = Q.search_provider_models(
+                    db,
+                    query=(qs.get("q", [None])[0]),
+                    provider=(qs.get("provider", [None])[0]),
+                    modality=(qs.get("modality", [None])[0]),
+                    publisher=(qs.get("publisher", [None])[0]),
+                    free_flag=(True if _flag(qs, "free") else None),
+                    limit=limit,
+                )
+                self._send({"count": len(models),
+                            "free_only_enforced": Q._free_only_env(),
+                            "models": models})
+                return 200
+            if route == "/provider-model":
+                prov = qs.get("provider", [None])[0]
+                mid = qs.get("id", [None])[0]
+                model = Q.get_provider_model(db, prov, mid) if prov and mid else None
+                if model is None:
+                    self._send({"error": "not found"}, 404)
+                    return 404
+                self._send(model)
+                return 200
+            if route == "/model":
+                mid = qs.get("id", [None])[0]
+                model = Q.get_model(db, mid) if mid else None
+                if model is None:
+                    self._send({"error": "not found"}, 404)
+                    return 404
+                self._send(model)
+                return 200
+            self._send({"routes": [
+                "/health", "/ready", "/metrics", "/version", "/dashboard",
+                "/stats", "/publishers", "/providers",
+                "/models?q=&tier=&working=&free=&modality=&publisher=&limit=",
+                "/model?id=publisher/slug",
+                "/provider-models?q=&provider=&modality=&publisher=&free=&limit=",
+                "/provider-model?provider=&id=",
+            ]}, 404)
+            return 404
+        finally:
+            db.close()
+
+    def log_message(self, *a):  # BaseHTTPRequestHandler default logging: off
+        pass
+
+
+def _flag(qs, *names):
+    for n in names:
+        if qs.get(n, [""])[0].lower() in ("1", "true", "yes"):
+            return True
+    return False
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--database", default=os.environ.get("CATALOG_DB", Q.DEFAULT_DB))
+    p.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
+    p.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8787")))
+    a = p.parse_args()
+
+    Handler.dbpath = a.database
+    Handler.api_token = os.environ.get("CATALOG_API_TOKEN") or None
+    Handler.limiter = RateLimiter(int(os.environ.get("RATE_LIMIT_RPM", "300")))
+
+    httpd = ThreadingHTTPServer((a.host, a.port), Handler)
+    httpd.daemon_threads = True
+
+    def _shutdown(signum, _frame):
+        _log({"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+              "level": "info", "event": "shutdown", "signal": signum})
+        threading.Thread(target=httpd.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, _shutdown)
+    signal.signal(signal.SIGINT, _shutdown)
+
+    _log({"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+          "level": "info", "event": "startup", "app": APP_NAME, "version": __version__,
+          "host": a.host, "port": a.port, "db": a.database,
+          "auth": bool(Handler.api_token), "rate_limit_rpm": Handler.limiter.rpm,
+          "free_only": Q._free_only_env()})
+    httpd.serve_forever()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -8,16 +8,31 @@ The key is never persisted.
 from __future__ import annotations
 import argparse, base64, csv, hashlib, json, os, re, sqlite3, sys, time, zlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from itertools import chain
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 import requests
 sys.path.insert(0,str(Path(__file__).parent))
-from nvidia_build_catalog_scraper import flight_strings, raw_json_objects, parse_build_page
+from nvidia_build_catalog_scraper import (
+    flight_strings, raw_json_objects, parse_build_page, sitemap_candidates,
+)
 
 BUILD="https://build.nvidia.com"
 GATEWAY="https://integrate.api.nvidia.com/v1"
+EXAMPLE_RENDER={"curl":("cURL","bash"),"node":("Node.js","javascript"),"python":("Python","python")}
 DOCS_LLM="https://docs.nvidia.com/nim/large-language-models/latest/reference/api-reference.html"
+
+# Build's /models search UI silently excludes these partner NIM endpoints from
+# its default result set (a hidden resourceId filter drops them, verified
+# live). They are nonetheless first-class NIM models with OpenAPI specs and
+# appear in sitemap.xml. fetch_pages() still resolves their full metadata, so
+# we only need their publisher/slug to merge them into the index.
+PARTNER_SLUGS_SUPPRESSED = (
+    "ansys/fluent",
+    "cadence/fidelity",
+    "cadence/spectre-x",
+    "siemens/star-ccm",
+)
 
 
 def now(): return datetime.now(timezone.utc).isoformat()
@@ -28,21 +43,107 @@ def catalog_id(r): return f"{publisher(r)}/{r['name']}"
 def norm(x): return re.sub(r"[._]+","-",x.lower())
 
 
+def _http_get_with_retry(url, *, timeout, headers, retries=3, backoff=1.5):
+    """GET with exponential backoff for transient 5xx/network errors."""
+    last_exc=None
+    for attempt in range(retries):
+        try:
+            r=requests.get(url,timeout=timeout,headers=headers)
+            if r.status_code<500:
+                return r
+            last_exc=RuntimeError(f"HTTP {r.status_code} on {url}")
+        except requests.RequestException as e:
+            last_exc=e
+        if attempt<retries-1:
+            time.sleep(backoff**(attempt+1))
+    if last_exc:
+        raise last_exc
+    raise RuntimeError(f"GET failed for {url}")
+
+
+def _resource_stub_from_sitemap(slug, timeout):
+    """Fetch a partner page that /models search suppresses and synthesize a
+    minimal resource record compatible with catalog_id()/labels()/attrs().
+
+    Returns None if the page is not a real NIM model page (e.g. blueprint or
+    soft-404), so the caller can skip it without aborting the whole audit.
+    """
+    url=f"{BUILD}/{slug}"
+    try:
+        html=_http_get_with_retry(url,timeout=timeout,headers={"User-Agent":"Mozilla/5.0 NIM-auditor/3"})
+    except Exception:
+        return None
+    if html.status_code!=200:
+        return None
+    page=parse_build_page(url,html.text)
+    if page.get("page_type")!="model":
+        return None
+    publisher_slug,_,name_slug=slug.partition("/")
+    return {
+        "resourceType":"ENDPOINT",
+        "resourceId":f"partner/{slug}",
+        "name":name_slug,
+        "displayName":page.get("title") or slug,
+        "description":page.get("description") or "",
+        "labels":[
+            {"key":"publisher","values":[publisher_slug]},
+            # nimType is filled by fetch_pages() later from the real page; leave
+            # an empty nimType label so labels() returns [] consistently.
+            {"key":"nimType","values":[]},
+        ],
+        "attributes":[],
+        "isPublic":True,
+        "guestAccess":True,
+        "_build_url":url,
+        "_synthesized_from_sitemap":True,
+    }
+
+
 def build_index(timeout=60,page_size=96):
-    resources=[];total=None;page=1
-    while total is None or len(resources)<total:
+    resources=[];total=None;page=1;page_total=None
+    # Hard safety cap so a misbehaving server cannot trap us in an infinite
+    # pagination loop. resultPageTotal (when present) bounds this naturally;
+    # otherwise we fall back to a generous absolute cap.
+    max_pages=50
+    while True:
         url=f"{BUILD}/models?page={page}&pageSize={page_size}"
-        html=requests.get(url,timeout=timeout,headers={"User-Agent":"Mozilla/5.0 NIM-auditor/3"});html.raise_for_status()
+        html=_http_get_with_retry(url,timeout=timeout,headers={"User-Agent":"Mozilla/5.0 NIM-auditor/3"});html.raise_for_status()
         objects=raw_json_objects(flight_strings(html.text),"searchResult")
         if not objects: raise RuntimeError(f"searchResult not found in {url}")
-        result=objects[0];total=result["resultTotal"]
+        result=objects[0]
+        total=result.get("resultTotal")
+        page_total=result.get("resultPageTotal") or page_total
         group=next((x for x in result["results"] if x.get("groupValue")=="ENDPOINT"),None)
         batch=group.get("resources",[]) if group else []
         resources.extend(batch)
         if not batch: break
+        # Stop once we have everything the server claimed, OR once we have
+        # walked every declared page (whichever comes first).
+        if total is not None and len(resources)>=total: break
+        if page_total is not None and page>=page_total: break
+        if page>=max_pages: break
         page+=1
     unique={catalog_id(r):r for r in resources}
-    return list(unique.values()),total
+
+    # Merge partner NIM models that the /models search UI deliberately
+    # suppresses. They are real catalog entries (OpenAPI, "Model by" title)
+    # and must appear in the active Build index. We discover each slug from
+    # sitemap.xml as a defensive source of truth, then keep only the four
+    # known-suppressed partner endpoints to avoid accidentally pulling in
+    # blueprints/agentic frameworks that share a similar shape.
+    sitemap=set(sitemap_candidates(timeout))
+    suppressed=[slug for slug in PARTNER_SLUGS_SUPPRESSED if f"{BUILD}/{slug}" in sitemap]
+    for slug in suppressed:
+        cid=slug
+        if cid in unique: continue
+        stub=_resource_stub_from_sitemap(slug,timeout)
+        if stub is None: continue
+        unique[cid]=stub
+
+    # total reported back to callers is the official /models searchTotal; the
+    # merged partner stubs are additive on top of it. The audit_runs table
+    # records `index_total` separately so the union is fully transparent.
+    return list(unique.values()),(total or len(unique))
 
 
 def is_deprecated(r):
@@ -73,8 +174,10 @@ def resolve_refs(value,refs):
 
 def fetch_pages(resources,workers,timeout):
     def one(r):
-        url=f"{BUILD}/{publisher(r)}/{r['name']}"
-        q=requests.get(url,timeout=timeout,headers={"User-Agent":"Mozilla/5.0 NIM-auditor/3"});q.raise_for_status()
+        # Partner stubs synthesized from sitemap already know their canonical
+        # Build URL; everyone else reconstructs it from publisher/name.
+        url=r.get("_build_url") or f"{BUILD}/{publisher(r)}/{r['name']}"
+        q=_http_get_with_retry(url,timeout=timeout,headers={"User-Agent":"Mozilla/5.0 NIM-auditor/3"});q.raise_for_status()
         p=parse_build_page(url,q.text);refs=flight_reference_map(q.text)
         p["operations"]=[resolve_refs(x,refs) for x in p.get("operations",[])]
         p["resource"]=r;return p
@@ -91,8 +194,18 @@ def fetch_pages(resources,workers,timeout):
 
 def inventory(key,timeout):
     if not key:return []
-    q=requests.get(GATEWAY+"/models",headers={"Authorization":"Bearer "+key},timeout=timeout);q.raise_for_status()
-    return q.json().get("data",[])
+    # /v1/models currently returns all hosted IDs in a single response. We
+    # nonetheless verify the shape so a future server-side change cannot
+    # silently truncate the inventory: if a `has_more`/`next_page` field ever
+    # appears, we fail loudly instead of returning a partial list.
+    q=_http_get_with_retry(GATEWAY+"/models",timeout=timeout,headers={"Authorization":"Bearer "+key})
+    q.raise_for_status()
+    body=q.json()
+    if not isinstance(body,dict) or "data" not in body:
+        raise RuntimeError(f"Unexpected /v1/models response shape: {type(body).__name__}")
+    if body.get("has_more") or body.get("next_page") or body.get("next_cursor"):
+        raise RuntimeError("/v1/models now signals pagination; ingest_gateway.py must learn to walk pages.")
+    return body.get("data",[])
 
 
 def find_request_models(page):
@@ -120,10 +233,12 @@ def choose_served_id(cid,page,api_ids):
 
 
 def modality(page,r):
-    mods=list(page.get("modalities",[]));text=(r.get("description","")+" "+" ".join(sum(labels(r).values(),[]))).lower()
-    checks=[("audio/speech",("tts","speech","audio","asr")),("video",("video",)),("ocr/document",("ocr","document","table extraction")),("image/vision",("image","vision","visual")),("embedding",("embedding","retrieval")),("reranking",("rerank",)),("biology",("protein","drug","molecule","genomic")),("simulation",("simulation","weather","fluid"))]
+    mods=list(page.get("modalities",[]));text=(r.get("description","")+" "+" ".join(chain.from_iterable(labels(r).values()))).lower()
+    checks=[("audio/speech",("tts","speech","audio","asr")),("video",("video",)),("ocr/document",("ocr","document","table extraction")),("image/vision",("image","vision","visual")),("embedding",("embedding","embeddings")),("reranking",("rerank",)),("biology",("protein","drug","molecule","genomic")),("simulation",("simulation","weather","fluid"))]
     for m,words in checks:
         if any(w in text for w in words) and m not in mods:mods.append(m)
+    # Drop the "no modality detected" placeholder once a real tag exists.
+    if len(mods)>1 and "other/custom" in mods:mods.remove("other/custom")
     return mods or ["other/custom"]
 
 
@@ -180,7 +295,6 @@ def fallback_operation(mid,page,r):
     if mid=='nvidia/magpie-tts-zeroshot':
         return {"method":"POST","path":"","url":"grpc://grpc.nvcf.nvidia.com:443","transport":"grpc","body":None,"summary":"Hosted Riva TTS gRPC preview; function-id required","source":"official-riva-docs"}
     labs=labels(r);pg=" ".join(labs.get("playgroundType",[])).lower();mods=modality(page,r);text=" ".join(mods).lower()
-    guide=" ".join(x.get("content","") for x in page.get("guides",[])).lower()
     official_url,official_transport=guide_upstream(page)
     if official_transport=='grpc':return {"method":"POST","path":"","url":official_url,"transport":"grpc","body":None,"summary":"Build gRPC/NVCF guide","source":"build-guide"}
     if official_url:
@@ -191,7 +305,7 @@ def fallback_operation(mid,page,r):
     if "chat" in pg:
         # Decide multimodality from catalog description/labels, not model-card
         # prose (which often mentions training images even for text-only LLMs).
-        public_text=(r.get("description","")+" "+" ".join(sum(labs.values(),[]))).lower()
+        public_text=(r.get("description","")+" "+" ".join(chain.from_iterable(labs.values()))).lower()
         mm=any(x in public_text for x in ("image-to-text","visual qa","vision-language","multimodal","ocr","image understanding"))
         return {"method":"POST","path":"/chat/completions","url":GATEWAY+"/chat/completions","transport":"http-json","body":chat_body(mid,mm,"ocr" in public_text),"summary":"Chat completions","source":"official-llm-docs-fallback"}
     return {"method":"POST","path":"","url":page["build_url"],"transport":"documentation-only","body":None,"summary":"Use Build deploy/API guide","source":"build-guide"}
@@ -267,6 +381,96 @@ def curl_code(op):
     return pre+f"curl -sS -X {op['method']} '{op['url']}' \\\n  -H \"Authorization: Bearer $NVIDIA_API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @- <<{tag}\n{body}\nJSON",True
 
 
+def python_code(op):
+    if op["method"].upper()=="GET":
+        url=op["url"].replace("{requestId}","{request_id}")
+        return f"""import os
+import requests
+
+request_id = "replace-with-request-id"
+response = requests.get(
+    f"{url}",
+    headers={{"Authorization": f"Bearer {{os.environ['NVIDIA_API_KEY']}}", "Accept": "application/json"}},
+    timeout=120,
+)
+response.raise_for_status()
+print(response.json())""",True
+    if op["transport"]=="grpc":
+        target=op["url"].replace('grpc://','')
+        return f"""# Install: pip install grpcio grpcio-tools
+# Compile the exact NVIDIA proto/service linked by this model's API Reference.
+import os
+import grpc
+
+target = "{target}"
+if target.startswith("localhost"):
+    channel = grpc.insecure_channel(target)
+    metadata = []
+else:
+    channel = grpc.secure_channel(target, grpc.ssl_channel_credentials())
+    metadata = [
+        ("authorization", f"Bearer {{os.environ['NVIDIA_API_KEY']}}"),
+        ("function-id", os.environ["NVCF_FUNCTION_ID"]),
+    ]
+# stub = GeneratedServiceStub(channel)
+# response = stub.GeneratedMethod(request, metadata=metadata)""",False
+    if op["transport"]=="documentation-only":return "# No hosted HTTP operation is published. Follow the official Build/Deploy guide:\n# "+op["url"],False
+    if op["transport"]=="http-multipart":return f"""import os
+import requests
+
+with open("./input.bin", "rb") as f:
+    response = requests.{op['method'].lower()}(
+        "{op['url']}",
+        headers={{"Authorization": f"Bearer {{os.environ['NVIDIA_API_KEY']}}"}},
+        files={{"file": ("input.bin", f)}},
+        timeout=300,
+    )
+response.raise_for_status()
+print(response.json())""",True
+    body=json.dumps(op.get("body") or {},ensure_ascii=False)
+    pre=""
+    if "REPLACE_WITH_BASE64" in body:
+        pre=('import base64\n\nwith open("./input.png", "rb") as f:\n'
+             '    image_b64 = base64.b64encode(f.read()).decode()\n\n')
+    return f"""import os
+import requests
+{pre if pre else ''}
+payload = {_py_literal(body)}
+
+response = requests.{op['method'].lower()}(
+    "{op['url']}",
+    headers={{
+        "Authorization": f"Bearer {{os.environ['NVIDIA_API_KEY']}}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }},
+    json=payload,
+    timeout=300,
+)
+response.raise_for_status()
+print(response.json())""",True
+
+
+def _py_literal(body_json):
+    """Render a JSON body as a Python literal (true/false/null -> True/False/None).
+
+    The scraper's placeholder image marker becomes a live `image_b64` reference.
+    """
+    import ast
+    try:
+        obj=json.loads(body_json)
+    except ValueError:
+        return body_json
+    literal=repr(obj)
+    literal=literal.replace("'data:image/png;base64,REPLACE_WITH_BASE64'",'"data:image/png;base64," + image_b64')
+    literal=literal.replace("REPLACE_WITH_BASE64",'" + image_b64 + "')
+    try:
+        ast.parse(literal)
+    except SyntaxError:
+        return body_json
+    return literal
+
+
 def node_code(op):
     if op["method"].upper()=="GET":
         url=op["url"].replace("{requestId}","${encodeURIComponent(requestId)}")
@@ -330,6 +534,15 @@ def db_open(path):
     CREATE TABLE IF NOT EXISTS gateway_verification(id INTEGER PRIMARY KEY,model_id TEXT,tested_at TEXT,endpoint TEXT,status TEXT,http_status INTEGER,latency_ms INTEGER,response_excerpt TEXT,error TEXT);
     CREATE TABLE IF NOT EXISTS gateway_docs(model_id TEXT PRIMARY KEY,docs_url TEXT,http_status INTEGER,title TEXT,description TEXT,fetched_at TEXT);
     CREATE TABLE IF NOT EXISTS grpc_health_audit(catalog_id TEXT PRIMARY KEY,function_id TEXT,target TEXT,tested_at TEXT,status TEXT,grpc_health_status INTEGER,notes TEXT);
+    -- Unified inventory view. Declared in the base schema so it always exists,
+    -- even before gateway ingestion runs (no-key builds). ingest_gateway.py
+    -- drops and recreates it after loading gateway rows; the definition is
+    -- identical and references only base-schema columns.
+    DROP VIEW IF EXISTS all_model_inventory;
+    CREATE VIEW all_model_inventory AS
+      select catalog_id as inventory_id,served_model_id,'build-current' as source,live_status as status from models
+      union all
+      select id,id,'gateway-only','gateway-listed' from gateway_models where mapped_catalog_id is null;
     """)
     # Migrate early databases whose audit timestamps had no declared affinity.
     info={r[1]:r[2].upper() for r in d.execute('pragma table_info(audit_runs)')}
@@ -371,7 +584,10 @@ def build_db(args):
         db.execute("insert into models values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",(cid,sid,publisher(r),r["name"],page.get("title"),r.get("description"),page["build_url"],json.dumps(nims),json.dumps(labs),json.dumps(at),json.dumps(mods),int("Free Endpoint" in nims),int("Download Available" in nims),int("Partner Endpoint" in nims),int(hosted),source,initial_status,last_verified,json.dumps(r)))
         for op in normalized_operations(sid,page,r):
             oid=opid(cid,op);db.execute("insert into operations values(?,?,?,?,?,?,?,?,?,?)",(oid,cid,op["method"],op["path"],op["url"],op["transport"],op.get("summary"),op.get("source"),json.dumps(op.get("body")),json.dumps(op.get("content_types",[]))))
-            cc,cr=curl_code(op);nc,nr=node_code(op);db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",(oid,"curl",int(cr),cc));db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",(oid,"node",int(nr),nc))
+            cc,cr=curl_code(op);nc,nr=node_code(op);pc,pr=python_code(op)
+            db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",(oid,"curl",int(cr),cc))
+            db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",(oid,"node",int(nr),nc))
+            db.execute("insert into examples(operation_id,language,runnable,code) values(?,?,?,?)",(oid,"python",int(pr),pc))
     db.execute("update audit_runs set finished_at=?,page_errors=?,status='ok' where id=?",(now(),len(errors),run));db.commit()
     print(f"DB models={db.execute('select count(*) from models').fetchone()[0]}, operations={db.execute('select count(*) from operations').fetchone()[0]}, page errors={len(errors)}")
 
@@ -415,9 +631,20 @@ def smoke_payload(model,op):
     if not isinstance(base.get("messages"),list):base["messages"]=[{"role":"user","content":"Reply OK"}]
     # Keep model-specific fields (labels, tools, chat_template_kwargs) from the
     # official Build example. Minimize only token count and plain text prompt.
+    # Some text-only models ship a Build example whose content is a list of
+    # text parts ([{"type":"text","text":...}]) but their hosted endpoint only
+    # accepts a plain string and 400s on the list form (e.g. upstage/solar).
+    # Flatten text-only lists to a string; keep the list only when it carries
+    # an image (true multimodal), so the smoke payload stays valid either way.
     for msg in base["messages"]:
-        if isinstance(msg,dict) and msg.get("role")=="user" and isinstance(msg.get("content"),str):
-            msg["content"]="Reply OK"
+        if isinstance(msg,dict) and msg.get("role")=="user":
+            c=msg.get("content")
+            if isinstance(c,str):
+                msg["content"]="Reply OK"
+            elif isinstance(c,list):
+                has_image=any(isinstance(p,dict) and p.get("type")=="image_url" for p in c)
+                if not has_image:
+                    msg["content"]="Reply OK"
     def replace_media(x):
         if isinstance(x,dict):return {k:replace_media(v) for k,v in x.items()}
         if isinstance(x,list):return [replace_media(v) for v in x]
@@ -435,11 +662,16 @@ def smoke_payload(model,op):
 
 
 def verify(args):
-    key=os.getenv("NVIDIA_API_KEY");
+    key=os.getenv("NVIDIA_API_KEY")
     if not key:raise SystemExit("NVIDIA_API_KEY required for verify")
     if args.rpm <= 0:raise SystemExit("--rpm must be greater than zero")
     if args.timeout <= 0:raise SystemExit("--timeout must be greater than zero")
     db=db_open(args.database)
+    # --resume: continue an interrupted live-test run by skipping models that
+    # already have a verification row. Keeps the strict pipeline idempotent
+    # across long sessions without re-spending API credit on completed models.
+    resume=getattr(args,"resume",False)
+    already={r["catalog_id"] for r in db.execute("select distinct catalog_id from verification")} if resume else set()
     if getattr(args,"model",None):
         models=db.execute("select * from models where free_endpoint=1 and catalog_id=? order by catalog_id",(args.model,)).fetchall()
     else:
@@ -447,6 +679,8 @@ def verify(args):
     interval=60/args.rpm;last=0.;headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"};s=requests.Session()
     counts={}
     for i,m in enumerate(models,1):
+        if m["catalog_id"] in already:
+            counts["_resumed_skipped"]=counts.get("_resumed_skipped",0)+1;continue
         ops=db.execute("select * from operations where catalog_id=? order by case when path in ('/chat/completions','/completions','/embeddings','/ranking') then 0 else 1 end",(m["catalog_id"],)).fetchall();op=ops[0] if ops else None
         if not op:status="no_operation";payload=None;reason="No operation"
         else:payload,reason=smoke_payload(m,op);status="not_tested" if reason else "pending"
@@ -486,7 +720,7 @@ def export(args):
         for op in db.execute("select * from operations where catalog_id=? order by path",(m["catalog_id"],)):
             od=dict(op);od["request"]=json.loads(od.pop("request_json")) if od.get("request_json") else None;od["examples"]=[];md += [f"### `{op['method']} {op['path'] or '(specialized)'}`","",f"Endpoint: `{op['endpoint_url']}`  ",f"Transport: `{op['transport']}`",""]
             for ex in db.execute("select language,runnable,code from examples where operation_id=? order by language",(op["id"],)):
-                ed=dict(ex);od["examples"].append(ed);label="cURL" if ex["language"]=="curl" else "Node.js";lang="bash" if ex["language"]=="curl" else "javascript";md += [f"#### {label}","",f"Runnable directly: **{'yes' if ex['runnable'] else 'no; official alternative required'}**","",f"```{lang}",ex["code"],"```",""]
+                ed=dict(ex);od["examples"].append(ed);label,lang=EXAMPLE_RENDER.get(ex["language"],(ex["language"],ex["language"]));md += [f"#### {label}","",f"Runnable directly: **{'yes' if ex['runnable'] else 'no; official alternative required'}**","",f"```{lang}",ex["code"],"```",""]
             d["operations"].append(od)
         data.append(d);md += ["---",""]
     summary={"active_models":len(rows),"free_endpoint":sum(x["free_endpoint"] for x in rows),"downloadable":sum(x["downloadable"] for x in rows),"partner":sum(x["partner_endpoint"] for x in rows),"verified_working":sum(x["live_status"]=="verified_working" for x in rows)}
@@ -500,7 +734,7 @@ def export(args):
             if op["path"] not in ("/chat/completions","/completions","/embeddings","/ranking"):continue
             wmd += [f"### `{op['method']} {op['path']}`",""]
             for ex in op["examples"]:
-                lab="cURL" if ex["language"]=="curl" else "Node.js";lng="bash" if ex["language"]=="curl" else "javascript"
+                lab,lng=EXAMPLE_RENDER.get(ex["language"],(ex["language"],ex["language"]))
                 wmd += [f"#### {lab}","",f"```{lng}",ex["code"],"```",""]
             break
         wmd += ["---",""]
@@ -537,7 +771,7 @@ def run_all(args):
 def main():
     p=argparse.ArgumentParser();p.add_argument("--database",default="data/active_nvidia_nim.sqlite3");sp=p.add_subparsers(dest="cmd",required=True)
     b=sp.add_parser("build");b.add_argument("--workers",type=int,default=16);b.add_argument("--timeout",type=int,default=60);b.set_defaults(fn=build_db)
-    v=sp.add_parser("verify");v.add_argument("--rpm",type=float,default=20);v.add_argument("--timeout",type=int,default=120);v.add_argument("--model",help="Build catalog ID to test");v.set_defaults(fn=verify)
+    v=sp.add_parser("verify");v.add_argument("--rpm",type=float,default=20);v.add_argument("--timeout",type=int,default=120);v.add_argument("--model",help="Build catalog ID to test");v.add_argument("--resume",action="store_true",help="Skip models that already have a verification row (continue an interrupted run)");v.set_defaults(fn=verify)
     e=sp.add_parser("export");e.add_argument("--output",default="exports");e.set_defaults(fn=export)
     a=sp.add_parser("all");a.add_argument("--workers",type=int,default=16);a.add_argument("--rpm",type=float,default=20);a.add_argument("--timeout",type=int,default=120,help="compatibility/default timeout");a.add_argument("--build-timeout",type=int,default=60);a.add_argument("--verify-timeout",type=int,default=240);a.add_argument("--output",default="exports");a.set_defaults(fn=run_all)
     x=p.parse_args();Path(x.database).parent.mkdir(parents=True,exist_ok=True);x.fn(x)

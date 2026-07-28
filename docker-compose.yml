@@ -1,0 +1,64 @@
+# Production deployment: catalog API + dashboard, with a scheduled refresher.
+#
+#   docker compose up -d                 # serve existing data/ read-only
+#   docker compose run --rm refresher    # one-shot catalog rebuild
+#
+# Set CATALOG_API_TOKEN / RATE_LIMIT_RPM / FREE_ONLY in the environment or a
+# .env file next to this compose file (compose reads it automatically).
+
+services:
+  catalog:
+    build: .
+    image: ai-model-catalog:latest
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8787}:8787"
+    volumes:
+      - ./data:/app/data:ro
+    environment:
+      FREE_ONLY: "${FREE_ONLY:-yes}"
+      CATALOG_API_TOKEN: "${CATALOG_API_TOKEN:-}"
+      RATE_LIMIT_RPM: "${RATE_LIMIT_RPM:-300}"
+      CATALOG_LOG: "${CATALOG_LOG:-json}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8787/ready', timeout=4).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # MCP server over Streamable HTTP for shared/remote MCP clients.
+  # Port 9100 serves /mcp (protocol), /dashboard, /health, /ready.
+  mcp:
+    image: ai-model-catalog:latest
+    restart: unless-stopped
+    command: ["python", "mcp_server.py", "--transport", "http",
+              "--host", "0.0.0.0", "--port", "9100",
+              "--database", "/app/data/active_nvidia_nim.sqlite3"]
+    ports:
+      - "${MCP_PORT:-9100}:9100"
+    volumes:
+      - ./data:/app/data:ro
+    environment:
+      FREE_ONLY: "${FREE_ONLY:-yes}"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 256m
+
+  # One-shot catalog refresh (writes into ./data): docker compose run --rm refresher
+  refresher:
+    image: ai-model-catalog:latest
+    profiles: ["refresh"]
+    command: ["sh", "-c",
+              "python audit_catalog.py --database /app/data/active_nvidia_nim.sqlite3 build && python providers.py --database /app/data/active_nvidia_nim.sqlite3"]
+    volumes:
+      - ./data:/app/data
+    environment:
+      FREE_ONLY: "${FREE_ONLY:-yes}"

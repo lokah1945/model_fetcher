@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fail-fast structural and data-integrity validation for generated artifacts."""
-import argparse, glob, re, sqlite3, sys, json
+import argparse, glob, re, sqlite3, sys
 from pathlib import Path
 
 def check(ok, msg, errors):
@@ -28,16 +28,50 @@ def main():
     gateway = db.execute('select count(*) from gateway_models').fetchone()[0]
     gateway_only = db.execute('select count(*) from gateway_models where mapped_catalog_id is null').fetchone()[0]
 
-    view = db.execute('select count(*) from all_model_inventory').fetchone()[0]
-    check(view == models + gateway_only, 'unified inventory cardinality', errors)
+    has_view = db.execute("select 1 from sqlite_master where type='view' and name='all_model_inventory'").fetchone() is not None
+    if has_view:
+        view = db.execute('select count(*) from all_model_inventory').fetchone()[0]
+        check(view == models + gateway_only, 'unified inventory cardinality', errors)
+    else:
+        check(False, 'unified inventory view exists (run a build first)', errors)
+        view = None
 
     mapped = db.execute('select count(distinct mapped_catalog_id) from gateway_models where mapped_catalog_id is not null').fetchone()[0]
     hosted = db.execute('select count(*) from models where hosted_inventory=1').fetchone()[0]
+
+    # --- Multi-provider catalog (providers.py) -------------------------------
+    if 'provider_models' in tables:
+        prov_rows = db.execute('select provider, count(*), sum(free) from provider_models group by 1').fetchall()
+        prov_counts = {r[0]: (r[1], r[2] or 0) for r in prov_rows}
+        expected_providers = {'openrouter', 'nous', 'opencode', 'blackbox', 'vercel'}
+        fetched = set(prov_counts)
+        check(fetched <= expected_providers, 'provider ids are known', errors)
+        for prov, (total, free) in sorted(prov_counts.items()):
+            check(total > 0, f'provider {prov} has models ({total}, {free} free)', errors)
+            check(free <= total, f'provider {prov} free count sane', errors)
+        bad_price = db.execute(
+            'select count(*) from provider_models where free=1 and '
+            '(coalesce(price_input_per_1m,0)>0 or coalesce(price_output_per_1m,0)>0)'
+        ).fetchone()[0]
+        check(bad_price == 0, 'no free-flagged provider model carries a nonzero price', errors)
+        neg_price = db.execute(
+            'select count(*) from provider_models where '
+            'coalesce(price_input_per_1m,0)<0 or coalesce(price_output_per_1m,0)<0'
+        ).fetchone()[0]
+        check(neg_price == 0, 'no provider model carries a negative price', errors)
+        missing_endpoint = db.execute(
+            "select count(*) from provider_models where endpoint is null or endpoint=''"
+        ).fetchone()[0]
+        check(missing_endpoint == 0, 'every provider model has an endpoint', errors)
+    else:
+        print('SKIP provider catalog (run `python providers.py` / `make providers`)')
+
     check(mapped == hosted, 'hosted_inventory synchronized with gateway mapping', errors)
 
     check(db.execute("select count(*) from models m where not exists(select 1 from operations o where o.catalog_id=m.catalog_id)").fetchone()[0] == 0, 'every Build model has operation', errors)
     check(db.execute("select count(*) from models m where not exists(select 1 from operations o join examples e on e.operation_id=o.id where o.catalog_id=m.catalog_id and e.language='curl')").fetchone()[0] == 0, 'every Build model has cURL', errors)
     check(db.execute("select count(*) from models m where not exists(select 1 from operations o join examples e on e.operation_id=o.id where o.catalog_id=m.catalog_id and e.language='node')").fetchone()[0] == 0, 'every Build model has Node.js', errors)
+    check(db.execute("select count(*) from models m where not exists(select 1 from operations o join examples e on e.operation_id=o.id where o.catalog_id=m.catalog_id and e.language='python')").fetchone()[0] == 0, 'every Build model has Python', errors)
     check(db.execute("select count(*) from operations where endpoint_url like '%/v1/v1/%'").fetchone()[0] == 0, 'no duplicate /v1/v1 upstream', errors)
     check(db.execute('select count(*) from upstream_audit where matched!=1').fetchone()[0] == 0, 'all upstream audits match', errors)
 
@@ -133,6 +167,42 @@ def main():
         errors.append('Node.js examples missing served_model_id or baseURL')
     else:
         print('  PASS: All Node.js examples have served_model_id or baseURL (excl. status/mgmt)')
+
+    # Check Python examples: runnable JSON examples must carry the served model
+    # id ('model': '<id>' in the payload literal) and be syntactically valid.
+    import ast
+    py_missing = []
+    py_invalid = []
+    for row in db.execute(f"""
+        select m.catalog_id, m.served_model_id, o.path, o.id, e.code
+        from models m
+        join operations o on o.catalog_id = m.catalog_id
+        join examples e on e.operation_id = o.id
+        where e.language = 'python' and e.runnable = 1
+        and o.id not in ({placeholders})
+    """, params):
+        code = row['code']
+        served_id = row['served_model_id']
+        try:
+            ast.parse(code)
+        except SyntaxError:
+            py_invalid.append(f"{row['catalog_id']} ({row['path']})")
+            continue
+        if not re.search(r"'model'\s*:\s*'" + re.escape(served_id) + r"'", code):
+            py_missing.append(f"{row['catalog_id']} ({row['path']})")
+
+    if py_invalid:
+        for m in py_invalid[:10]:
+            print(f'  FAIL: {m} python example does not parse')
+        errors.append('Python examples with syntax errors')
+    if py_missing:
+        for m in py_missing[:10]:
+            print(f'  FAIL: {m} python missing served_model_id in payload')
+        if len(py_missing) > 10:
+            print(f'  ... and {len(py_missing) - 10} more')
+        errors.append('Python examples missing served_model_id')
+    if not py_invalid and not py_missing:
+        print('  PASS: All Python examples parse and carry served_model_id (excl. status/mgmt)')
 
     if errors:
         print(f'FAILED: {len(errors)} checks', file=sys.stderr)

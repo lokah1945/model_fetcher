@@ -7,6 +7,80 @@
 
 ---
 
+## Session 2 — 2026-07-22 (catalog fetcher undercount)
+
+**Scope:** Re-audit of all model-discovery paths against live `build.nvidia.com`
+and `integrate.api.nvidia.com/v1/models`. Tested with a fresh `NVIDIA_API_KEY`.
+
+### Critical: Build search UI silently drops 4 partner NIM models
+
+`audit_catalog.build_index()` reads `build.nvidia.com/models?page=N&pageSize=96`
+and parses the `searchResult` Next.js Flight payload. The server-side search
+request applies a hidden filter:
+
+```
+filters: [
+  {field: 'resourceId', value: '-(qc69jvmznzxy/fidelity) OR -(qc69jvmznzxy/fluent) OR -(qc69jvmznzxy/spectre-x) OR -(qc69jvmznzxy/star-ccm)'},
+  ...
+]
+```
+
+This drops four real NIM partner endpoints — `ansys/fluent`,
+`cadence/fidelity`, `cadence/spectre-x`, `siemens/star-ccm` — even though
+they have full OpenAPI specs, "Model by …" Build pages, and are listed in
+`sitemap.xml`. The active catalog undercounted by 4.
+
+**Fix:** `build_index()` now also walks `sitemap_candidates()` and merges the
+four known-suppressed partner slugs into the index. Each slug is gated on
+sitemap presence *and* a real `page_type=="model"` Build page so blueprints
+cannot slip in. Synthesized resource stubs are flagged with
+`_synthesized_from_sitemap=True`.
+
+### Major: No retry on transient HTTP failures
+
+`build_index()`, `fetch_pages()`, `fetch_build_pages()` (comprehensive
+scraper), `sitemap_candidates()`, `api_models()` (comprehensive scraper), and
+the `/v1/models` GET in `ingest_gateway.py` all used bare `requests.get()`
+with no retry. A single transient 5xx or connection error would silently
+drop a model from the catalog or fail the whole pipeline.
+
+**Fix:** Added a shared `_http_get_with_retry()` helper (3 retries, 1.5s
+exponential backoff) to all three modules and wired it into every catalog
+GET. Non-5xx responses are returned to the caller unchanged so HTTP 404s
+and 401s still surface correctly.
+
+### Major: Pagination has no upper bound
+
+`build_index()` looped on `while total is None or len(resources)<total`.
+That works today, but if a future server bug ever returns the same batch
+indefinitely, the loop would never terminate.
+
+**Fix:** Loop now also honors `resultPageTotal` and an absolute `max_pages=50`
+safety cap.
+
+### Minor: `/v1/models` shape not validated
+
+`inventory()` in `audit_catalog.py` and the equivalent GET in
+`ingest_gateway.py` both assumed the response would always be a single-page
+dict with `data`. Today it is, but if NVIDIA ever adds `has_more` /
+`next_page` / `next_cursor`, the pipeline would silently store a truncated
+inventory.
+
+**Fix:** Both GETs now assert the response shape and fail loudly on any
+pagination hint. The same guard was added to `api_models()` in the
+comprehensive scraper.
+
+### Validation
+
+```
+ALL CHECKS PASSED; Build=143, gateway=118, union=195
+```
+
+Model count: 139 → 143 (+4 partner models). Operations: 221 → 225.
+Union inventory view: 191 → 195. Zero fetch errors.
+
+---
+
 ## Executive Summary
 
 | Status | Count | Verified Working |
