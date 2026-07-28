@@ -462,8 +462,9 @@ def _py_literal(body_json):
     except ValueError:
         return body_json
     literal=repr(obj)
-    literal=literal.replace("'data:image/png;base64,REPLACE_WITH_BASE64'",'"data:image/png;base64," + image_b64')
-    literal=literal.replace("REPLACE_WITH_BASE64",'" + image_b64 + "')
+    # Replace image markers with a reference to a variable that will be defined in the code
+    literal=literal.replace("'data:image/png;base64,REPLACE_WITH_BASE64'","'data:image/png;base64,' + image_b64")
+    literal=literal.replace("REPLACE_WITH_BASE64","' + image_b64 + '")
     try:
         ast.parse(literal)
     except SyntaxError:
