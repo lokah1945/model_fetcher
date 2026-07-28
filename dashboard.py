@@ -437,18 +437,40 @@ body{
 .donut-leg-pct{font-size:10px;color:var(--muted);margin-left:4px;}
 
 /* Horizontal bars */
+/* Horizontal bars — each bar gets its own distinct color set inline by _hbars() */
 .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
 .bar-row:last-child{margin-bottom:0;}
 .bar-name{
-  width:170px;font-size:11px;color:var(--text);flex-shrink:0;
+  width:180px;font-size:11px;color:var(--text);flex-shrink:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
 }
-.bar-track{flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden;}
-.bar-fill{height:100%;border-radius:5px;transition:width .4s;}
+.bar-dot{
+  display:inline-block;width:8px;height:8px;border-radius:50%;
+  flex-shrink:0;box-shadow:0 0 6px currentColor;
+}
+.bar-track{
+  flex:1;height:14px;background:var(--border);border-radius:7px;
+  overflow:hidden;position:relative;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.15);
+}
+/* BUGFIX: bar-fill is a <span> (inline element). Inline elements ignore
+   height:100%, so the colored fill collapsed to zero height and only the
+   grey track was visible. display:block makes height:100% take effect. */
+.bar-fill{
+  display:block;
+  height:100%;
+  border-radius:7px;
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.15), 0 1px 2px rgba(0,0,0,.1);
+  min-width:3px;
+}
 .bar-val{
-  width:90px;text-align:right;font-size:11px;color:var(--muted);
+  width:100px;text-align:right;font-size:11px;color:var(--muted);
   flex-shrink:0;font-variant-numeric:tabular-nums;
 }
+.bar-val b{color:var(--text);font-weight:700;}
+.bar-pct{font-size:10px;color:var(--muted);margin-left:2px;}
 
 /* Stacked bar (free vs paid split) */
 .stack-bar{
@@ -659,20 +681,35 @@ def _fmt_price(v) -> str:
 
 
 def _hbars(items: list[dict], total: int | None = None, palette=None) -> str:
-    """Horizontal bar list with inline count and percentage tooltip."""
+    """Horizontal bar list with inline count + percentage and per-bar gradient.
+
+    Each bar gets its own distinct color from the palette, applied as a
+    subtle two-stop gradient for visual richness. The color is also
+    shown as a small dot before the label so the color↔item mapping is
+    unambiguous even when bars are short.
+    """
     if not items:
         return '<div class="empty">No data available.</div>'
     mx = total or max((i["count"] for i in items), default=1) or 1
+    sum_total = sum(i["count"] for i in items) or 1
     out = []
     for idx, it in enumerate(items):
         color = (palette or _PALETTE)[idx % len(_PALETTE)]
+        # Slightly darker stop for the gradient tail (20% darker approximation
+        # via overlay — works on any base color without needing color math).
         pct_val = round(100 * it["count"] / mx) if mx else 0
+        pct_of_total = round(100 * it["count"] / sum_total, 1) if sum_total else 0
         label = it.get("label", it["name"])
         out.append(
             f'<div class="bar-row">'
-            f'<span class="bar-name" title="{_e(it["name"])}">{_e(label)}</span>'
-            f'<span class="bar-track"><span class="bar-fill" style="width:{max(2,pct_val)}%;background:{color}"></span></span>'
-            f'<span class="bar-val">{it["count"]}</span>'
+            f'<span class="bar-name" title="{_e(it["name"])}">'
+            f'<span class="bar-dot" style="background:{color}"></span>'
+            f'{_e(label)}</span>'
+            f'<span class="bar-track">'
+            f'<span class="bar-fill" style="width:{max(2,pct_val)}%;'
+            f'background:linear-gradient(90deg,{color} 0%,{color}cc 100%)"></span>'
+            f'</span>'
+            f'<span class="bar-val"><b>{it["count"]}</b> <span class="bar-pct">({pct_of_total}%)</span></span>'
             f'</div>'
         )
     return "".join(out)
