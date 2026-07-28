@@ -208,6 +208,57 @@ def build_data(db: sqlite3.Connection) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# Inline SVG icon library
+# --------------------------------------------------------------------------- #
+# All icons are 24x24 viewBox, stroke-based (Lucide-style) so they inherit
+# the current text color via `stroke="currentColor"`. This makes them
+# theme-aware with zero CSS effort and avoids unicode-glyph rendering
+# inconsistencies across browsers/OSes.
+
+_ICON_PATHS = {
+    "layers":     '<path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+    "activity":   '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    "grid":       '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+    "shield":     '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/>',
+    "server":     '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
+    "tag":        '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/>',
+    "database":   '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+    "check":      '<path d="M20 6 9 17l-5-5"/>',
+    "alert":      '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
+    "sun":        '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    "moon":       '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+    "monitor":    '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    "catalog":    '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',  # 4-square catalog
+    "pulse":      '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    "key":        '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+    "list":       '<path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/>',
+    "external":   '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+}
+
+
+def _icon(name: str, size: int = 14, cls: str = "icon") -> str:
+    """Render an inline SVG icon by name. Stroke-based, theme-aware."""
+    body = _ICON_PATHS.get(name)
+    if not body:
+        return ""
+    return (
+        f'<svg class="{cls}" width="{size}" height="{size}" viewBox="0 0 24 24" '
+        f'fill="none" stroke="currentColor" stroke-width="2" '
+        f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{body}</svg>'
+    )
+
+
+def _brand_icon(size: int = 22) -> str:
+    """Logo SVG for the catalog dashboard (layers / catalog mark)."""
+    body = _ICON_PATHS["catalog"]
+    return (
+        f'<svg class="logo-svg" width="{size}" height="{size}" viewBox="0 0 24 24" '
+        f'fill="none" stroke="currentColor" stroke-width="2.2" '
+        f'stroke-linecap="round" stroke-linejoin="round">{body}</svg>'
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Rendering — modern, comprehensive single-page dashboard
 # --------------------------------------------------------------------------- #
 #
@@ -270,12 +321,17 @@ body{
 }
 .logo{display:flex;align-items:center;gap:12px;}
 .logo-icon{
-  width:34px;height:34px;border-radius:9px;
+  width:36px;height:36px;border-radius:10px;
   background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
   display:flex;align-items:center;justify-content:center;
-  font-size:18px;color:#0a0b14;font-weight:800;
+  color:#0a0b14;
   box-shadow:0 2px 8px rgba(118,185,0,.35);
 }
+.logo-svg{display:block;}
+.icon,svg.icon{display:inline-block;vertical-align:-2px;flex-shrink:0;}
+.theme-switch button svg.icon{vertical-align:-3px;}
+.tab svg.icon{vertical-align:-3px;}
+.qb-icon svg.icon{vertical-align:-6px;}
 .logo-text{font-size:16px;font-weight:700;letter-spacing:-.01em;}
 .logo-text .nv{color:var(--accent);}
 .logo-sub{font-size:11px;color:var(--muted);}
@@ -469,7 +525,9 @@ tr:hover td{background:var(--hover);}
 }
 .quality-banner.ok{border-left:3px solid var(--green);}
 .quality-banner.bad{border-left:3px solid var(--red);}
-.qb-icon{font-size:34px;}
+.qb-icon{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;flex-shrink:0;}
+.quality-banner.ok .qb-icon{background:var(--pill-ok-bg);color:var(--pill-ok-fg);}
+.quality-banner.bad .qb-icon{background:var(--pill-err-bg);color:var(--pill-err-fg);}
 .qb-text{flex:1;}
 .qb-title{font-size:15px;font-weight:700;}
 .qb-sub{font-size:12px;color:var(--muted);margin-top:3px;}
@@ -683,7 +741,7 @@ def render_html(d: dict) -> str:
     q_total = q.get("total", 0)
     q_all_ok = q_passed == q_total and q_total > 0
     q_banner_cls = "ok" if q_all_ok else "bad"
-    q_banner_icon = "✓" if q_all_ok else "⚠"
+    q_banner_icon = _icon("check", 22) if q_all_ok else _icon("alert", 22)
     q_banner_title = (
         "All quality checks passing — catalog is healthy"
         if q_all_ok else
@@ -815,14 +873,16 @@ def render_html(d: dict) -> str:
         f'<td>{_mod_tags(m["modalities"])}</td>'
         f'<td>{_avail_tags(m["availability"])}</td>'
         f'<td><span class="pill tier">{_e(TIER_LABELS.get(m["tier"], m["tier"] or "—"))}</span></td>'
-        f'<td>{"✓ free" if m["free"] else "—"}</td>'
-        f'<td>{"✓" if m["downloadable"] else "—"}</td></tr>'
+        f'<td>{(_icon("check", 12) + " free") if m["free"] else "—"}</td>'
+        f'<td>{_icon("check", 12) if m["downloadable"] else "—"}</td></tr>'
         for m in d["nim_models"]
     ) if d["nim_models"] else '<tr><td colspan="7" class="empty">No NIM models in catalog.</td></tr>'
 
     # ── Quality rows ──
     check_rows = "".join(
-        f'<tr><td><span class="pill {"ok" if c["ok"] else "err"}">{"PASS" if c["ok"] else "FAIL"}</span></td>'
+        f'<tr><td><span class="pill {"ok" if c["ok"] else "err"}">'
+        f'{_icon("check", 10) if c["ok"] else _icon("alert", 10)} '
+        f'{"PASS" if c["ok"] else "FAIL"}</span></td>'
         f'<td>{_e(c["name"])}</td><td class="card-sub">{_e(c["detail"])}</td></tr>'
         for c in q.get("checks", [])
     )
@@ -889,7 +949,7 @@ def render_html(d: dict) -> str:
 <!-- Header -->
 <div class="header">
   <div class="logo">
-    <div class="logo-icon">◢</div>
+    <div class="logo-icon">{_brand_icon(22)}</div>
     <div>
       <div class="logo-text"><span class="nv">AI Model Catalog</span> Dashboard</div>
       <div class="logo-sub">NVIDIA NIM · OpenRouter · Nous · OpenCode · Blackbox · Vercel</div>
@@ -900,20 +960,20 @@ def render_html(d: dict) -> str:
     <span class="badge qual {'bad' if not q_all_ok else ''}">Quality {q_passed}/{q_total}</span>
     <span class="badge">Generated {generated_at_short} UTC</span>
     <div class="theme-switch" id="theme-switch" role="group" aria-label="Theme">
-      <button data-t="light"  title="Light theme">☀</button>
-      <button data-t="dark"   title="Dark theme">☾</button>
-      <button data-t="system" title="Follow OS">⌂</button>
+      <button data-t="light"  title="Light theme">{_icon("sun", 14)}</button>
+      <button data-t="dark"   title="Dark theme">{_icon("moon", 14)}</button>
+      <button data-t="system" title="Follow OS">{_icon("monitor", 14)}</button>
     </div>
   </div>
 </div>
 
 <!-- Tabs -->
 <div class="tabs">
-  <div class="tab active" data-tab="overview">Overview</div>
-  <div class="tab" data-tab="nim">NIM Models <span class="tab-count">{nim_models_count}</span></div>
-  <div class="tab" data-tab="providers">Providers <span class="tab-count">{providers_count}</span></div>
-  <div class="tab" data-tab="free">Free Explorer <span class="tab-count">{free_models_count}</span></div>
-  <div class="tab" data-tab="quality">Quality {f'<span class="tab-count" style="background:var(--pill-err-bg);color:var(--pill-err-fg)">{quality_fail_count}</span>' if quality_fail_count else ""}</div>
+  <div class="tab active" data-tab="overview">{_icon("grid", 12)} Overview</div>
+  <div class="tab" data-tab="nim">{_icon("layers", 12)} NIM Models <span class="tab-count">{nim_models_count}</span></div>
+  <div class="tab" data-tab="providers">{_icon("server", 12)} Providers <span class="tab-count">{providers_count}</span></div>
+  <div class="tab" data-tab="free">{_icon("tag", 12)} Free Explorer <span class="tab-count">{free_models_count}</span></div>
+  <div class="tab" data-tab="quality">{_icon("shield", 12)} Quality {f'<span class="tab-count" style="background:var(--pill-err-bg);color:var(--pill-err-fg)">{quality_fail_count}</span>' if quality_fail_count else ""}</div>
 </div>
 
 <!-- Main -->
