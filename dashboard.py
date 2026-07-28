@@ -580,8 +580,11 @@ tr:hover td{background:var(--hover);}
 ::-webkit-scrollbar-thumb:hover{background:var(--muted);}
 """
 
-_JS = """
-// ── Theme ──────────────────────────────────────────
+# Pre-paint theme script — MUST run in <head> before <body> renders to avoid
+# FOUC (flash of unstyled / wrong-theme content). This is the ONLY script in
+# <head>; all other JS (tab handlers, sort, search, theme switcher buttons)
+# runs from a <script> at the end of <body> so the DOM is fully parsed first.
+_THEME_PREPAINT = """
 (function(){
   try{
     var c=localStorage.getItem('catalog-theme')||'system';
@@ -590,6 +593,11 @@ _JS = """
     document.documentElement.setAttribute('data-theme',r);
   }catch(e){document.documentElement.setAttribute('data-theme','dark');}
 })();
+"""
+
+_JS = """
+// ── Theme switcher button handlers + OS-change listener ──
+// (Pre-paint theme application is in a separate <script> in <head>.)
 function applyTheme(choice){
   document.documentElement.setAttribute('data-theme',
     choice==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):choice);
@@ -979,7 +987,7 @@ def render_html(d: dict) -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Model Catalog Dashboard — NVIDIA NIM + Multi-Provider</title>
 <style>{_CSS}</style>
-<script>{_JS}</script>
+<script>{_THEME_PREPAINT}</script>
 </head>
 <body>
 
@@ -1323,6 +1331,7 @@ def render_html(d: dict) -> str:
   HTTP API: <span class="mono">/stats /models /providers /provider-models /dashboard</span>
 </div>
 
+<script>{_JS}</script>
 </body></html>"""
 
 
