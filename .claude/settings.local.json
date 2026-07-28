@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh auth *)",
+      "Bash(gh repo *)",
+      "Bash(git remote *)",
+      "Bash(export NVIDIA_API_KEY=<your-nvapi-key-here>)",
+      "Bash(python validate_project.py --database data/active_nvidia_nim.sqlite3)",
+      "Bash(python3 validate_project.py --database data/active_nvidia_nim.sqlite3)",
+      "Bash(python3 -c ' *)",
+      "Bash(python3 audit_catalog.py --database data/active_nvidia_nim.sqlite3 verify --model meta/llama-3_1-8b-instruct --rpm 10 --timeout 60)",
+      "Bash(curl -sS -X POST https://integrate.api.nvidia.com/v1/embeddings -H 'Authorization: Bearer <your-nvapi-key-here>' -H 'Content-Type: application/json' -d '{\"model\":\"nvidia/nv-embed-v1\",\"input\":[\"test\"],\"input_type\":\"query\",\"encoding_format\":\"float\"}')",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -sS -X POST https://integrate.api.nvidia.com/v1/ranking -H 'Authorization: Bearer <your-nvapi-key-here>' -H 'Content-Type: application/json' -d '{\"model\":\"nvidia/rerank-qa-mistral-4b\",\"query\":{\"text\":\"GPU\"},\"passages\":[{\"text\":\"GPU acceleration\"},{\"text\":\"Cooking\"}]}')",
+      "Bash(curl -sS -X POST https://ai.api.nvidia.com/v1/retrieval/nvidia/reranking -H 'Authorization: Bearer <your-nvapi-key-here>' -H 'Content-Type: application/json' -d '{\"model\":\"nvidia/rerank-qa-mistral-4b\",\"query\":{\"text\":\"GPU\"},\"passages\":[{\"text\":\"GPU acceleration\"},{\"text\":\"Cooking\"}]}')",
+      "Bash(python3 *)",
+      "Bash(curl -sS -X POST https://integrate.api.nvidia.com/v1/chat/completions -H 'Authorization: Bearer <your-nvapi-key-here>' -H 'Content-Type: application/json' -d '{ *)",
+      "Bash(echo \"Exit code: $?\")",
+      "Bash(git add *)",
+      "Bash(git commit -m 'docs: add bug finder report for model usage examples *)",
+      "Bash(git push *)"
+    ]
+  }
+}
