@@ -686,7 +686,14 @@ Examples:
             else:
                 print(json.dumps(result, indent=2, default=str))
 
-        return 0 if result.get('success', getattr(result, 'success', True)) else 1
+        # result can be ManagementResult (dataclass) or dict
+        if isinstance(result, ManagementResult):
+            exit_code = 0 if result.success else 1
+        elif isinstance(result, dict):
+            exit_code = 0 if result.get('success', True) else 1
+        else:
+            exit_code = 0 if getattr(result, 'success', True) else 1
+        return exit_code
 
     except KeyboardInterrupt:
         print("\nAborted.")

@@ -369,7 +369,6 @@ async def openrouter_list_keys(
         return json.dumps({"error": "OpenRouter management not enabled. "
                                      "Set OPENROUTER_MANAGEMENT_ENABLED=yes and "
                                      "configure OPENROUTER_MANAGEMENT_KEY in .env.local"})
-    import requests as _requests
     result = MGT.openrouter_list_keys(offset=offset)
     return json.dumps(result.data if result.success else {"error": result.error},
                       ensure_ascii=False, indent=2, default=str)
