@@ -45,6 +45,7 @@ from mcp.server.fastmcp import FastMCP
 
 import catalog_queries as Q
 import env_config  # noqa: F401  (loads .env / .env.local so MCP_PORT/HOST/FREE_ONLY apply)
+import provider_management as MGT  # Provider key management (OpenRouter MANAGEMENT_KEY, etc.)
 from version import __version__
 
 # Resolved from --database at startup; every call reopens read-only so a
@@ -342,6 +343,163 @@ def get_provider_model(
         return json.dumps({"error": f"Model '{model_id}' not found for provider '{provider}'{hint}. "
                                     "Use search_provider_models to list ids."})
     return json.dumps(model, ensure_ascii=False, indent=2)
+
+
+# --------------------------------------------------------------------------- #
+# Management tools — provider API key lifecycle (OpenRouter MANAGEMENT_KEY).
+# Requires OPENROUTER_MANAGEMENT_KEY in .env.local and
+# OPENROUTER_MANAGEMENT_ENABLED=yes in .env.
+# These tools CANNOT call models — they are exclusively for key administration.
+# --------------------------------------------------------------------------- #
+
+
+@mcp.tool(
+    name="openrouter_list_keys",
+    description=(
+        "List OpenRouter API keys (100 most recent). Requires "
+        "OPENROUTER_MANAGEMENT_KEY configured. Returns hash, name, "
+        "disabled status, limit, usage, and limit reset info for each key. "
+        "Management keys cannot call models — they are for admin only."
+    ),
+)
+async def openrouter_list_keys(
+    offset: Annotated[int, "Pagination offset. Default 0."] = 0,
+) -> str:
+    if not MGT.is_management_enabled("openrouter"):
+        return json.dumps({"error": "OpenRouter management not enabled. "
+                                     "Set OPENROUTER_MANAGEMENT_ENABLED=yes and "
+                                     "configure OPENROUTER_MANAGEMENT_KEY in .env.local"})
+    import requests as _requests
+    result = MGT.openrouter_list_keys(offset=offset)
+    return json.dumps(result.data if result.success else {"error": result.error},
+                      ensure_ascii=False, indent=2, default=str)
+
+
+@mcp.tool(
+    name="openrouter_create_key",
+    description=(
+        "Create a new OpenRouter API key with a name and optional credit "
+        "limit. The plaintext key is returned only once — store it securely. "
+        "Requires MANAGEMENT_KEY."
+    ),
+)
+async def openrouter_create_key(
+    name: Annotated[str, "Human-readable name for the key, e.g. 'Production Key'."],
+    limit: Annotated[float | None, "Optional credit limit in USD. Key auto-disables when reached."] = None,
+) -> str:
+    if not MGT.is_management_enabled("openrouter"):
+        return json.dumps({"error": "OpenRouter management not enabled."})
+    result = MGT.openrouter_create_key(name=name, limit=limit)
+    if result.success:
+        data = result.data
+        data["warning"] = "⚠️ The plaintext key is returned only once. Store it securely."
+        return json.dumps(data, ensure_ascii=False, indent=2, default=str)
+    return json.dumps({"error": result.error}, ensure_ascii=False, indent=2)
+
+
+@mcp.tool(
+    name="openrouter_get_key",
+    description=(
+        "Get details for a specific OpenRouter API key by its hash. "
+        "Returns name, disabled status, limits, usage statistics. "
+        "Requires MANAGEMENT_KEY."
+    ),
+)
+async def openrouter_get_key(
+    key_hash: Annotated[str, "The hash of the key to inspect."],
+) -> str:
+    if not MGT.is_management_enabled("openrouter"):
+        return json.dumps({"error": "OpenRouter management not enabled."})
+    result = MGT.openrouter_get_key(key_hash=key_hash)
+    return json.dumps(result.data if result.success else {"error": result.error},
+                      ensure_ascii=False, indent=2, default=str)
+
+
+@mcp.tool(
+    name="openrouter_delete_key",
+    description=(
+        "Permanently delete an OpenRouter API key by its hash. "
+        "⚠️ This is irreversible — the key will immediately stop working. "
+        "Requires MANAGEMENT_KEY."
+    ),
+)
+async def openrouter_delete_key(
+    key_hash: Annotated[str, "The hash of the key to permanently delete."],
+) -> str:
+    if not MGT.is_management_enabled("openrouter"):
+        return json.dumps({"error": "OpenRouter management not enabled."})
+    result = MGT.openrouter_delete_key(key_hash=key_hash)
+    return json.dumps({"success": result.success, "data": result.data} if result.success
+                      else {"error": result.error},
+                      ensure_ascii=False, indent=2, default=str)
+
+
+@mcp.tool(
+    name="openrouter_key_usage",
+    description=(
+        "Get aggregated usage statistics for all OpenRouter API keys: "
+        "total keys, active/disabled count, total usage, total limit, "
+        "and keys within 10% of their limit (near limit). "
+        "Requires MANAGEMENT_KEY."
+    ),
+)
+async def openrouter_key_usage() -> str:
+    if not MGT.is_management_enabled("openrouter"):
+        return json.dumps({"error": "OpenRouter management not enabled."})
+    result = MGT.openrouter_key_usage()
+    return json.dumps(result.data if result.success else {"error": result.error},
+                      ensure_ascii=False, indent=2, default=str)
+
+
+@mcp.tool(
+    name="openrouter_rotate_key",
+    description=(
+        "Zero-downtime key rotation: creates a new key while keeping the old "
+        "one valid. After rotation: 1) deploy the new key to applications, "
+        "2) verify it works, 3) delete the old key with openrouter_delete_key. "
+        "Both keys remain valid during the transition. Requires MANAGEMENT_KEY."
+    ),
+)
+async def openrouter_rotate_key(
+    old_key_hash: Annotated[str, "Hash of the key to rotate away from."],
+    new_name: Annotated[str | None, "Optional name for the new key. Defaults to old key's name."] = None,
+    new_limit: Annotated[float | None, "Optional credit limit for the new key."] = None,
+) -> str:
+    if not MGT.is_management_enabled("openrouter"):
+        return json.dumps({"error": "OpenRouter management not enabled."})
+    result = MGT.openrouter_rotate_key(
+        old_key_hash=old_key_hash,
+        new_name=new_name,
+        new_limit=new_limit,
+    )
+    return json.dumps(result.data if result.success else {"error": result.error},
+                      ensure_ascii=False, indent=2, default=str)
+
+
+@mcp.tool(
+    name="get_provider_keys_status",
+    description=(
+        "Check which provider API keys are configured from the environment "
+        "and whether management features are enabled. Returns inference key "
+        "count and management key status per provider."
+    ),
+)
+async def get_provider_keys_status(
+    provider: Annotated[str | None, "Optional provider filter. Empty = all providers."] = None,
+) -> str:
+    status = MGT.get_provider_keys_status(provider=provider or None)
+    return json.dumps(status, ensure_ascii=False, indent=2, default=str)
+
+
+# --------------------------------------------------------------------------- #
+# Management resources
+# --------------------------------------------------------------------------- #
+
+
+@mcp.resource("model-fetcher://providers")
+def providers_status_resource() -> str:
+    """Provider key configuration status (which keys are configured, management status)."""
+    return json.dumps(MGT.get_provider_keys_status(), ensure_ascii=False, indent=2, default=str)
 
 
 # --------------------------------------------------------------------------- #

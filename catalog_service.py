@@ -30,6 +30,16 @@ Routes:
   GET /provider-model?provider=&id=            -> one provider model detail
   GET /models?q=&tier=&working=&free=&modality=&publisher=&limit= -> model summaries
   GET /model?id=publisher/slug                 -> full model detail + operations
+
+Provider Management (requires MANAGEMENT_KEY configured):
+  GET /providers/openrouter/keys               -> list API keys (100/page)
+  POST /providers/openrouter/keys              -> create new API key
+  GET /providers/openrouter/keys/{hash}        -> get key detail
+  PATCH /providers/openrouter/keys/{hash}      -> update key (name, disabled, limit_reset)
+  DELETE /providers/openrouter/keys/{hash}     -> delete key permanently
+  GET /providers/openrouter/keys/usage         -> aggregated usage stats
+  GET /providers/openrouter/keys/rotate        -> zero-downtime key rotation
+  GET /providers/keys-status                   -> key config status for all providers
 """
 from __future__ import annotations
 
@@ -47,6 +57,7 @@ from urllib.parse import parse_qs, urlparse
 
 import catalog_queries as Q
 import env_config  # noqa: F401  (loads .env / .env.local on import)
+import provider_management as MGT
 from version import APP_NAME, __version__
 
 _START_MONO = time.monotonic()
@@ -392,6 +403,41 @@ class Handler(BaseHTTPRequestHandler):
                     return 404
                 self._send(model)
                 return 200
+
+            # ---- provider management routes ------------------------------------
+            if route == "/providers/keys-status":
+                if not MGT.is_management_enabled("openrouter"):
+                    self._send({"error": "No management providers configured"}, 501)
+                    return 501
+                self._send(MGT.get_provider_keys_status())
+                return 200
+
+            if route.startswith("/providers/openrouter/keys"):
+                if not MGT.is_management_enabled("openrouter"):
+                    self._send({"error": "OpenRouter management not enabled"}, 501)
+                    return 501
+
+                path_parts = route.split("/")
+                # /providers/openrouter/keys -> list
+                if len(path_parts) == 4:
+                    result = MGT.openrouter_list_keys(
+                        offset=int(qs.get("offset", ["0"])[0]))
+                # /providers/openrouter/keys/usage -> usage stats
+                elif len(path_parts) == 5 and path_parts[4] == "usage":
+                    result = MGT.openrouter_key_usage()
+                # /providers/openrouter/keys/{hash} -> get key
+                elif len(path_parts) == 5 and len(path_parts[4]) > 5:
+                    result = MGT.openrouter_get_key(key_hash=path_parts[4])
+                else:
+                    self._send({"error": "Invalid key management path"}, 400)
+                    return 400
+
+                if result.success:
+                    self._send(result.data)
+                    return 200
+                self._send({"error": result.error}, 502)
+                return 502
+
             self._send({"routes": [
                 "/health", "/ready", "/metrics", "/version", "/dashboard",
                 "/stats", "/publishers", "/providers",
@@ -399,10 +445,130 @@ class Handler(BaseHTTPRequestHandler):
                 "/model?id=publisher/slug",
                 "/provider-models?q=&provider=&modality=&publisher=&free=&limit=",
                 "/provider-model?provider=&id=",
+                "/providers/keys-status",
+                "POST /providers/openrouter/keys",
+                "GET /providers/openrouter/keys",
+                "GET /providers/openrouter/keys/{hash}",
+                "PATCH /providers/openrouter/keys/{hash}",
+                "DELETE /providers/openrouter/keys/{hash}",
+                "/providers/openrouter/keys/usage",
             ]}, 404)
             return 404
         finally:
             db.close()
+
+    def do_PATCH(self):
+        """Handle PATCH requests — delegate to POST handler."""
+        self.do_POST()
+
+    def do_DELETE(self):
+        """Handle DELETE requests — delegate to POST handler."""
+        self.do_POST()
+
+    def do_POST(self):  # noqa: C901
+        """Handle POST requests — currently only provider key management."""
+        started = time.monotonic()
+        u = urlparse(self.path)
+        route = u.path if len(u.path) <= 64 else u.path[:64]
+        status = 500
+        try:
+            # Read body
+            content_length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(content_length) if content_length > 0 else b"{}"
+            try:
+                payload = json.loads(body) if body else {}
+            except json.JSONDecodeError:
+                self._send({"error": "invalid JSON body"}, 400)
+                return
+
+            status = self._route_post(route, payload)
+        except (BrokenPipeError, ConnectionResetError):
+            status = 499
+        except Exception as exc:
+            status = 500
+            try:
+                self._send({"error": f"internal error: {type(exc).__name__}"}, 500)
+            except Exception:
+                pass
+        finally:
+            elapsed = time.monotonic() - started
+            METRICS.observe(route, status, elapsed)
+
+    def _route_post(self, route: str, payload: dict) -> int:
+        # ---- auth + rate limit ----
+        if not self._authorized(route):
+            METRICS.auth_failures += 1
+            self._send({"error": "unauthorized"}, 401)
+            return 401
+        allowed, retry_after = self.limiter.allow(self._client())
+        if not allowed:
+            METRICS.rate_limited += 1
+            body = json.dumps({"error": "rate limit exceeded",
+                               "retry_after_seconds": retry_after}).encode()
+            self.send_response(429)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Retry-After", str(retry_after))
+            self.send_header("Content-Length", str(len(body)))
+            for k, v in _SECURITY_HEADERS.items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+            return 429
+
+        # ---- provider management POST/PATCH ----
+        if route == "/providers/openrouter/keys":
+            if not MGT.is_management_enabled("openrouter"):
+                self._send({"error": "OpenRouter management not enabled"}, 501)
+                return 501
+            result = MGT.openrouter_create_key(
+                name=payload.get("name", f"api-created-{int(time.time())}"),
+                limit=payload.get("limit"),
+            )
+            if result.success:
+                self._send({
+                    **result.data,
+                    "warning": "The plaintext key is returned only once. Store it securely.",
+                })
+                return 201
+            self._send({"error": result.error}, 502)
+            return 502
+
+        if route.startswith("/providers/openrouter/keys/"):
+            path_parts = route.split("/")
+            if len(path_parts) == 5 and len(path_parts[4]) > 5:
+                key_hash = path_parts[4]
+
+                # PATCH /providers/openrouter/keys/{hash} — update key
+                if self.command == "PATCH":
+                    if not MGT.is_management_enabled("openrouter"):
+                        self._send({"error": "OpenRouter management not enabled"}, 501)
+                        return 501
+                    result = MGT.openrouter_update_key(
+                        key_hash=key_hash,
+                        name=payload.get("name"),
+                        disabled=payload.get("disabled"),
+                        limit_reset=payload.get("limit_reset"),
+                    )
+                    if result.success:
+                        self._send(result.data)
+                        return 200
+                    self._send({"error": result.error}, 502)
+                    return 502
+
+                # DELETE /providers/openrouter/keys/{hash} — delete key
+                elif self.command == "DELETE":
+                    if not MGT.is_management_enabled("openrouter"):
+                        self._send({"error": "OpenRouter management not enabled"}, 501)
+                        return 501
+                    result = MGT.openrouter_delete_key(key_hash=key_hash)
+                    if result.success:
+                        self._send(result.data)
+                        return 200
+                    self._send({"error": result.error}, 502)
+                    return 502
+
+        self._send({"error": "not found"}, 404)
+        return 404
 
     def log_message(self, *a):  # BaseHTTPRequestHandler default logging: off
         pass
