@@ -243,3 +243,87 @@ def test_price_per_1m_negative_means_dynamic_pricing():
     assert P._price_per_1m("0.000008") == 8.0
     assert P._price_per_1m(None) is None
     assert P._price_per_1m("garbage") is None
+
+
+# --- NIM-pattern alignment (round-6 audit) -----------------------------------
+
+def test_normalize_modalities_nim_taxonomy():
+    # text chat
+    assert P.normalize_modalities(["text"], ["text"]) == ["text/chat"]
+    # vision
+    assert "image/vision" in P.normalize_modalities(["text", "image"], ["text"])
+    # embeddings by output or id
+    assert P.normalize_modalities(["text"], ["embedding"]) == ["embedding"]
+    assert P.normalize_modalities([], [], "baai/bge-m3") == ["embedding"]
+    assert P.normalize_modalities([], [], "openai/text-embedding-3-large") == ["embedding"]
+    # rerank, audio, video, document, safety
+    assert "reranking" in P.normalize_modalities([], [], "cohere/rerank-3.5")
+    assert "audio/speech" in P.normalize_modalities(["audio"], ["text"])
+    assert "audio/speech" in P.normalize_modalities([], [], "openai/whisper-large")
+    assert "video" in P.normalize_modalities(["video"], ["text"])
+    assert "ocr/document" in P.normalize_modalities(["text", "file"], ["text"])
+    assert "safety/moderation" in P.normalize_modalities(["text"], ["text"], "meta/llama-guard-4")
+    # unknown -> placeholder like NIM
+    assert P.normalize_modalities([], []) == ["other/custom"]
+
+
+def test_extract_publisher_matches_nim_namespace():
+    assert P.extract_publisher("openrouter", "meta-llama/llama-3.3-70b") == "meta-llama"
+    assert P.extract_publisher("vercel", "openai/gpt-5.2") == "openai"
+    # blackbox triple-segment ids: blackboxai/<vendor>/<model>
+    assert P.extract_publisher("blackbox", "blackboxai/anthropic/claude-sonnet-4.6") == "anthropic"
+    assert P.extract_publisher("blackbox", "blackboxai/blackbox-pro") == "blackboxai"
+    # opencode has no namespace -> family from raw
+    assert P.extract_publisher("opencode", "glm-5-free", {"family": "glm"}) == "glm"
+
+
+def test_records_carry_nim_pattern_fields(fake_network):
+    recs = P.fetch_openrouter(30)
+    for r in recs:
+        assert r["publisher"], r["model_id"]
+        assert r["modalities"] and isinstance(r["modalities"], list)
+        assert r["listing_status"] == "official_listed"
+    by = {r["model_id"]: r for r in recs}
+    assert by["meta-llama/llama-3.3-70b-instruct:free"]["publisher"] == "meta-llama"
+    assert by["anthropic/claude-opus-5"]["modalities"][0] == "text/chat"
+    assert "image/vision" in by["anthropic/claude-opus-5"]["modalities"]
+
+
+def test_blackbox_gets_baseline_chat_modality(fake_network):
+    recs = {r["model_id"]: r for r in P.fetch_blackbox(30)}
+    assert recs["blackboxai/anthropic/claude-sonnet-4.6"]["modalities"] == ["text/chat"]
+    assert recs["blackboxai/anthropic/claude-sonnet-4.6"]["publisher"] == "anthropic"
+
+
+def test_search_provider_models_modality_and_publisher_filters(provider_db, monkeypatch):
+    monkeypatch.setenv("FREE_ONLY", "no")
+    db = Q.open_db(provider_db)
+    try:
+        chat = Q.search_provider_models(db, modality="text/chat", limit=100)
+        meta = Q.search_provider_models(db, publisher="meta-llama", limit=100)
+        both = Q.search_provider_models(db, modality="text/chat", publisher="meta-llama", limit=100)
+    finally:
+        db.close()
+    assert chat and all("text/chat" in m["modalities"] for m in chat)
+    assert meta and all(m["publisher"] == "meta-llama" for m in meta)
+    assert all(m["publisher"] == "meta-llama" and "text/chat" in m["modalities"] for m in both)
+
+
+def test_schema_migration_from_old_table(tmp_path, fake_network):
+    """An old 16-column provider_models table must be upgraded transparently."""
+    import sqlite3 as s3
+    dbp = str(tmp_path / "old.sqlite3")
+    db = s3.connect(dbp)
+    db.execute("""CREATE TABLE provider_models(
+        provider TEXT NOT NULL, model_id TEXT NOT NULL, name TEXT, description TEXT,
+        context_length INTEGER, input_modalities_json TEXT, output_modalities_json TEXT,
+        price_input_per_1m REAL, price_output_per_1m REAL, free INTEGER NOT NULL DEFAULT 0,
+        endpoint TEXT, auth_env TEXT, docs_url TEXT, source_url TEXT, fetched_at TEXT,
+        raw_json TEXT, PRIMARY KEY (provider, model_id))""")
+    db.executescript(P.SCHEMA.replace("provider_models", "provider_models_ignore", 1))  # fetch_runs etc.
+    P.store(db, "openrouter", P.fetch_openrouter(30), "u")
+    cols = [c[1] for c in db.execute("pragma table_info(provider_models)")]
+    assert "publisher" in cols and "modalities_json" in cols and "listing_status" in cols
+    n = db.execute("select count(*) from provider_models").fetchone()[0]
+    db.close()
+    assert n == 3

@@ -366,6 +366,8 @@ class Handler(BaseHTTPRequestHandler):
                     db,
                     query=(qs.get("q", [None])[0]),
                     provider=(qs.get("provider", [None])[0]),
+                    modality=(qs.get("modality", [None])[0]),
+                    publisher=(qs.get("publisher", [None])[0]),
                     free_flag=(True if _flag(qs, "free") else None),
                     limit=limit,
                 )
@@ -395,7 +397,7 @@ class Handler(BaseHTTPRequestHandler):
                 "/stats", "/publishers", "/providers",
                 "/models?q=&tier=&working=&free=&modality=&publisher=&limit=",
                 "/model?id=publisher/slug",
-                "/provider-models?q=&provider=&free=&limit=",
+                "/provider-models?q=&provider=&modality=&publisher=&free=&limit=",
                 "/provider-model?provider=&id=",
             ]}, 404)
             return 404

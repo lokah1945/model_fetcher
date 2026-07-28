@@ -43,9 +43,12 @@ Model-specific NVCF function ID, gRPC target, test timestamp, standard health st
 |---|---|
 | provider | `openrouter` \| `nous` \| `opencode` \| `blackbox` \| `vercel` |
 | model_id | Model id exactly as listed by the provider |
+| publisher | Extracted namespace following the NIM pattern (`meta-llama`, `openai`, …; Blackbox: middle segment; opencode: model family) |
 | name / description | Provider-supplied metadata |
 | context_length | Context window (tokens) when published |
-| input/output_modalities_json | JSON arrays, e.g. `["text","image"]` |
+| input/output_modalities_json | Raw provider arrays, e.g. `["text","image"]` |
+| modalities_json | **NIM-taxonomy** modalities (`text/chat`, `image/vision`, `embedding`, `reranking`, `audio/speech`, `video`, `ocr/document`, `safety/moderation`, `other/custom`) — same vocabulary as the NIM `models.modalities_json`, so cross-catalog modality filters work identically |
+| listing_status | NIM-pattern status; currently `official_listed` for all provider rows (live verification is a NIM-only tier) |
 | price_input_per_1m / price_output_per_1m | USD per 1M tokens (0 = free; NULL = unpublished) |
 | free | 1 when the model is free per the official source (`:free`/`-free` suffix or zero pricing) |
 | endpoint | Base API endpoint for calling the model |

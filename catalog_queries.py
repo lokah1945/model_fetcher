@@ -472,17 +472,21 @@ def provider_stats(db: sqlite3.Connection) -> dict:
 
 
 def _shape_provider_row(r: sqlite3.Row) -> dict:
+    keys = r.keys()
     return {
         "provider": r["provider"],
         "model_id": r["model_id"],
+        "publisher": r["publisher"] if "publisher" in keys else None,
         "name": r["name"],
         "description": (r["description"] or "")[:280] or None,
         "context_length": r["context_length"],
+        "modalities": _loads(r["modalities_json"], []) if "modalities_json" in keys else [],
         "input_modalities": _loads(r["input_modalities_json"], []),
         "output_modalities": _loads(r["output_modalities_json"], []),
         "price_input_per_1m": r["price_input_per_1m"],
         "price_output_per_1m": r["price_output_per_1m"],
         "free": bool(r["free"]),
+        "listing_status": r["listing_status"] if "listing_status" in keys else "official_listed",
         "endpoint": r["endpoint"],
         "auth_env": r["auth_env"],
         "docs_url": r["docs_url"],
@@ -494,18 +498,20 @@ def search_provider_models(
     query: str | None = None,
     provider: str | None = None,
     free_flag: bool | None = None,
+    modality: str | None = None,
+    publisher: str | None = None,
     limit: int = 50,
 ) -> list[dict]:
-    """Search the multi-provider catalog.
+    """Search the multi-provider catalog (NIM-pattern filters).
 
-    ``free_flag=None`` defers to the FREE_ONLY environment setting: when
-    FREE_ONLY is enabled, only free models are returned; otherwise all models.
-    Pass ``free_flag=True``/``False`` to force either behavior per call —
-    except that FREE_ONLY=yes is a hard server-side floor and cannot be
-    overridden to include paid models.
+    ``modality`` uses the same taxonomy as the NIM catalog (text/chat,
+    image/vision, embedding, ...). ``publisher`` matches the extracted
+    namespace (e.g. 'meta', 'google'). ``free_flag=None`` defers to the
+    FREE_ONLY environment setting; FREE_ONLY=yes is a hard server-side floor.
     """
     if not _table_exists(db, "provider_models"):
         return []
+    cols = {c[1] for c in db.execute("pragma table_info(provider_models)")}
     clauses: list[str] = []
     params: list[Any] = []
     if provider:
@@ -515,6 +521,12 @@ def search_provider_models(
         clauses.append("(model_id like ? or name like ? or description like ?)")
         q = f"%{query}%"
         params += [q, q, q]
+    if modality and "modalities_json" in cols:
+        clauses.append("lower(modalities_json) like ?")
+        params.append(f'%"{modality.lower()}"%')
+    if publisher and "publisher" in cols:
+        clauses.append("lower(publisher)=?")
+        params.append(publisher.lower())
     enforce_free = _free_only_env() or bool(free_flag)
     if enforce_free:
         clauses.append("free=1")

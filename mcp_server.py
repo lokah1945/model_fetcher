@@ -298,6 +298,8 @@ def list_providers() -> str:
 def search_provider_models(
     query: Annotated[str, "Free-text over model id, name, description. Empty = all."] = "",
     provider: Annotated[str, "Filter: openrouter, nous, opencode, blackbox, or vercel. Empty = all."] = "",
+    modality: Annotated[str, "NIM-taxonomy modality filter: text/chat, image/vision, embedding, reranking, audio/speech, video, ocr/document, safety/moderation. Empty = any."] = "",
+    publisher: Annotated[str, "Filter by extracted publisher namespace, e.g. 'meta', 'google', 'openai'. Empty = any."] = "",
     free_only: Annotated[bool, "If true, only free models (always true when server FREE_ONLY=yes)."] = False,
     limit: Annotated[int, "Maximum results (1-2000)."] = 50,
 ) -> str:
@@ -305,6 +307,7 @@ def search_provider_models(
     try:
         results = Q.search_provider_models(
             db, query=(query or None), provider=(provider or None),
+            modality=(modality or None), publisher=(publisher or None),
             free_flag=(True if free_only else None), limit=limit,
         )
     finally:

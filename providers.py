@@ -96,14 +96,17 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS provider_models(
   provider TEXT NOT NULL,
   model_id TEXT NOT NULL,
+  publisher TEXT,
   name TEXT,
   description TEXT,
   context_length INTEGER,
   input_modalities_json TEXT,
   output_modalities_json TEXT,
+  modalities_json TEXT,
   price_input_per_1m REAL,
   price_output_per_1m REAL,
   free INTEGER NOT NULL DEFAULT 0,
+  listing_status TEXT NOT NULL DEFAULT 'official_listed',
   endpoint TEXT,
   auth_env TEXT,
   docs_url TEXT,
@@ -123,6 +126,55 @@ CREATE TABLE IF NOT EXISTS provider_fetch_runs(
   error TEXT
 );
 """
+
+# NIM modality taxonomy (audit_catalog.py / nvidia_build_catalog_scraper.py) is
+# the canonical vocabulary; provider raw input/output arrays are mapped onto it
+# so every catalog speaks the same language.
+NIM_MODALITIES = ("text/chat", "image/vision", "audio/speech", "video",
+                  "embedding", "reranking", "ocr/document", "biology",
+                  "safety/moderation", "simulation", "other/custom")
+
+
+def normalize_modalities(inputs, outputs, model_id: str = "") -> list[str]:
+    """Map provider raw input/output modality arrays onto the NIM taxonomy."""
+    ins = {str(x).lower() for x in (inputs or [])}
+    outs = {str(x).lower() for x in (outputs or [])}
+    mid = (model_id or "").lower()
+    mods: list[str] = []
+    if ("embedding" in outs or "embeddings" in outs
+            or any(k in mid for k in ("embed", "bge-", "-e5", "e5-", "gte-", "text-embedding"))):
+        mods.append("embedding")
+    if "rerank" in mid:
+        mods.append("reranking")
+    if "text" in ins and "text" in outs and not mods:
+        mods.append("text/chat")
+    if "image" in ins or "image" in outs:
+        mods.append("image/vision")
+    if ("audio" in ins or "audio" in outs
+            or any(k in mid for k in ("whisper", "-tts", "tts-", "asr", "audio"))):
+        mods.append("audio/speech")
+    if "video" in ins or "video" in outs:
+        mods.append("video")
+    if "file" in ins:  # PDF/document input (OpenRouter 'file' modality)
+        mods.append("ocr/document")
+    if any(k in mid for k in ("guard", "safety", "moderation")):
+        mods.append("safety/moderation")
+    # de-dup, preserve order
+    seen: set[str] = set()
+    mods = [m for m in mods if not (m in seen or seen.add(m))]
+    return mods or ["other/custom"]
+
+
+def extract_publisher(provider: str, model_id: str, raw: dict | None = None) -> str:
+    """Publisher/namespace following the NIM pattern (e.g. 'meta' of meta/llama-*)."""
+    if provider == "blackbox":
+        parts = model_id.split("/")
+        return parts[1] if len(parts) >= 3 else "blackboxai"
+    if "/" in model_id:
+        return model_id.split("/", 1)[0]
+    if raw and raw.get("family"):  # opencode Zen has no vendor namespace; family is closest
+        return str(raw["family"])
+    return model_id.split("-", 1)[0] if "-" in model_id else provider
 
 
 def now() -> str:
@@ -166,22 +218,31 @@ def _price_per_1m(per_token: object) -> float | None:
 
 def _record(provider: str, model_id: str, **kw) -> dict:
     meta = PROVIDERS[provider]
+    raw = kw.get("raw") or {}
+    modalities = kw.get("modalities") or normalize_modalities(
+        kw.get("input_modalities") or [], kw.get("output_modalities") or [], model_id)
     return {
         "provider": provider,
         "model_id": model_id,
+        "publisher": kw.get("publisher") or extract_publisher(provider, model_id, raw),
         "name": kw.get("name"),
         "description": (kw.get("description") or "")[:2000] or None,
         "context_length": kw.get("context_length"),
         "input_modalities": kw.get("input_modalities") or [],
         "output_modalities": kw.get("output_modalities") or [],
+        "modalities": modalities,
         "price_input_per_1m": kw.get("price_input_per_1m"),
         "price_output_per_1m": kw.get("price_output_per_1m"),
         "free": bool(kw.get("free")),
+        # NIM-pattern listing status: everything here comes from the official
+        # index (= NIM's 'official_listed'); live verification is a NIM-only
+        # tier until providers get their own smoke tests.
+        "listing_status": kw.get("listing_status") or "official_listed",
         "endpoint": kw.get("endpoint") or meta["endpoint"],
         "auth_env": meta["auth_env"],
         "docs_url": meta["docs"],
         "source_url": kw.get("source_url") or meta["models_url"],
-        "raw": kw.get("raw") or {},
+        "raw": raw,
     }
 
 
@@ -321,6 +382,12 @@ def fetch_blackbox(timeout: int = 60, api_key: str | None = None) -> list[dict]:
         p_in = _bb_price(p_in_raw)
         p_out = _bb_price(p_out_raw)
         is_free = (p_in == 0 and p_out == 0) or mid.endswith(":free")
+        # The official docs table is the LLM chat-model list, so text/chat is
+        # the baseline; vision-capable families are tagged from the model id.
+        mods = ["text/chat"]
+        low = mid.lower()
+        if any(k in low for k in ("pixtral", "-vl", "vision", "gemini", "nova")):
+            mods.append("image/vision")
         out.append(_record(
             "blackbox", mid,
             name=mid.split("/", 1)[-1],
@@ -328,6 +395,9 @@ def fetch_blackbox(timeout: int = 60, api_key: str | None = None) -> list[dict]:
             price_input_per_1m=p_in,
             price_output_per_1m=p_out,
             free=is_free,
+            modalities=mods,
+            input_modalities=["text"],
+            output_modalities=["text"],
             raw={"row": row},
         ))
     return out
@@ -376,17 +446,28 @@ FETCHERS = {
 # --------------------------------------------------------------------------- #
 
 
+def _migrate_schema(db: sqlite3.Connection) -> None:
+    """Upgrade an existing provider_models table to the NIM-pattern schema."""
+    cols = [c[1] for c in db.execute("pragma table_info(provider_models)")]
+    if cols and "publisher" not in cols:
+        db.execute("drop table provider_models")  # data is refetched every run
+        db.executescript(SCHEMA)
+
+
 def store(db: sqlite3.Connection, provider: str, records: list[dict], source_url: str) -> dict:
+    _migrate_schema(db)
     fetched = now()
     db.execute("delete from provider_models where provider=?", (provider,))
     for rec in records:
         db.execute(
-            "insert into provider_models values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "insert into provider_models values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
-                rec["provider"], rec["model_id"], rec["name"], rec["description"],
+                rec["provider"], rec["model_id"], rec["publisher"], rec["name"], rec["description"],
                 rec["context_length"],
                 json.dumps(rec["input_modalities"]), json.dumps(rec["output_modalities"]),
+                json.dumps(rec["modalities"]),
                 rec["price_input_per_1m"], rec["price_output_per_1m"], int(rec["free"]),
+                rec["listing_status"],
                 rec["endpoint"], rec["auth_env"], rec["docs_url"], rec["source_url"],
                 fetched, json.dumps(rec["raw"], ensure_ascii=False),
             ),
@@ -445,9 +526,9 @@ def main() -> int:
         out = Path(args.output)
         out.mkdir(parents=True, exist_ok=True)
         rows = db.execute(
-            "select provider,model_id,name,context_length,price_input_per_1m,"
-            "price_output_per_1m,free,endpoint,auth_env,docs_url from provider_models "
-            "order by provider,model_id"
+            "select provider,model_id,publisher,name,context_length,modalities_json,"
+            "price_input_per_1m,price_output_per_1m,free,listing_status,endpoint,"
+            "auth_env,docs_url from provider_models order by provider,model_id"
         ).fetchall()
         payload = {
             "generated_at": now(),
@@ -455,9 +536,10 @@ def main() -> int:
             "providers": {p: s for p, s in ((s["provider"], s) for s in summaries)},
             "models": [
                 {
-                    "provider": r[0], "model_id": r[1], "name": r[2], "context_length": r[3],
-                    "price_input_per_1m": r[4], "price_output_per_1m": r[5], "free": bool(r[6]),
-                    "endpoint": r[7], "auth_env": r[8], "docs_url": r[9],
+                    "provider": r[0], "model_id": r[1], "publisher": r[2], "name": r[3],
+                    "context_length": r[4], "modalities": json.loads(r[5] or "[]"),
+                    "price_input_per_1m": r[6], "price_output_per_1m": r[7], "free": bool(r[8]),
+                    "listing_status": r[9], "endpoint": r[10], "auth_env": r[11], "docs_url": r[12],
                 }
                 for r in rows
             ],
