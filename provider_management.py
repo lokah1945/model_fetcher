@@ -313,7 +313,7 @@ def openrouter_get_key(key_hash: str, timeout: int = 30) -> ManagementResult:
 
         data = resp.json()
         key_info = ApiKeyInfo.from_openrouter(data.get("data", data))
-        logger.info(f"openrouter: got key {key_hash[:16]}...")
+        logger.info("openrouter: got key (redacted)")
         return ManagementResult(
             success=True, provider=provider, operation="get_key",
             data=asdict(key_info),
@@ -385,7 +385,7 @@ def openrouter_update_key(
                 duration_ms=(time.monotonic() - start) * 1000,
             )
 
-        logger.info(f"openrouter: updated key {key_hash[:16]}...")
+        logger.info("openrouter: updated key (redacted)")
         return ManagementResult(
             success=True, provider=provider, operation="update_key",
             data={"hash": key_hash, "updated_fields": list(payload.keys())},
