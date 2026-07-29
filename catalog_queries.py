@@ -48,6 +48,10 @@ def open_db(path: str = DEFAULT_DB) -> sqlite3.Connection:
     return conn
 
 
+def _escape_like(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def _loads(value: Any, default: Any) -> Any:
     if not value:
         return default
@@ -175,7 +179,7 @@ def search_models(
     params: list[Any] = []
     if query:
         clauses.append("(m.catalog_id like ? or m.title like ? or m.description like ?)")
-        q = f"%{query}%"
+        q = f"%{_escape_like(query)}%"
         params += [q, q, q]
     if modality:
         clauses.append("lower(m.modalities_json) like ?")
@@ -519,7 +523,7 @@ def search_provider_models(
         params.append(provider.lower())
     if query:
         clauses.append("(model_id like ? or name like ? or description like ?)")
-        q = f"%{query}%"
+        q = f"%{_escape_like(query)}%"
         params += [q, q, q]
     if modality and "modalities_json" in cols:
         clauses.append("lower(modalities_json) like ?")
