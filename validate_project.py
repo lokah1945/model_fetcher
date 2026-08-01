@@ -84,17 +84,20 @@ def main():
         check(s.execute('select count(*) from gateway_models where mapped_catalog_id not in (select catalog_id from models)').fetchone()[0] == 0, 'strict has no dangling gateway mappings', errors)
         check(s.execute("select count(*) from models where partner_endpoint!=0 or nim_types_json like '%Partner Endpoint%'").fetchone()[0] == 0, 'strict hides partner labels', errors)
 
-    secret = re.compile(r'nvapi-[A-Za-z0-9_-]{20,}')
+    secret = re.compile(r'(nvapi-[A-Za-z0-9_-]{20,}|sk-or-v1-[A-Za-z0-9_-]{16,})')
+    skip_dirs = {'.git', '.venv', 'venv', 'env', '__pycache__', 'node_modules', '.run'}
     hits = []
     for path in glob.glob('**/*', recursive=True):
         pth = Path(path)
-        if pth.is_file() and pth.suffix not in ('.sqlite3', '.zip', '.pyc'):
+        if set(pth.parts) & skip_dirs:
+            continue
+        if pth.is_file() and pth.suffix not in ('.sqlite3', '.zip', '.pyc', '.pyo'):
             try:
                 if secret.search(pth.read_text(errors='ignore')):
                     hits.append(path)
             except:
                 pass
-    check(not hits, 'no persisted NVIDIA API key', errors)
+    check(not hits, 'no persisted API key (NVIDIA nvapi- / OpenRouter sk-or-v1-)', errors)
 
     # --- FIX: Validate examples have correct model IDs (excluding /status and management endpoints) ---
     print('=== Validating example model IDs ===')

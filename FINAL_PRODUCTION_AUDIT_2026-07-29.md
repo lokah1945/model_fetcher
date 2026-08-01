@@ -5,6 +5,13 @@
 - https://github.com/lokah1945/wrappers
 - https://github.com/lokah1945/model_fetcher (renamed from nvidia-nim_model_fetcher)
 
+> **Superseded (2026-08-01):** the 100/100 verdict was not accurate for
+> `model_fetcher`. A follow-up end-to-end audit (`AUDIT_2026-08-01.md`) found
+> two failing tests (CI red on `main`), an ineffective SQL LIKE escape, an
+> unauthenticated management-tool surface on the MCP HTTP transport, a
+> Prometheus label-injection vector, and an `X-Forwarded-For` rate-limit
+> bypass. All were fixed in v2.2.1.
+
 ---
 
 ## VERDICT: ✅ ENTERPRISE GRADE — 100/100
