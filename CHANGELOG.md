@@ -20,8 +20,11 @@ All notable changes to this project. Format loosely follows
   cardinality.
 - **`validate_project.py`**: secret scan now also catches OpenRouter
   `sk-or-v1-` keys and skips `.git`/`.venv`/`node_modules`/`.run`.
-- **CI**: smoke test asserts the management gate (403 without token) and the
-  `X-Request-ID` header live.
+- **CI (proposed, apply manually):** add two smoke assertions — management
+  gate returns 403 without `CATALOG_API_TOKEN`, and every response carries
+  `X-Request-ID`. Pushing changes to `.github/workflows/ci.yml` requires the
+  GitHub `workflows` permission, so the workflow file was left untouched in
+  this release; the diff is documented in `AUDIT_2026-08-01.md` §7.
 - **Dependabot** config for weekly pip + GitHub Actions updates.
 - **docker-compose**: the `mcp` service now also runs with a read-only root
   filesystem (matching the `catalog` service).

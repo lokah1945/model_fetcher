@@ -236,12 +236,16 @@ auth/rate-limit paths). **170 tests**, run with `make test`.
 `pip-audit` dependency CVE gate, then the key-less pipeline (build →
 upstreams → finalize → export → unified → validate) on every push/PR and
 daily, so the build.nvidia.com contract and the pipeline runtime stay
-healthy. The serving smoke test asserts FREE_ONLY over the wire, the
-management gate (403 without token), and request-correlation headers.
+healthy. The serving smoke test asserts FREE_ONLY over the wire.
 No API key is required for CI; live verification stays opt-in via
 `NIM_VERIFY=1` locally or `bin/build-strict.sh` with an `NVIDIA_API_KEY`.
 Dependabot (`.github/dependabot.yml`) opens weekly PRs for pip and
 GitHub Actions updates, each gated by the same CI.
+
+Two additional CI smoke assertions are proposed (management gate → 403
+without token; `X-Request-ID` header present) — see `AUDIT_2026-08-01.md` §7.
+Apply them with a maintainer token that has the GitHub `workflows`
+permission.
 
 ## Deployment
 
