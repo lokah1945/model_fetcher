@@ -257,3 +257,43 @@ def test_recommend_models_explicit_modality_wins(catalog_db_path):
     # explicit modality is respected; task stays a text query so nothing
     # containing "embed documents" matches the chat models.
     assert all("embedding" not in r["modalities"] for r in recs)
+
+def test_search_like_escapes_wildcards(catalog_db_path):
+    """% _ and backslash in a user query must be literal, not wildcards.
+
+    Regression for the ESCAPE clause: without `escape '\'` the backslash
+    escaping in _escape_like() is a no-op in SQLite, so 'a%b' matched 'a\b'
+    and 'a_b' matched nothing.
+    """
+    import sqlite3
+
+    db = sqlite3.connect(catalog_db_path)
+    cols = ("catalog_id", "served_model_id", "publisher", "name", "title",
+            "description", "build_url", "nim_types_json", "labels_json",
+            "attributes_json", "modalities_json", "free_endpoint",
+            "downloadable", "partner_endpoint", "hosted_inventory",
+            "served_id_source", "live_status", "last_verified_at",
+            "raw_resource_json")
+    for cid in ("a%b", "a_b", "a\\b"):
+        db.execute(
+            f"insert or replace into models({','.join(cols)}) "
+            "values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (cid, cid, "probe", cid, cid, cid, f"https://build.nvidia.com/{cid}",
+             '["Free Endpoint"]', "{}", "{}", '["text/chat"]', 1, 0, 0, 0,
+             "probe", "official_free_endpoint_unverified", None, "{}"),
+        )
+    db.commit()
+    db.close()
+
+    db = Q.open_db(catalog_db_path)
+    try:
+        # literal percent: only 'a%b' matches, not 'a\b' or anything else
+        assert [m["catalog_id"] for m in Q.search_models(db, query="a%b")] == ["a%b"]
+        # literal underscore: only 'a_b' matches
+        assert [m["catalog_id"] for m in Q.search_models(db, query="a_b")] == ["a_b"]
+        # literal backslash: only 'a\b' matches
+        assert [m["catalog_id"] for m in Q.search_models(db, query="a\\b")] == ["a\\b"]
+        # plain substring still works
+        assert "a%b" in {m["catalog_id"] for m in Q.search_models(db, query="a%")}
+    finally:
+        db.close()

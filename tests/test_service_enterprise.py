@@ -3,6 +3,7 @@ readiness probe, metrics, version, bearer auth, rate limiting,
 security headers, and structured shutdown-safe behavior.
 """
 import json
+import re
 import threading
 import urllib.error
 import urllib.request
@@ -150,6 +151,137 @@ def test_security_headers_present(catalog_db_path):
         assert headers["X-Content-Type-Options"] == "nosniff"
         assert headers["X-Frame-Options"] == "DENY"
         assert "Content-Security-Policy" in headers
-        assert headers["Server"].startswith("ai-model-catalog/")
+        assert headers["Server"].startswith("model-fetcher/")
+    finally:
+        httpd.shutdown()
+
+
+# ---- client identity: X-Forwarded-For must not be trusted by default ------
+
+def test_xff_not_trusted_by_default(catalog_db_path):
+    """Without TRUST_PROXY=1, a client cannot bypass the rate limiter or
+    spoof its identity by rotating X-Forwarded-For."""
+    httpd, base = _serve(catalog_db_path, rpm=2)
+    try:
+        # Rotate XFF on every request: with rpm=2 the 3rd must still be 429.
+        for i in range(2):
+            status, _, _ = _get(base + "/stats", {"X-Forwarded-For": f"10.9.9.{i}"})
+            assert status == 200
+        status, _, _ = _get(base + "/stats", {"X-Forwarded-For": "10.9.9.99"})
+        assert status == 429
+    finally:
+        httpd.shutdown()
+
+
+def test_xff_honored_only_with_trust_proxy(catalog_db_path, monkeypatch):
+    """TRUST_PROXY=1 opts into X-Forwarded-For (proxy deployments)."""
+    monkeypatch.setenv("TRUST_PROXY", "1")
+    httpd, base = _serve(catalog_db_path, rpm=2)
+    try:
+        for _ in range(2):
+            status, _, _ = _get(base + "/stats", {"X-Forwarded-For": "10.1.1.1"})
+            assert status == 200
+        # Same client id (per XFF) now shares one bucket -> 429.
+        status, _, _ = _get(base + "/stats", {"X-Forwarded-For": "10.1.1.1"})
+        assert status == 429
+    finally:
+        httpd.shutdown()
+
+
+# ---- metrics label injection -------------------------------------------------
+
+def test_metrics_route_label_sanitized(catalog_db_path):
+    """A quote/newline in the request path must not break the Prometheus
+    exposition format (label injection)."""
+    import http.client
+    httpd, base = _serve(catalog_db_path)
+    try:
+        host, port = base.split("://")[1].split(":")
+        conn = http.client.HTTPConnection(host, int(port), timeout=10)
+        conn.request("GET", '/a"b"c')
+        resp = conn.getresponse()
+        resp.read()
+        conn.close()
+        status, _, body = _get(base + "/metrics")
+        assert status == 200
+        # sanitized label present, raw quote absent, and every series line
+        # has balanced label quotes (valid Prometheus exposition)
+        assert 'route="/a_b_c"' in body
+        assert 'route="/a"b"c"' not in body
+        for line in body.splitlines():
+            if line.startswith("catalog_http_requests_total{"):
+                labels = line.split("{", 1)[1].rsplit("}", 1)[0]
+                assert labels.count('"') % 2 == 0
+    finally:
+        httpd.shutdown()
+
+
+# ---- request body cap ---------------------------------------------------------
+
+def test_post_body_size_capped(catalog_db_path):
+    httpd, base = _serve(catalog_db_path)
+    try:
+        big = b'{"name": "' + b"x" * (S.MAX_BODY_BYTES + 1024) + b'"}'
+        req = urllib.request.Request(base + "/providers/openrouter/keys",
+                                     data=big, method="POST",
+                                     headers={"Content-Type": "application/json"})
+        with pytest.raises(urllib.error.HTTPError) as exc:
+            urllib.request.urlopen(req, timeout=10)
+        assert exc.value.code == 413
+    finally:
+        httpd.shutdown()
+
+
+# ---- provider key management routes require a token ---------------------------
+
+def test_management_routes_require_token(catalog_db_path):
+    httpd, base = _serve(catalog_db_path)  # no CATALOG_API_TOKEN
+    try:
+        status, _, _ = _get(base + "/providers/keys-status")
+        assert status == 403
+        status, _, _ = _get(base + "/providers/openrouter/keys")
+        assert status == 403
+        req = urllib.request.Request(
+            base + "/providers/openrouter/keys", data=b"{}", method="POST",
+            headers={"Content-Type": "application/json"})
+        with pytest.raises(urllib.error.HTTPError) as exc:
+            urllib.request.urlopen(req, timeout=10)
+        assert exc.value.code == 403
+    finally:
+        httpd.shutdown()
+
+
+def test_management_route_long_key_hash_not_truncated(catalog_db_path):
+    """A full-length OpenRouter key hash (>64 chars) must still be recognized
+    as a management route (403 without a token), not mangled into a 404 by
+    path truncation."""
+    httpd, base = _serve(catalog_db_path)
+    try:
+        long_hash = "k" * 96
+        status, _, _ = _get(base + f"/providers/openrouter/keys/{long_hash}")
+        assert status == 403
+    finally:
+        httpd.shutdown()
+
+
+# ---- request correlation -------------------------------------------------------
+
+def test_request_id_echoed_and_generated(catalog_db_path):
+    httpd, base = _serve(catalog_db_path)
+    try:
+        # client-supplied ID is echoed verbatim
+        status, headers, _ = _get(base + "/stats", {"X-Request-ID": "req-123"})
+        assert status == 200
+        assert headers["X-Request-ID"] == "req-123"
+        # sanitized: unsafe characters stripped
+        status, headers, _ = _get(base + "/stats", {"X-Request-ID": 'a"b<c>d'})
+        assert status == 200
+        assert headers["X-Request-ID"] == "abcd"
+        # absent -> generated
+        status, headers, _ = _get(base + "/stats")
+        assert status == 200
+        assert re.fullmatch(r"[A-Za-z0-9._-]{16}", headers["X-Request-ID"])
+        # process time header present on data routes
+        assert float(headers["X-Process-Time"]) >= 0
     finally:
         httpd.shutdown()

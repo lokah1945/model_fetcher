@@ -1,5 +1,12 @@
 # AI Model Catalog MCP Server — NVIDIA NIM + Multi-Provider
 
+> **Status: production-ready v2.3.0** — audited end to end on 2026-08-01
+> ([`AUDIT_2026-08-01.md`](AUDIT_2026-08-01.md)): 170 unit tests passing,
+> ruff clean, `pip-audit` clean, CI green, live smoke-tested on both
+> transports. Enterprise hardening: MCP management-tool isolation on HTTP,
+> Prometheus label sanitization, constant-time auth, request correlation,
+> rate limiting + TRUST_PROXY, body/thread caps, security headers everywhere.
+
 An MCP (Model Context Protocol) server that gives any MCP client (Claude
 Desktop / Claude Code, Cursor, IDEs) a live, audited catalog of AI models:
 
@@ -78,9 +85,18 @@ Tools: `search_models`, `get_model`, `get_usage_example`, `get_endpoints`,
 `recommend_models`, `get_stats`, `list_tiers`, `list_publishers` (NVIDIA NIM) +
 `list_providers`, `search_provider_models`, `get_provider_model` (multi-provider).
 
+**Security note:** provider-key management tools (`openrouter_list_keys`,
+`openrouter_create_key`, `openrouter_get_key`, `openrouter_delete_key`,
+`openrouter_key_usage`, `openrouter_rotate_key`, `get_provider_keys_status`)
+exist on the **stdio** transport only. With `--transport http` they are removed
+from the registry, so the network-facing MCP endpoint never advertises or
+honors key administration. The same routes on the JSON API additionally
+require `CATALOG_API_TOKEN` to be set. `X-Forwarded-For` is ignored by default
+— set `TRUST_PROXY=1` only when the service sits behind a proxy you control.
+
 ## Production deployment
 
-Version **2.0.0** — enterprise-grade serving, stdlib-only hardening:
+Version **2.3.0** — enterprise-grade serving, stdlib-only hardening:
 
 ```bash
 docker compose up -d                 # API :8787 + MCP HTTP :9100 (hardened containers)
@@ -90,12 +106,14 @@ docker compose run --rm refresher    # scheduled catalog rebuild
 | Feature | How |
 |---|---|
 | Liveness / readiness | `GET /health` / `GET /ready` (DB present **and** populated) |
-| Prometheus metrics | `GET /metrics` — requests, latency histogram, catalog gauges |
-| Bearer auth | `CATALOG_API_TOKEN=…` (probes stay open) |
-| Rate limiting | `RATE_LIMIT_RPM=300` (429 + Retry-After; 0 disables) |
+| Prometheus metrics | `GET /metrics` — requests, latency histogram, catalog gauges; label values sanitized against injection |
+| Bearer auth | `CATALOG_API_TOKEN=…` (probes stay open; constant-time comparison; key-management routes require the token) |
+| Request correlation | `X-Request-ID` (echoed/generated) + `X-Process-Time` headers on every response, mirrored into JSON logs |
+| Rate limiting | `RATE_LIMIT_RPM=300` (429 + Retry-After; 0 disables); client identity from socket peer unless `TRUST_PROXY=1` |
 | Structured logs | JSON access logs to stderr (`CATALOG_LOG=off` to silence) |
+| DoS guards | 1 MiB request-body cap (413), bounded handler-thread pool (64) |
 | Graceful shutdown | SIGTERM/SIGINT finishes in-flight requests |
-| Security headers | nosniff, DENY, CSP, no-store on every response |
+| Security headers | nosniff, DENY, CSP, no-store on every response (JSON API **and** MCP HTTP) |
 
 Operations guide: [`docs/OPERATIONS.md`](docs/OPERATIONS.md) · Security policy:
 [`SECURITY.md`](SECURITY.md) · Release notes: [`CHANGELOG.md`](CHANGELOG.md)
@@ -207,15 +225,23 @@ make ci-local     # reproduce the CI key-less pipeline locally
 `tests/` is a fast, deterministic pytest suite (no network, no API key) that
 pins the data-correctness invariants: model-ID validation/de-dup, page
 classification, served-id selection, smoke-payload construction, upstream
-joining, and deprecation date semantics. Run with `make test`.
+joining, and deprecation date semantics — plus the security regression
+surface (FREE_ONLY floor, management-tool isolation, metrics label
+sanitization, X-Forwarded-For handling, LIKE escaping, request correlation,
+auth/rate-limit paths). **170 tests**, run with `make test`.
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs the unit tests, then the key-less pipeline
-(build → upstreams → finalize → export → unified → validate) on every push/PR
-and daily, so the build.nvidia.com contract and the pipeline runtime stay
-healthy. No API key is required for CI; live verification stays opt-in via
+`.github/workflows/ci.yml` runs the unit tests (Python 3.11/3.12/3.13), the
+`pip-audit` dependency CVE gate, then the key-less pipeline (build →
+upstreams → finalize → export → unified → validate) on every push/PR and
+daily, so the build.nvidia.com contract and the pipeline runtime stay
+healthy. The serving smoke test asserts FREE_ONLY over the wire, the
+management gate (403 without token), and request-correlation headers.
+No API key is required for CI; live verification stays opt-in via
 `NIM_VERIFY=1` locally or `bin/build-strict.sh` with an `NVIDIA_API_KEY`.
+Dependabot (`.github/dependabot.yml`) opens weekly PRs for pip and
+GitHub Actions updates, each gated by the same CI.
 
 ## Deployment
 
@@ -248,10 +274,10 @@ Run (the server reads `data/active_nvidia_nim.sqlite3` read-only):
 
 ```bash
 make mcp           # stdio transport (default; for Claude Desktop / Claude Code)
-make mcp-http      # Streamable HTTP transport on http://127.0.0.1:8788
+make mcp-http      # Streamable HTTP transport on http://127.0.0.1:9100
 # or explicitly:
 python mcp_server.py --database data/active_nvidia_nim.sqlite3                      # stdio
-python mcp_server.py --database data/active_nvidia_nim.sqlite3 --transport http --port 8788
+python mcp_server.py --database data/active_nvidia_nim.sqlite3 --transport http --port 9100
 ```
 
 ### Connect from Claude Desktop (stdio)
@@ -265,8 +291,8 @@ Python interpreter:
   "mcpServers": {
     "nim-catalog": {
       "command": "python",
-      "args": ["/absolute/path/to/nvidia-nim_model_fetcher/mcp_server.py",
-               "--database", "/absolute/path/to/nvidia-nim_model_fetcher/data/active_nvidia_nim.sqlite3"]
+      "args": ["/absolute/path/to/model_fetcher/mcp_server.py",
+               "--database", "/absolute/path/to/model_fetcher/data/active_nvidia_nim.sqlite3"]
     }
   }
 }
@@ -304,6 +330,11 @@ mcp dev mcp_server.py        # opens the MCP Inspector UI
 | `recommend_models` | Steers to `live_inference_verified` models for production. |
 | `get_stats` | Catalog counts, per-tier breakdown, last build time. |
 | `list_tiers` | Verification tiers with counts and guarantees. |
+| `list_providers` / `search_provider_models` / `get_provider_model` | Multi-provider catalog (OpenRouter, Nous, opencode, Blackbox, Vercel). |
+| `openrouter_list_keys` / `create` / `get` / `delete` / `key_usage` / `rotate`, `get_provider_keys_status` | Provider-key administration — **stdio transport only**, never on `--transport http`. |
+
+`serverInfo.version` in the MCP handshake reports the application version
+(2.3.0), matching `GET /version` and the `catalog_info` Prometheus metric.
 
 **Resources** (URI-addressable): `nim://stats`, `nim://models`, `nim://tiers`,
 `nim://models/{publisher}/{slug}` (full model), and
