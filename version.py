@@ -6,7 +6,7 @@ Bump on every release; CHANGELOG.md documents what changed. Exposed by:
   - MCP:   server instructions / get_stats
   - CLI:   python version.py
 """
-__version__ = "2.2.0"           # + management key features
+__version__ = "2.3.0"           # enterprise hardening round 2 (correlation, CMP, dispatch)
 APP_NAME = "model-fetcher"      # fka "ai-model-catalog" — renamed for multi-provider identity
 
 if __name__ == "__main__":

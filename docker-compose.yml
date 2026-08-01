@@ -47,6 +47,7 @@ services:
       - ./data:/app/data:ro
     environment:
       FREE_ONLY: "${FREE_ONLY:-yes}"
+    read_only: true
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]

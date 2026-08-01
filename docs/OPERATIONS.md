@@ -68,7 +68,8 @@ python mcp_server.py --transport http                # MCP + dashboard on :9100
 | Variable | Default | Effect |
 |---|---|---|
 | `FREE_ONLY` | `yes` (.env) | Hide paid provider models on all transports |
-| `CATALOG_API_TOKEN` | unset | Require `Authorization: Bearer …` on data routes |
+| `CATALOG_API_TOKEN` | unset | Require `Authorization: Bearer …` on data routes; **required** for provider key management routes (403 otherwise) |
+| `TRUST_PROXY` | `0` | Set `1` only behind a proxy you control; makes rate limiting/logs honor `X-Forwarded-For` (ignored otherwise) |
 | `RATE_LIMIT_RPM` | `300` | Per-client req/min; `0` disables |
 | `CATALOG_LOG` | `json` | `off` silences access logs |
 | `HOST` / `PORT` | `127.0.0.1` / `8787` | HTTP API bind address / port |
@@ -77,6 +78,20 @@ python mcp_server.py --transport http                # MCP + dashboard on :9100
 
 Secrets (provider API keys) go in `.env.local` or real env vars — never in
 `.env` (tracked) and never needed just to *list* models.
+
+## Request correlation
+
+Every HTTP response carries:
+
+- `X-Request-ID` — echoed from the request when it is a sane value, otherwise
+  a generated 16-char ID; also present in the JSON access log line
+  (`request_id`) so a request can be traced through logs and metrics.
+- `X-Process-Time` — handler latency in milliseconds.
+
+Provider key management routes (`/providers/openrouter/keys*`,
+`/providers/keys-status`) are refused with `403` unless `CATALOG_API_TOKEN` is
+set, and the MCP HTTP transport does not register management tools at all
+(stdio only).
 
 ## Health & monitoring
 
@@ -91,9 +106,10 @@ Key metrics to alert on:
 
 - `catalog_nim_models == 0` → pipeline produced an empty catalog
 - `rate(catalog_http_requests_total{status=~"5.."}[5m]) > 0` → server errors
+- `catalog_auth_failures_total` climbing → token rotation or an attack probe
+- `catalog_rate_limited_total` climbing → adjust `RATE_LIMIT_RPM` or add caching
 - `catalog_provider_models{provider=…}` dropping to 0 → provider fetch broke
   (check `provider_fetch_runs.error` in the DB and stderr of the refresher)
-- `catalog_rate_limited_total` climbing → adjust `RATE_LIMIT_RPM` or add caching
 - staleness: alert if the refresher hasn't run in >48h (CI also runs daily)
 
 ## Routine tasks

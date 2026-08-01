@@ -178,11 +178,14 @@ def search_models(
     clauses: list[str] = []
     params: list[Any] = []
     if query:
-        clauses.append("(m.catalog_id like ? or m.title like ? or m.description like ?)")
+        # _escape_like() backslash-escapes % _ \ ; the ESCAPE clause is what
+        # makes those escapes real (SQLite has no default escape character).
+        clauses.append("(m.catalog_id like ? escape '\\' or m.title like ? escape '\\' "
+                       "or m.description like ? escape '\\')")
         q = f"%{_escape_like(query)}%"
         params += [q, q, q]
     if modality:
-        clauses.append("lower(m.modalities_json) like ?")
+        clauses.append("lower(m.modalities_json) like ? escape '\\'")
         params.append(f'%"{modality.lower()}"%')
     if publisher:
         clauses.append("lower(m.publisher)=?")
@@ -522,11 +525,12 @@ def search_provider_models(
         clauses.append("provider=?")
         params.append(provider.lower())
     if query:
-        clauses.append("(model_id like ? or name like ? or description like ?)")
+        clauses.append("(model_id like ? escape '\\' or name like ? escape '\\' "
+                       "or description like ? escape '\\')")
         q = f"%{_escape_like(query)}%"
         params += [q, q, q]
     if modality and "modalities_json" in cols:
-        clauses.append("lower(modalities_json) like ?")
+        clauses.append("lower(modalities_json) like ? escape '\\'")
         params.append(f'%"{modality.lower()}"%')
     if publisher and "publisher" in cols:
         clauses.append("lower(publisher)=?")

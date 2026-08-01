@@ -34,7 +34,8 @@ Model-specific NVCF function ID, gRPC target, test timestamp, standard health st
 
 ## Databases
 
-- `active_nvidia_nim.sqlite3`: all 134 active non-deprecated official models.
+- `active_nvidia_nim.sqlite3`: all active non-deprecated official models
+  (count drifts with upstream; see `/stats` or `exports/tiered-audit.json`).
 - `verified-working.sqlite3`: only live-inference-verified models eligible for hosted routing.
 
 ## provider_models (multi-provider catalog, providers.py)
