@@ -52,6 +52,37 @@ from version import __version__
 # rebuilt catalog is picked up without restarting the server.
 _DB_PATH: str = Q.DEFAULT_DB
 
+# True while serving Streamable HTTP. Provider-key management tools are only
+# intended for a local operator (stdio / protected JSON API); they are never
+# exposed over the network-facing MCP HTTP transport (see SECURITY.md).
+_HTTP_TRANSPORT: bool = False
+
+# Tools that manage provider API keys (create/delete/rotate/list). Excluded
+# from the registry when the server runs with --transport http, and guarded
+# at call time as defense in depth.
+_MANAGEMENT_TOOL_NAMES = (
+    "openrouter_list_keys",
+    "openrouter_create_key",
+    "openrouter_get_key",
+    "openrouter_delete_key",
+    "openrouter_key_usage",
+    "openrouter_rotate_key",
+    "get_provider_keys_status",
+)
+
+# Mirrors catalog_service._SECURITY_HEADERS so the MCP HTTP routes (/mcp,
+# /dashboard, /health, /ready) send the same hardening as the JSON API.
+_SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": (
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
+        "img-src data:; base-uri 'none'; form-action 'none'"
+    ),
+}
+
 mcp = FastMCP(
     "nim-model-catalog",
     instructions=(
@@ -64,11 +95,71 @@ mcp = FastMCP(
         "FREE_ONLY=yes, provider results only contain free models."
     ),
 )
+# Report the application version (2.3.0) in the MCP handshake instead of the
+# SDK default, so clients can fingerprint the deployment correctly.
+mcp._mcp_server.version = __version__
 
 
 def _db():
     """Open the catalog read-only, with a friendly error if it is missing."""
     return Q.open_db(_DB_PATH)
+
+
+def _management_blocked() -> str:
+    return json.dumps({
+        "error": "Provider key management is not exposed over the MCP HTTP "
+                 "transport. Use the stdio transport, or the HTTP JSON API "
+                 "with CATALOG_API_TOKEN set.",
+    })
+
+
+def hide_management_tools() -> int:
+    """Unregister provider-key management tools from the MCP registry.
+
+    Called when the server starts with ``--transport http`` so the network
+    transport never advertises key-administration capabilities. Returns the
+    number of tools removed.
+    """
+    removed = 0
+    for name in _MANAGEMENT_TOOL_NAMES:
+        try:
+            mcp.remove_tool(name)
+            removed += 1
+        except Exception:  # noqa: BLE001 - already removed or unknown to this SDK
+            pass
+    return removed
+
+
+def http_app():
+    """The Starlette app for the Streamable HTTP transport, wrapped so every
+    response (dashboard, probes, and the /mcp protocol endpoint) carries the
+    same security headers as the JSON API."""
+    from starlette.applications import Starlette  # noqa: F401 (ensures availability)
+
+    app = mcp.streamable_http_app()
+
+    class _SecurityHeadersASGI:
+        def __init__(self, inner):
+            self.inner = inner
+
+        async def __call__(self, scope, receive, send):
+            if scope["type"] != "http":
+                await self.inner(scope, receive, send)
+                return
+
+            async def send_wrapper(message):
+                if message["type"] == "http.response.start":
+                    headers = list(message.get("headers", []))
+                    headers += [
+                        (k.lower().encode("ascii"), v.encode("ascii"))
+                        for k, v in _SECURITY_HEADERS.items()
+                    ]
+                    message = dict(message, headers=headers)
+                await send(message)
+
+            await self.inner(scope, receive, send_wrapper)
+
+    return _SecurityHeadersASGI(app)
 
 
 # --------------------------------------------------------------------------- #
@@ -365,6 +456,8 @@ def get_provider_model(
 async def openrouter_list_keys(
     offset: Annotated[int, "Pagination offset. Default 0."] = 0,
 ) -> str:
+    if _HTTP_TRANSPORT:
+        return _management_blocked()
     if not MGT.is_management_enabled("openrouter"):
         return json.dumps({"error": "OpenRouter management not enabled. "
                                      "Set OPENROUTER_MANAGEMENT_ENABLED=yes and "
@@ -386,6 +479,8 @@ async def openrouter_create_key(
     name: Annotated[str, "Human-readable name for the key, e.g. 'Production Key'."],
     limit: Annotated[float | None, "Optional credit limit in USD. Key auto-disables when reached."] = None,
 ) -> str:
+    if _HTTP_TRANSPORT:
+        return _management_blocked()
     if not MGT.is_management_enabled("openrouter"):
         return json.dumps({"error": "OpenRouter management not enabled."})
     result = MGT.openrouter_create_key(name=name, limit=limit)
@@ -407,6 +502,8 @@ async def openrouter_create_key(
 async def openrouter_get_key(
     key_hash: Annotated[str, "The hash of the key to inspect."],
 ) -> str:
+    if _HTTP_TRANSPORT:
+        return _management_blocked()
     if not MGT.is_management_enabled("openrouter"):
         return json.dumps({"error": "OpenRouter management not enabled."})
     result = MGT.openrouter_get_key(key_hash=key_hash)
@@ -425,6 +522,8 @@ async def openrouter_get_key(
 async def openrouter_delete_key(
     key_hash: Annotated[str, "The hash of the key to permanently delete."],
 ) -> str:
+    if _HTTP_TRANSPORT:
+        return _management_blocked()
     if not MGT.is_management_enabled("openrouter"):
         return json.dumps({"error": "OpenRouter management not enabled."})
     result = MGT.openrouter_delete_key(key_hash=key_hash)
@@ -443,6 +542,8 @@ async def openrouter_delete_key(
     ),
 )
 async def openrouter_key_usage() -> str:
+    if _HTTP_TRANSPORT:
+        return _management_blocked()
     if not MGT.is_management_enabled("openrouter"):
         return json.dumps({"error": "OpenRouter management not enabled."})
     result = MGT.openrouter_key_usage()
@@ -464,6 +565,8 @@ async def openrouter_rotate_key(
     new_name: Annotated[str | None, "Optional name for the new key. Defaults to old key's name."] = None,
     new_limit: Annotated[float | None, "Optional credit limit for the new key."] = None,
 ) -> str:
+    if _HTTP_TRANSPORT:
+        return _management_blocked()
     if not MGT.is_management_enabled("openrouter"):
         return json.dumps({"error": "OpenRouter management not enabled."})
     result = MGT.openrouter_rotate_key(
@@ -486,6 +589,8 @@ async def openrouter_rotate_key(
 async def get_provider_keys_status(
     provider: Annotated[str | None, "Optional provider filter. Empty = all providers."] = None,
 ) -> str:
+    if _HTTP_TRANSPORT:
+        return _management_blocked()
     status = MGT.get_provider_keys_status(provider=provider or None)
     return json.dumps(status, ensure_ascii=False, indent=2, default=str)
 
@@ -676,11 +781,16 @@ def main() -> None:
     db = Q.open_db(_DB_PATH)
     db.close()
     if args.transport == "http":
+        global _HTTP_TRANSPORT
+        _HTTP_TRANSPORT = True
+        hidden = hide_management_tools()
         mcp.settings.host = args.host
         mcp.settings.port = args.port
         print(f"MCP Streamable HTTP on http://{args.host}:{args.port}/mcp | "
-              f"dashboard: disabled (use global port 9106)", flush=True)
-        mcp.run(transport="streamable-http")
+              f"dashboard: http://{args.host}:{args.port}/dashboard | "
+              f"management tools hidden: {hidden}", flush=True)
+        import uvicorn
+        uvicorn.run(http_app(), host=args.host, port=args.port, log_level="info")
     else:
         mcp.run(transport="stdio")
 

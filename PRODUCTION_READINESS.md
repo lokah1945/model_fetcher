@@ -1,4 +1,15 @@
-# Production Readiness Report — v2.0.0 (2026-07-28)
+# Production Readiness Report — v2.3.0 (2026-08-01)
+
+> **Update (2026-08-01, v2.3.0):** the original v2.0.0 report below was
+> refreshed after the comprehensive audit of 2026-08-01 (`AUDIT_2026-08-01.md`).
+> Current state: **170 unit tests passing (8 consecutive full-suite runs),
+> ruff clean, pip-audit clean, CI green.** Security hardening applied:
+> MCP management-tool isolation on HTTP, Prometheus label sanitization,
+> TRUST_PROXY-gated X-Forwarded-For, LIKE `ESCAPE` clauses, constant-time
+> bearer comparison, request correlation (X-Request-ID / X-Process-Time),
+> 1 MiB body cap, bounded thread pool, security headers on all MCP HTTP
+> routes. Version surfaced as 2.3.0 everywhere (HTTP `/version`, MCP
+> `serverInfo.version`, Prometheus `catalog_info`).
 
 Assessment of the AI Model Catalog (NVIDIA NIM + multi-provider MCP server)
 against enterprise production criteria. Every item verified live in this

@@ -26,9 +26,14 @@ def test_registry_completeness(catalog_db_path):
         "search_models", "get_model", "get_usage_example", "get_endpoints",
         "recommend_models", "get_stats", "list_tiers", "list_publishers",
         "list_providers", "search_provider_models", "get_provider_model",
+        # provider key management (stdio transport)
+        "get_provider_keys_status",
+        "openrouter_list_keys", "openrouter_create_key", "openrouter_get_key",
+        "openrouter_delete_key", "openrouter_key_usage", "openrouter_rotate_key",
     }
     assert {str(r.uri) for r in resources} == {
         "nim://stats", "nim://models", "nim://tiers", "providers://catalog",
+        "model-fetcher://providers",
     }
     assert {t.uriTemplate for t in templates} == {
         "nim://models/{publisher}/{slug}",
@@ -36,6 +41,39 @@ def test_registry_completeness(catalog_db_path):
         "providers://{provider}/models",
     }
     assert {p.name for p in prompts} == {"use_nim_model"}
+
+
+def test_management_tools_hidden_on_http_transport(catalog_db_path):
+    """HTTP transport must never advertise or honor provider-key management.
+
+    Two layers: the call-time guard (even a direct invocation refuses while
+    _HTTP_TRANSPORT is set) and registry removal (tools disappear from
+    tools/list, which is what remote MCP clients see).
+    """
+    M._DB_PATH = catalog_db_path
+    mgmt = set(M._MANAGEMENT_TOOL_NAMES)
+    before = {t.name for t in _run(M.mcp.list_tools())}
+    assert mgmt <= before  # registry/constant stay in sync
+
+    # Layer 1: call-time guard (defense in depth).
+    M._HTTP_TRANSPORT = True
+    try:
+        out = _run(_call("get_provider_keys_status", {}))
+        assert "not exposed over the MCP HTTP transport" in out["error"]
+    finally:
+        M._HTTP_TRANSPORT = False
+
+    # Layer 2: registry removal.
+    removed = M.hide_management_tools()
+    assert removed == len(mgmt)
+    after = {t.name for t in _run(M.mcp.list_tools())}
+    assert not (mgmt & after)
+
+    # Restore the registry so other tests keep passing regardless of order.
+    for name in mgmt:
+        M.mcp.add_tool(getattr(M, name), name=name)
+    restored = {t.name for t in _run(M.mcp.list_tools())}
+    assert mgmt <= restored
 
 
 def test_tool_get_stats(catalog_db_path):

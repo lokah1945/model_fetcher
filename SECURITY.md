@@ -2,9 +2,9 @@
 
 ## Supported versions
 
-The `master` branch is the only supported line. The catalog is rebuilt from
+The `main` branch is the only supported line. The catalog is rebuilt from
 official upstream sources on every pipeline run, so "supported" means: latest
-`master` + a freshly built database.
+`main` + a freshly built database.
 
 ## Threat model & guarantees
 
@@ -34,11 +34,16 @@ official upstream sources on every pipeline run, so "supported" means: latest
 
 - Put the HTTP service behind TLS (reverse proxy / ingress). The service
   itself intentionally does not terminate TLS.
-- Set `CATALOG_API_TOKEN` for any non-local deployment.
-- Keep `X-Forwarded-For` handling in mind: only trust it when a proxy you
-  control sets it.
+- Set `CATALOG_API_TOKEN` for any non-local deployment. Provider-key
+  management routes (`/providers/openrouter/keys*`, `/providers/keys-status`)
+  are **refused with 403** unless `CATALOG_API_TOKEN` is set.
+- `X-Forwarded-For` is **ignored by default** (rate limiting and access logs
+  use the socket peer). Set `TRUST_PROXY=1` only when the service sits behind
+  a proxy you control, and keep the header stripped at the edge.
 - The MCP stdio transport is for local IDE use; use Streamable HTTP +
-  network policy for shared deployments.
+  network policy for shared deployments. On `--transport http` the
+  provider-key management tools are removed from the registry entirely —
+  they only exist on stdio, and on the JSON API behind `CATALOG_API_TOKEN`.
 
 ## Reporting a vulnerability
 

@@ -6,15 +6,23 @@ server (mcp_server.py) exposes the same data over the Model Context Protocol,
 so both transports stay consistent by construction.
 
 Enterprise features (all stdlib, zero new dependencies):
-  - Structured JSON access logs to stderr (one line per request)
-  - Prometheus metrics at GET /metrics (requests, latency, catalog gauges)
+  - Structured JSON access logs to stderr (one line per request, with
+    X-Request-ID correlation)
+  - Prometheus metrics at GET /metrics (requests, latency, catalog gauges;
+    label values sanitized against injection)
   - Liveness (GET /health) and readiness (GET /ready) probes for k8s/compose
   - Optional bearer-token auth: set CATALOG_API_TOKEN to require
-    `Authorization: Bearer <token>` on every data route (probes stay open)
+    `Authorization: Bearer <token>` on every data route (probes stay open;
+    constant-time comparison; provider-key management routes REFUSE to run
+    without a token)
   - Per-client rate limiting: RATE_LIMIT_RPM (default 300, 0 disables),
-    with standard 429 + Retry-After responses
-  - Security headers on every response; request timeouts; graceful shutdown
-    on SIGTERM/SIGINT (finishes in-flight requests)
+    with standard 429 + Retry-After responses; client identity comes from the
+    socket peer unless TRUST_PROXY=1 is set (a spoofed X-Forwarded-For is
+    ignored by default)
+  - Request correlation: client X-Request-ID is echoed (or generated) and
+    returned as a header + logged; X-Process-Time reports handler latency
+  - Security headers on every response; request body cap (1 MiB -> 413);
+    bounded concurrent handler threads; graceful shutdown on SIGTERM/SIGINT
   - HOST/PORT/CATALOG_DB environment overrides for container deployment
 
 Routes:
@@ -44,12 +52,15 @@ Provider Management (requires MANAGEMENT_KEY configured):
 from __future__ import annotations
 
 import argparse
+import hmac
 import json
 import os
+import re
 import signal
 import sys
 import threading
 import time
+import uuid
 from collections import defaultdict, deque
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -79,6 +90,30 @@ _SECURITY_HEADERS = {
 
 # Latency histogram buckets (seconds) — Prometheus convention.
 _BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0)
+
+# Upper bound for POST/PATCH request bodies (provider key management).
+MAX_BODY_BYTES = 1_048_576  # 1 MiB
+
+# Cap on concurrent handler threads so a connection flood cannot exhaust
+# process resources (ThreadingHTTPServer otherwise spawns unbounded threads).
+MAX_CONCURRENT_THREADS = 64
+
+# Dispatch on the full path up to this length (OpenRouter key hashes are
+# ~64 chars, so a 64-char truncation would mangle management routes); anything
+# longer is treated as garbage. Metrics/logs keep a 64-char label bound so an
+# attacker cannot inflate metric cardinality with distinct long paths.
+MAX_ROUTE_LENGTH = 1024
+METRIC_ROUTE_LENGTH = 64
+
+
+def _prom_label(value: str) -> str:
+    """Sanitize a value before embedding it in a Prometheus label.
+
+    Quotes, backslashes, and control characters in a label value would either
+    break the exposition format (scrapers drop the whole page) or inject fake
+    series. Routes are attacker-controlled, so this is a hard requirement.
+    """
+    return re.sub(r'["\\\x00-\x1f\x7f]', "_", value)
 
 
 class Metrics:
@@ -116,7 +151,7 @@ class Metrics:
         with self._lock:
             for (route, status), count in sorted(self.requests.items()):
                 lines.append(
-                    f'catalog_http_requests_total{{route="{route}",status="{status}"}} {count}')
+                    f'catalog_http_requests_total{{route="{_prom_label(route)}",status="{status}"}} {count}')
             lines += [
                 "# HELP catalog_http_request_duration_seconds Request latency histogram.",
                 "# TYPE catalog_http_request_duration_seconds histogram",
@@ -154,8 +189,8 @@ class Metrics:
                 "# TYPE catalog_provider_free_models gauge",
             ]
             for pid, info in sorted(pstats.get("providers", {}).items()):
-                lines.append(f'catalog_provider_models{{provider="{pid}"}} {info["models"]}')
-                lines.append(f'catalog_provider_free_models{{provider="{pid}"}} {info["free"]}')
+                lines.append(f'catalog_provider_models{{provider="{_prom_label(pid)}"}} {info["models"]}')
+                lines.append(f'catalog_provider_free_models{{provider="{_prom_label(pid)}"}} {info["free"]}')
             lines += [
                 "# HELP catalog_free_only FREE_ONLY policy state (1=on).",
                 "# TYPE catalog_free_only gauge",
@@ -205,6 +240,37 @@ def _log(record: dict) -> None:
           file=sys.stderr, flush=True)
 
 
+class BoundedThreadingHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer with a cap on concurrent handler threads.
+
+    The stdlib server spawns one thread per connection with no upper bound;
+    a connection flood could exhaust process resources. This variant rejects
+    excess connections (immediate close, no 503 needed) once ``max_threads``
+    handler threads are busy.
+    """
+
+    daemon_threads = True
+
+    def __init__(self, *args, max_threads: int = MAX_CONCURRENT_THREADS, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._slots = threading.BoundedSemaphore(max(1, int(max_threads)))
+
+    def process_request(self, request, client_address):
+        if not self._slots.acquire(blocking=False):
+            try:
+                request.close()
+            except OSError:
+                pass
+            return
+        super().process_request(request, client_address)
+
+    def finish_request(self, request, client_address):
+        try:
+            super().finish_request(request, client_address)
+        finally:
+            self._slots.release()
+
+
 class Handler(BaseHTTPRequestHandler):
     dbpath = Q.DEFAULT_DB
     api_token: str | None = None
@@ -217,17 +283,33 @@ class Handler(BaseHTTPRequestHandler):
     # ------------------------------------------------------------------ util
 
     def _client(self) -> str:
-        # Honor the first X-Forwarded-For hop when behind a trusted proxy.
-        fwd = self.headers.get("X-Forwarded-For")
-        if fwd:
-            return fwd.split(",")[0].strip()
+        # X-Forwarded-For is honored ONLY behind a proxy we control: an
+        # unauthenticated client must not be able to spoof its identity to
+        # bypass the rate limiter or poison access logs. Opt-in via
+        # TRUST_PROXY=1 (see SECURITY.md); the default never trusts the header.
+        if os.environ.get("TRUST_PROXY", "").strip().lower() in ("1", "true", "yes", "on"):
+            fwd = self.headers.get("X-Forwarded-For")
+            if fwd:
+                return fwd.split(",")[0].strip()
         return self.client_address[0]
 
-    def _send_raw(self, body: bytes, status: int, content_type: str) -> None:
+    def _respond(self, body: bytes, status: int, content_type: str,
+                 extra_headers: dict | None = None) -> None:
+        """Write a full response: security headers + request correlation
+        (X-Request-ID echo / generated, X-Process-Time) + extras."""
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         for k, v in _SECURITY_HEADERS.items():
+            self.send_header(k, v)
+        rid = getattr(self, "_request_id", None)
+        if rid:
+            self.send_header("X-Request-ID", rid)
+        started = getattr(self, "_started", None)
+        if started is not None:
+            self.send_header("X-Process-Time",
+                             f"{round((time.monotonic() - started) * 1000, 2)}")
+        for k, v in (extra_headers or {}).items():
             self.send_header(k, v)
         self.end_headers()
         try:
@@ -235,22 +317,64 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
+    def _send_raw(self, body: bytes, status: int, content_type: str) -> None:
+        self._respond(body, status, content_type)
+
     def _send(self, payload, status: int = 200) -> None:
         body = json.dumps(payload, ensure_ascii=False, indent=2).encode()
         self._send_raw(body, status, "application/json; charset=utf-8")
+
+    def _begin_request(self) -> None:
+        """Stamp per-request correlation data (start time + request ID).
+
+        The client-supplied X-Request-ID is echoed when it is a sane value;
+        otherwise a short random ID is generated so every log line and
+        response can be correlated end to end.
+        """
+        self._started = time.monotonic()
+        rid = self.headers.get("X-Request-ID", "")
+        rid = re.sub(r"[^A-Za-z0-9._-]", "", rid)[:64]
+        self._request_id = rid or uuid.uuid4().hex[:16]
 
     def _authorized(self, path: str) -> bool:
         if not self.api_token or path in _OPEN_ROUTES:
             return True
         header = self.headers.get("Authorization", "")
-        return header == f"Bearer {self.api_token}"
+        expected = f"Bearer {self.api_token}"
+        try:
+            return hmac.compare_digest(header, expected)
+        except TypeError:  # non-ASCII header value
+            return False
+
+    def _management_gate(self) -> int:
+        """Gate provider-key management routes.
+
+        Two independent requirements: (1) CATALOG_API_TOKEN must be set — key
+        CRUD must never be reachable without authentication, even on a
+        localhost bind; (2) the provider management feature must be enabled
+        (OPENROUTER_MANAGEMENT_ENABLED=yes + MANAGEMENT_KEY configured).
+        Sends the error response and returns the HTTP status to use, or 0
+        when the gate is open.
+        """
+        if not self.api_token:
+            self._send({
+                "error": "provider key management requires CATALOG_API_TOKEN "
+                         "(set it in the environment before starting the service)",
+            }, 403)
+            return 403
+        if not MGT.is_management_enabled("openrouter"):
+            self._send({"error": "OpenRouter management not enabled"}, 501)
+            return 501
+        return 0
 
     # ------------------------------------------------------------------ HTTP
 
     def do_GET(self):  # noqa: C901 - single dispatch table, kept flat on purpose
-        started = time.monotonic()
+        self._begin_request()
+        started = self._started
         u = urlparse(self.path)
-        route = u.path if len(u.path) <= 64 else u.path[:64]
+        route = u.path if len(u.path) <= MAX_ROUTE_LENGTH else u.path[:METRIC_ROUTE_LENGTH]
+        metric_route = route[:METRIC_ROUTE_LENGTH]
         status = 500
         try:
             status = self._route(u, route)
@@ -263,15 +387,17 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
             _log({"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
-                  "level": "error", "event": "exception", "route": route,
+                  "level": "error", "event": "exception", "route": metric_route,
+                  "request_id": self._request_id,
                   "error": f"{type(exc).__name__}: {exc}"})
         finally:
             elapsed = time.monotonic() - started
-            METRICS.observe(route, status, elapsed)
+            METRICS.observe(metric_route, status, elapsed)
             _log({"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
                   "level": "info", "event": "request", "method": "GET",
-                  "route": route, "query": u.query[:256], "status": status,
-                  "duration_ms": round(elapsed * 1000, 2), "client": self._client()})
+                  "route": metric_route, "query": u.query[:256], "status": status,
+                  "duration_ms": round(elapsed * 1000, 2), "client": self._client(),
+                  "request_id": self._request_id})
 
     def _route(self, u, route: str) -> int:
         qs = parse_qs(u.query)
@@ -306,14 +432,8 @@ class Handler(BaseHTTPRequestHandler):
             METRICS.rate_limited += 1
             body = json.dumps({"error": "rate limit exceeded",
                                "retry_after_seconds": retry_after}).encode()
-            self.send_response(429)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Retry-After", str(retry_after))
-            self.send_header("Content-Length", str(len(body)))
-            for k, v in _SECURITY_HEADERS.items():
-                self.send_header(k, v)
-            self.end_headers()
-            self.wfile.write(body)
+            self._respond(body, 429, "application/json; charset=utf-8",
+                          {"Retry-After": str(retry_after)})
             return 429
 
         # ---- observability ------------------------------------------------
@@ -404,22 +524,26 @@ class Handler(BaseHTTPRequestHandler):
 
             # ---- provider management routes ------------------------------------
             if route == "/providers/keys-status":
-                if not MGT.is_management_enabled("openrouter"):
-                    self._send({"error": "No management providers configured"}, 501)
-                    return 501
+                gate = self._management_gate()
+                if gate:
+                    return gate
                 self._send(MGT.get_provider_keys_status())
                 return 200
 
             if route.startswith("/providers/openrouter/keys"):
-                if not MGT.is_management_enabled("openrouter"):
-                    self._send({"error": "OpenRouter management not enabled"}, 501)
-                    return 501
+                gate = self._management_gate()
+                if gate:
+                    return gate
 
                 path_parts = route.split("/")
                 # /providers/openrouter/keys -> list
                 if len(path_parts) == 4:
-                    result = MGT.openrouter_list_keys(
-                        offset=int(qs.get("offset", ["0"])[0]))
+                    try:
+                        offset = int(qs.get("offset", ["0"])[0])
+                    except ValueError:
+                        self._send({"error": "offset must be an integer"}, 400)
+                        return 400
+                    result = MGT.openrouter_list_keys(offset=offset)
                 # /providers/openrouter/keys/usage -> usage stats
                 elif len(path_parts) == 5 and path_parts[4] == "usage":
                     result = MGT.openrouter_key_usage()
@@ -465,13 +589,29 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):  # noqa: C901
         """Handle POST requests — currently only provider key management."""
-        started = time.monotonic()
+        self._begin_request()
+        started = self._started
         u = urlparse(self.path)
-        route = u.path if len(u.path) <= 64 else u.path[:64]
+        route = u.path if len(u.path) <= MAX_ROUTE_LENGTH else u.path[:METRIC_ROUTE_LENGTH]
+        metric_route = route[:METRIC_ROUTE_LENGTH]
         status = 500
         try:
-            # Read body
-            content_length = int(self.headers.get("Content-Length", 0))
+            # Read body (capped so an oversized body cannot exhaust memory).
+            try:
+                content_length = max(0, int(self.headers.get("Content-Length", 0)))
+            except ValueError:
+                self._send({"error": "invalid Content-Length"}, 400)
+                return
+            if content_length > MAX_BODY_BYTES:
+                # Drain a bounded prefix (cap + 256 KiB) so a well-behaved
+                # client can finish writing and read the 413 response; the
+                # remainder is never read and the socket is closed after the
+                # response so no unread-body keep-alive hazard remains.
+                drain = min(content_length, MAX_BODY_BYTES + 262_144)
+                self.rfile.read(drain)
+                self._send({"error": "request body too large"}, 413)
+                self.close_connection = True
+                return
             body = self.rfile.read(content_length) if content_length > 0 else b"{}"
             try:
                 payload = json.loads(body) if body else {}
@@ -488,9 +628,18 @@ class Handler(BaseHTTPRequestHandler):
                 self._send({"error": f"internal error: {type(exc).__name__}"}, 500)
             except Exception:
                 pass
+            _log({"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+                  "level": "error", "event": "exception", "route": metric_route,
+                  "request_id": self._request_id,
+                  "error": f"{type(exc).__name__}: {exc}"})
         finally:
             elapsed = time.monotonic() - started
-            METRICS.observe(route, status, elapsed)
+            METRICS.observe(metric_route, status, elapsed)
+            _log({"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+                  "level": "info", "event": "request", "method": self.command,
+                  "route": metric_route, "status": status,
+                  "duration_ms": round(elapsed * 1000, 2), "client": self._client(),
+                  "request_id": self._request_id})
 
     def _route_post(self, route: str, payload: dict) -> int:
         # ---- auth + rate limit ----
@@ -503,21 +652,15 @@ class Handler(BaseHTTPRequestHandler):
             METRICS.rate_limited += 1
             body = json.dumps({"error": "rate limit exceeded",
                                "retry_after_seconds": retry_after}).encode()
-            self.send_response(429)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Retry-After", str(retry_after))
-            self.send_header("Content-Length", str(len(body)))
-            for k, v in _SECURITY_HEADERS.items():
-                self.send_header(k, v)
-            self.end_headers()
-            self.wfile.write(body)
+            self._respond(body, 429, "application/json; charset=utf-8",
+                          {"Retry-After": str(retry_after)})
             return 429
 
         # ---- provider management POST/PATCH ----
         if route == "/providers/openrouter/keys":
-            if not MGT.is_management_enabled("openrouter"):
-                self._send({"error": "OpenRouter management not enabled"}, 501)
-                return 501
+            gate = self._management_gate()
+            if gate:
+                return gate
             result = MGT.openrouter_create_key(
                 name=payload.get("name", f"api-created-{int(time.time())}"),
                 limit=payload.get("limit"),
@@ -535,12 +678,12 @@ class Handler(BaseHTTPRequestHandler):
             path_parts = route.split("/")
             if len(path_parts) == 5 and len(path_parts[4]) > 5:
                 key_hash = path_parts[4]
+                gate = self._management_gate()
+                if gate:
+                    return gate
 
                 # PATCH /providers/openrouter/keys/{hash} — update key
                 if self.command == "PATCH":
-                    if not MGT.is_management_enabled("openrouter"):
-                        self._send({"error": "OpenRouter management not enabled"}, 501)
-                        return 501
                     result = MGT.openrouter_update_key(
                         key_hash=key_hash,
                         name=payload.get("name"),
@@ -555,9 +698,6 @@ class Handler(BaseHTTPRequestHandler):
 
                 # DELETE /providers/openrouter/keys/{hash} — delete key
                 elif self.command == "DELETE":
-                    if not MGT.is_management_enabled("openrouter"):
-                        self._send({"error": "OpenRouter management not enabled"}, 501)
-                        return 501
                     result = MGT.openrouter_delete_key(key_hash=key_hash)
                     if result.success:
                         self._send(result.data)
@@ -590,8 +730,8 @@ def main() -> int:
     Handler.api_token = os.environ.get("CATALOG_API_TOKEN") or None
     Handler.limiter = RateLimiter(int(os.environ.get("RATE_LIMIT_RPM", "300")))
 
-    httpd = ThreadingHTTPServer((a.host, a.port), Handler)
-    httpd.daemon_threads = True
+    httpd = BoundedThreadingHTTPServer((a.host, a.port), Handler,
+                                       max_threads=MAX_CONCURRENT_THREADS)
 
     def _shutdown(signum, _frame):
         _log({"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),

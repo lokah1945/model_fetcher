@@ -17,7 +17,7 @@ from tests.conftest import build_fixture_db
 def client(tmp_path_factory):
     dbp = build_fixture_db(str(tmp_path_factory.mktemp("mcphttp") / "catalog.sqlite3"))
     M._DB_PATH = dbp
-    app = M.mcp.streamable_http_app()
+    app = M.http_app()  # wrapped ASGI app (same one main() serves)
     with TestClient(app) as c:
         c.dbpath = dbp
         yield c
@@ -71,3 +71,14 @@ def test_mcp_protocol_endpoint_mounted(client):
     r = client.get("/mcp", follow_redirects=False)
     assert r.status_code in (307, 400, 405, 406, 421)
     assert r.status_code != 404
+
+
+def test_security_headers_on_all_http_routes(client):
+    """Every MCP HTTP response (dashboard, probes, protocol endpoint) carries
+    the same security headers as the JSON API."""
+    for path in ("/dashboard", "/health", "/ready", "/mcp"):
+        r = client.get(path, follow_redirects=False)
+        assert r.headers.get("x-content-type-options") == "nosniff"
+        assert r.headers.get("x-frame-options") == "DENY"
+        assert "content-security-policy" in r.headers
+        assert r.headers.get("cache-control") == "no-store"
