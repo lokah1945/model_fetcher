@@ -127,6 +127,7 @@ def test_generate_writes_file(full_db, tmp_path):
 
 def test_dashboard_http_route(full_db):
     import threading
+    import urllib.error
     import urllib.request
     import catalog_service as S
 
@@ -137,11 +138,10 @@ def test_dashboard_http_route(full_db):
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()
     try:
-        with urllib.request.urlopen(
-                f"http://127.0.0.1:{httpd.server_address[1]}/dashboard", timeout=10) as r:
-            body = r.read().decode()
-            assert r.status == 200
-            assert r.headers["Content-Type"].startswith("text/html")
-            assert "AI Model Catalog Dashboard" in body
+        with pytest.raises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(
+                f"http://127.0.0.1:{httpd.server_address[1]}/dashboard", timeout=10)
+        assert caught.value.code == 410
+        assert "unified dashboard" in caught.value.read().decode().lower()
     finally:
         httpd.shutdown()

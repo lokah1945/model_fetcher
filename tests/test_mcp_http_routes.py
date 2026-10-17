@@ -49,19 +49,18 @@ def test_ready_route_503_when_db_missing(client, tmp_path):
         M._DB_PATH = client.dbpath
 
 
-def test_dashboard_route(client):
+def test_dashboard_route_is_disabled(client):
     M._DB_PATH = client.dbpath
     r = client.get("/dashboard")
-    assert r.status_code == 200
-    assert r.headers["content-type"].startswith("text/html")
-    assert "AI Model Catalog Dashboard" in r.text
+    assert r.status_code == 410
+    assert "unified dashboard" in r.text.lower()
 
 
-def test_root_redirects_to_dashboard(client):
+def test_root_dashboard_route_is_disabled(client):
     M._DB_PATH = client.dbpath
     r = client.get("/", follow_redirects=False)
-    assert r.status_code == 307
-    assert r.headers["location"] == "/dashboard"
+    assert r.status_code == 410
+    assert "unified dashboard" in r.text.lower()
 
 
 def test_mcp_protocol_endpoint_mounted(client):

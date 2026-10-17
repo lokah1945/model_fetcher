@@ -23,13 +23,13 @@ Transports:
   stdio            local IDE integration (default; client spawns the server)
   streamable-http  shared/remote deployment on port 9100 (default):
                      http://host:9100/mcp        MCP protocol endpoint
-                     http://host:9100/dashboard  HTML dashboard (also /)
+                     http://host:9100/dashboard  410; use unified dashboard on port 9106
                      http://host:9100/health     liveness probe
                      http://host:9100/ready      readiness probe
 
 Run:
   python mcp_server.py                          # stdio (for Claude Desktop / Code)
-  python mcp_server.py --transport http          # Streamable HTTP + dashboard on :9100
+  python mcp_server.py --transport http          # Streamable HTTP + MCP/health on :9100
 
 Inspect interactively:
   mcp dev mcp_server.py
@@ -617,33 +617,21 @@ def use_nim_model(
 
 
 # --------------------------------------------------------------------------- #
-# HTTP extras — when running with --transport http, the same port (9100) also
-# serves the dashboard and health probes alongside the /mcp protocol endpoint.
+# HTTP extras — when running with --transport http, the same port (9100) serves
+# health probes and the /mcp protocol endpoint; the former local dashboard is retired.
 # --------------------------------------------------------------------------- #
 
 
 @mcp.custom_route("/dashboard", methods=["GET"])
 async def dashboard_route(request):
-    """Self-contained HTML dashboard rendered live from the catalog DB."""
-    from starlette.responses import HTMLResponse, JSONResponse
-
-    import dashboard as D
-    try:
-        db = _db()
-    except FileNotFoundError as exc:
-        return JSONResponse({"error": str(exc)}, status_code=503)
-    try:
-        page = D.render_html(D.build_data(db))
-    finally:
-        db.close()
-    return HTMLResponse(page)
+    from starlette.responses import JSONResponse
+    return JSONResponse({"error": "Local catalog dashboards are disabled; use unified dashboard on port 9106"}, status_code=410)
 
 
 @mcp.custom_route("/", methods=["GET"])
 async def root_route(request):
-    """Root redirects to the dashboard."""
-    from starlette.responses import RedirectResponse
-    return RedirectResponse(url="/dashboard", status_code=307)
+    from starlette.responses import JSONResponse
+    return JSONResponse({"error": "Local catalog dashboards are disabled; use unified dashboard on port 9106"}, status_code=410)
 
 
 @mcp.custom_route("/health", methods=["GET"])
@@ -677,11 +665,11 @@ def main() -> None:
     p.add_argument("--database", default=os.environ.get("CATALOG_DB", Q.DEFAULT_DB),
                    help="Path to the catalog SQLite DB.")
     p.add_argument("--transport", choices=["stdio", "http"], default="stdio",
-                   help="Transport: stdio (local IDE) or http (Streamable HTTP + dashboard).")
+                   help="Transport: stdio (local IDE) or http (Streamable HTTP + MCP/health).")
     p.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"),
                    help="Host for HTTP transport.")
     p.add_argument("--port", type=int, default=int(os.environ.get("MCP_PORT", "9100")),
-                   help="Port for HTTP transport (default 9100; serves /mcp, /dashboard, /health, /ready).")
+                   help="Port for HTTP transport (default 9100; serves /mcp, /health, /ready; /dashboard is 410).")
     args = p.parse_args()
     _DB_PATH = args.database
     # Validate early so a missing DB is a clear startup error, not a per-call surprise.
@@ -691,7 +679,7 @@ def main() -> None:
         mcp.settings.host = args.host
         mcp.settings.port = args.port
         print(f"MCP Streamable HTTP on http://{args.host}:{args.port}/mcp | "
-              f"dashboard: http://{args.host}:{args.port}/dashboard", flush=True)
+              f"dashboard: disabled (use global port 9106)", flush=True)
         mcp.run(transport="streamable-http")
     else:
         mcp.run(transport="stdio")

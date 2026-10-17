@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Production-grade read-only HTTP API + dashboard for the model catalog.
+"""Production-grade read-only HTTP API for the model catalog (dashboard retired).
 
 Thin HTTP transport over the shared query layer (catalog_queries.py). The MCP
 server (mcp_server.py) exposes the same data over the Model Context Protocol,
@@ -22,7 +22,7 @@ Routes:
   GET /ready                                   -> readiness (DB present + populated)
   GET /metrics                                 -> Prometheus text format
   GET /version                                 -> app name, version, uptime
-  GET /dashboard  (also /)                     -> self-contained HTML dashboard
+  GET /dashboard  (also /)                     -> 410; use unified dashboard on port 9106
   GET /stats                                   -> catalog counts + per-tier breakdown
   GET /publishers                              -> publishers with model counts
   GET /providers                               -> supported AI providers + counts
@@ -328,17 +328,15 @@ class Handler(BaseHTTPRequestHandler):
             return 200
 
         # ---- data routes ----------------------------------------------------
+        if route in ("/dashboard", "/"):
+            self._send({"error": "Local catalog dashboards are disabled; use unified dashboard on port 9106"}, 410)
+            return 410
         try:
             db = Q.open_db(self.dbpath)
         except FileNotFoundError as exc:
             self._send({"error": str(exc)}, 503)
             return 503
         try:
-            if route in ("/dashboard", "/"):
-                import dashboard as D
-                page = D.render_html(D.build_data(db)).encode()
-                self._send_raw(page, 200, "text/html; charset=utf-8")
-                return 200
             if route == "/stats":
                 self._send(Q.stats(db))
                 return 200
