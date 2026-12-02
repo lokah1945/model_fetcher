@@ -12,7 +12,7 @@
     "model_detail_page_pattern": "https://build.nvidia.com/{publisher}/{model-slug}",
     "api_endpoint": "https://integrate.api.nvidia.com/v1",
     "api_models_deployed": 16,
-    "nvcf_functions": 15,
+    "nvcf_functions": 1,
     "test_method": "Live API testing + web UI scraping (model detail pages)",
     "test_date": "2026-12-03",
     "source_note": "api_models_deployed and nvcf_functions computed from models array; catalog_entries from external source"
@@ -7282,21 +7282,7 @@
       "usage": "Requires function ID from NVIDIA NGC catalog. Format: POST /v2/nvcf/pexec/functions/{function_id}",
       "note": "Not OpenAI-compatible. Different API structure.",
       "function_ids": {
-        "z-ai/glm-5-3-flash": "nvcf-z-ai-glm-5.3-flash",
-        "nvidia/ising-calibration-1-35b-a3b": "nvcf-nvidia-ising-calibration-1-35b-a3b",
-        "nvidia/ising-calibration-1.5-31b": "nvcf-nvidia-ising-calibration-1.5-31b",
-        "poolside/laguna-xs-2.1": "nvcf-poolside-laguna-xs-2.1",
-        "nvidia/llama-3-1-nemotron-safety-guard-8b-v3": "nvcf-nvidia-llama-3.1-nemotron-safety-guard-8b-v3",
-        "minimaxai/minimax-m3.1-flash": "nvcf-minimaxai-minimax-m3.1-flash",
-        "mistralai/mistral-large-4-1t-a52b": "nvcf-mistralai-mistral-large-4-1t-a52b",
-        "nvidia/nemotron-3-ultra-550b-a55b": "nvcf-nvidia-nemotron-3-ultra-550b-a55b",
-        "nvidia/nemotron-3.5-content-safety": "nvcf-nvidia-nemotron-3.5-content-safety",
-        "nvidia/nemotron-3-5-embed-1b": "nvcf-nvidia-nemotron-3.5-embed-1b",
-        "nvidia/nemotron-3-5-embed-8b": "nvcf-nvidia-nemotron-3.5-embed-8b",
-        "nvidia/nemotron-3.5-lightning-30b-a3b": "nvcf-nvidia-nemotron-3.5-lightning-30b-a3b",
-        "nvidia/nemotron-3.5-super-vl-120b-a12b": "nvcf-nvidia-nemotron-3.5-super-vl-120b-a12b",
-        "nvidia/riva-translate-4b-instruct-v2": "nvcf-nvidia-riva-translate-4b-instruct-v2",
-        "stepfun-ai/step-5-preview": "nvcf-stepfun-ai-step-5-preview"
+        "nvidia/nemotron-3.5-content-safety": "a6738ed4-cbbf-5945-ab74-c447e9795fcc"
       }
     },
     "ngc_catalog": {
@@ -7321,10 +7307,10 @@
       "404": "Detail page returns 404 Not Found"
     }
   },
-  "generated_at": "2026-12-03T03:21:38.205829",
+  "generated_at": "2026-12-03T03:44:27.826424",
   "generator_version": "1.0.0",
   "source_snapshot": "61e79a3b944c5933",
-  "checksum": "b65b230416ea903b3efc6ad7cee4f4413ab5a851a611907f561f45c8d1b4146a",
+  "checksum": "4419606e188b2981dfe7ddaec8e746f876b62b90f56c5486c1470d22d324753e",
   "usage_guide": {
     "quick_start": {
       "1_get_api_key": "Visit https://build.nvidia.com/explore/discover → Click Get API Key",
