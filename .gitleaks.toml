@@ -1,0 +1,12 @@
+[extend]
+# Use the default gitleaks configuration
+useDefault = true
+
+[[rules]]
+description = "NVIDIA API Key (nvapi-)"
+id = "nvidia-api-key"
+regex = '''nvapi-[A-Za-z0-9_-]{20,}'''
+tags = ["key", "nvidia", "api"]
+entropy = 0.0
+secretGroup = 0
+keywords = ["nvapi-"]
