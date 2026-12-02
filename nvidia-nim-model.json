@@ -35,7 +35,7 @@
     "source": "https://build.nvidia.com/explore/discover (Get API Key button)",
     "env_variable": "NVIDIA_API_KEY",
     "rotation": "Multiple keys supported (NVIDIA_API_KEY_1, NVIDIA_API_KEY_2, ...)",
-    "note": "Free tier provides generous limits — add multiple keys for rotation"
+    "note": "Free tier provides generous limits \u2014 add multiple keys for rotation"
   },
   "rate_limits": {
     "per_key_rpm": 60,
@@ -5126,7 +5126,7 @@
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: NVIDIA Synthetic Video Detector is an AI-powered micro-service for detecting AI‑generated (synthetic...",
+      "notes": "From catalog.md. Description: NVIDIA Synthetic Video Detector is an AI-powered micro-service for detecting AI\u2011generated (synthetic...",
       "model_id": "nvidia/ai-synthetic-video-detector"
     },
     {
@@ -5389,7 +5389,7 @@
   },
   "usage_guide": {
     "quick_start": {
-      "1_get_api_key": "Visit https://build.nvidia.com/explore/discover → Click 'Get API Key'",
+      "1_get_api_key": "Visit https://build.nvidia.com/explore/discover \u2192 Click 'Get API Key'",
       "2_set_env": "export NVIDIA_API_KEY=<REDACTED>",
       "3_install_sdk": "pip install openai requests",
       "4_use_openai_client": "client = OpenAI(base_url='https://integrate.api.nvidia.com/v1', api_key=os.getenv('NVIDIA_API_KEY'))"
@@ -5558,9 +5558,9 @@
       "nvidia/nemotron-3.5-embed-8b": "200 OK on /v1/embeddings, 4096 dim",
       "mistralai/mistral-large-4-1t-a52b": "200 OK (was timeout, now working)",
       "nvidia/riva-translate-4b-instruct-v2": "200 OK (was timeout, now working)",
-      "z-ai/glm-5.3-flash": "Timeout on integrate and ai.api",
+      "z-ai/glm-5.3-flash": "200 OK, TTFB 29.41s, Total 29.41s",
       "moonshotai/kimi-k3.1-pro": "503 Overloaded / Timeout",
-      "nvidia/ising-calibration-1.5-31b": "Timeout on integrate and ai.api",
+      "nvidia/ising-calibration-1.5-31b": "200 OK, TTFB 19.67s, Total 19.67s",
       "nvidia/llama-3.1-nemoguard-8b-topic-control": "500 Server Error - CUDA memory error",
       "nvidia/ai-synthetic-video-detector": "429 Rate Limited",
       "fastino/gliner2-pii": "422 Invalid Request - needs specific format",
@@ -5573,12 +5573,9 @@
       "nvidia/body-pose": "404 Not Deployed on integrate/ai.api",
       "nvidia/kumo-tabular": "404 Not Deployed on integrate/ai.api",
       "nvidia/kumo-relational": "404 Not Deployed on integrate/ai.api",
-      "black-forest-labs/flux-3-image-klein": "404 Not Deployed on integrate/ai.api",
       "wan-ai/wan2.2-animate-2-14b": "404 Not Deployed on integrate/ai.api",
-      "ipd/rfd4-proteina": "404 Not Deployed on integrate/ai.api",
-      "google/gemma-3-12b-it": "404 Not Deployed on integrate/ai.api",
-      "google/gemma-3-4b-it": "404 Not Deployed on integrate/ai.api",
-      "nvidia/cosmos-reason2-8b": "404 Not Deployed on integrate/ai.api"
+      "nvidia/flux-3-image-klein": "404 Not Deployed on integrate/ai.api",
+      "nvidia/rfd4-proteina": "404 Not Deployed on integrate/ai.api"
     },
     "nvcf_function_status": "All NVCF functions tested return 410 Gone (deprecated or wrong API format). Function IDs available in model entries.",
     "web_ui_analysis": {
@@ -5603,7 +5600,7 @@
       }
     },
     "key_findings": [
-      "11 models working on integrate API (9 chat + 2 embeddings)",
+      "15 models working on integrate API (13 chat + 2 embeddings)",
       "Embedding models work on /v1/embeddings NOT /v1/chat/completions",
       "Mistral Large and Riva Translate initially timed out but now work",
       "13 models not deployed on integrate API but have NVCF functions (all 410 Gone)",
@@ -5611,7 +5608,7 @@
       "Video detector rate limited (429)",
       "Nemoguard has CUDA memory error (500)",
       "Kimi overloaded (503)",
-      "Multiple models timeout (GLM, Kimi, Ising)",
+      "GLM and Ising calibration now working (were Timeout, now 200 OK)",
       "Web UI with pageSize=120 shows 92/96 models (96% coverage)",
       "Filter categories on web UI don't actually filter - all show same 92 models",
       "4 models missing from web UI: fidelity, fluent, spectre-x, star-ccm (all CFD/simulation)",
