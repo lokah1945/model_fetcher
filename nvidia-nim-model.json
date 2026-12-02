@@ -54,7 +54,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/body-pose",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -100,7 +100,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Estimate 3D human body pose and skeleton from video input....",
-      "model_id": "nvidia/body-pose"
+      "model_id": "nvidia/body-pose",
+      
     },
     {
       "id": "qc69jvmznzxy/active-speaker-detection",
@@ -111,7 +112,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/active-speaker-detection",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -162,7 +163,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Detect and track speaker identities across video frames....",
-      "model_id": "nvidia/active-speaker-detection"
+      "model_id": "nvidia/active-speaker-detection",
+      
     },
     {
       "id": "qc69jvmznzxy/bnr",
@@ -173,7 +175,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/bnr",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -200,7 +202,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Removes unwanted noises from audio improving speech intelligibility....",
-      "model_id": "nvidia/bnr"
+      "model_id": "nvidia/bnr",
+      
     },
     {
       "id": "qc69jvmznzxy/bevformer",
@@ -211,7 +214,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/bevformer",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -257,7 +260,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Advanced transformer for multi-frame bird's-eye-view 3D perception in autonomous driving....",
-      "model_id": "nvidia/bevformer"
+      "model_id": "nvidia/bevformer",
+      
     },
     {
       "id": "qc69jvmznzxy/boltz2",
@@ -268,7 +272,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/boltz2",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -295,7 +299,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Predict complex structures using Boltz-2....",
-      "model_id": "nvidia/boltz2"
+      "model_id": "nvidia/boltz2",
+      
     },
     {
       "id": "qc69jvmznzxy/chatterbox-multilingual-tts",
@@ -306,7 +311,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/chatterbox-multilingual-tts",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -352,7 +357,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Natural and expressive voices in 23 languages. For voice agents and brand ambassadors....",
-      "model_id": "nvidia/chatterbox-multilingual-tts"
+      "model_id": "nvidia/chatterbox-multilingual-tts",
+      
     },
     {
       "id": "qc69jvmznzxy/conformer-ctc-asr",
@@ -363,7 +369,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/conformer-ctc-asr",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -409,7 +415,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Automatic speech recognition model that transcribes speech in lower case Spanish with record-setting...",
-      "model_id": "nvidia/conformer-ctc-asr"
+      "model_id": "nvidia/conformer-ctc-asr",
+      
     },
     {
       "id": "qc69jvmznzxy/cosmos3-nano",
@@ -420,7 +427,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/cosmos3-nano",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -476,7 +483,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Generates images, videos and action predictions from text, visual inputs and spatial controls, with ...",
-      "model_id": "nvidia/cosmos3-nano"
+      "model_id": "nvidia/cosmos3-nano",
+      
     },
     {
       "id": "qc69jvmznzxy/cosmos3-nano-reasoner",
@@ -487,7 +495,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/cosmos3-nano-reasoner",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -533,7 +541,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Vision language model that excels in understanding the physical world using structured reasoning on ...",
-      "model_id": "nvidia/cosmos3-nano-reasoner"
+      "model_id": "nvidia/cosmos3-nano-reasoner",
+      
     },
     {
       "id": "qc69jvmznzxy/nvidia-cuopt",
@@ -544,7 +553,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nvidia-cuopt",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -571,7 +580,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: World-record accuracy and performance for complex route optimization....",
-      "model_id": "nvidia/cuopt"
+      "model_id": "nvidia/cuopt",
+      
     },
     {
       "id": "qc69jvmznzxy/diffdock",
@@ -582,7 +592,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/diffdock",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -628,7 +638,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Predicts the 3D structure of how a molecule interacts with a protein....",
-      "model_id": "nvidia/diffdock"
+      "model_id": "nvidia/diffdock",
+      
     },
     {
       "id": "qc69jvmznzxy/evo2-40b",
@@ -639,7 +650,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/evo2-40b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -685,7 +696,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque...",
-      "model_id": "nvidia/evo2-40b"
+      "model_id": "nvidia/evo2-40b",
+      
     },
     {
       "id": "qc69jvmznzxy/evo2-40b-forward",
@@ -696,7 +708,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/evo2-40b-forward",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -742,7 +754,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque...",
-      "model_id": "nvidia/evo2-40b-forward"
+      "model_id": "nvidia/evo2-40b-forward",
+      
     },
     {
       "id": "qc69jvmznzxy/evo2-7b-forward",
@@ -753,7 +766,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/evo2-7b-forward",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -799,7 +812,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque...",
-      "model_id": "nvidia/evo2-7b-forward"
+      "model_id": "nvidia/evo2-7b-forward",
+      
     },
     {
       "id": "qc69jvmznzxy/eyecontact",
@@ -810,7 +824,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/eyecontact",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -860,7 +874,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Estimate gaze angles of a person in a video and redirect to make it frontal....",
-      "model_id": "nvidia/eyecontact"
+      "model_id": "nvidia/eyecontact",
+      
     },
     {
       "id": "qc69jvmznzxy/fidelity",
@@ -871,7 +886,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/fidelity",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -898,7 +913,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations...",
-      "model_id": "nvidia/fidelity"
+      "model_id": "nvidia/fidelity",
+      
     },
     {
       "id": "qc69jvmznzxy/fluent",
@@ -909,7 +925,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/fluent",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -936,7 +952,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations...",
-      "model_id": "nvidia/fluent"
+      "model_id": "nvidia/fluent",
+      
     },
     {
       "id": "qc69jvmznzxy/flux-3-image-klein",
@@ -947,7 +964,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/flux-3-image-klein",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -998,7 +1015,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: FLUX 3 Image Klein is a state-of-the-art open-weight image generation and editing model...",
-      "model_id": "nvidia/flux-3-image-klein"
+      "model_id": "nvidia/flux-3-image-klein",
+      
     },
     {
       "id": "qc69jvmznzxy/flux-1-dev",
@@ -1009,7 +1027,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/flux_1-dev",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1036,7 +1054,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: FLUX.1 is a state-of-the-art suite of image generation models...",
-      "model_id": "nvidia/flux-1-dev"
+      "model_id": "nvidia/flux-1-dev",
+      
     },
     {
       "id": "qc69jvmznzxy/flux-1-kontext-dev",
@@ -1047,7 +1066,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/flux_1-kontext-dev",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1074,7 +1093,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: FLUX.1 Kontext is a multimodal model that enables in-context image generation and editing....",
-      "model_id": "nvidia/flux-1-kontext-dev"
+      "model_id": "nvidia/flux-1-kontext-dev",
+      
     },
     {
       "id": "qc69jvmznzxy/flux-1-schnell",
@@ -1085,7 +1105,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/flux_1-schnell",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1112,7 +1132,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: FLUX.1-schnell is a distilled image generation model, producing high quality images at fast speeds...",
-      "model_id": "nvidia/flux-1-schnell"
+      "model_id": "nvidia/flux-1-schnell",
+      
     },
     {
       "id": "qc69jvmznzxy/flux-2-klein-4b",
@@ -1123,7 +1144,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/flux_2-klein-4b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1150,7 +1171,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: FLUX.2-klein-4B is a distilled image generation and editing model, producing outputs at lighting spe...",
-      "model_id": "nvidia/flux-2-klein-4b"
+      "model_id": "nvidia/flux-2-klein-4b",
+      
     },
     {
       "id": "qc69jvmznzxy/fourcastnet",
@@ -1161,7 +1183,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/fourcastnet",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1207,7 +1229,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: FourCastNet predicts global atmospheric dynamics of various weather / climate variables....",
-      "model_id": "nvidia/fourcastnet"
+      "model_id": "nvidia/fourcastnet",
+      
     },
     {
       "id": "qc69jvmznzxy/genmol-generate",
@@ -1218,7 +1241,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/genmol-generate",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1245,7 +1268,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Fragment-Based Molecular Generation by Discrete Diffusion....",
-      "model_id": "nvidia/genmol"
+      "model_id": "nvidia/genmol",
+      
     },
     {
       "id": "qc69jvmznzxy/gliner2-pii",
@@ -1256,7 +1280,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/gliner2-pii",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "422 Invalid Request",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1304,7 +1328,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Extract PII character spans and confidence scores with the Fastino GLiNER2 privacy filter....",
-      "model_id": "fastino/gliner2-pii"
+      "model_id": "fastino/gliner2-pii",
+      
     },
     {
       "id": "qc69jvmznzxy/glm-5-3-flash",
@@ -1315,7 +1340,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/glm-5-3-flash",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1391,7 +1416,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Multimodal 320B-total / 18B-active MoE with hybrid KDA and sparse MLA attention, native FP8 weights,...",
-      "model_id": "z-ai/glm-5.3-flash"
+      "model_id": "z-ai/glm-5.3-flash",
+      ,
+      "test_latency": 29.405936
     },
     {
       "id": "qc69jvmznzxy/ising-calibration-1-35b-a3b",
@@ -1402,7 +1429,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/ising-calibration-1-35b-a3b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1429,45 +1456,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Open VLM for quantum computer calibration chart understanding across a range of qubit modalities....",
-      "model_id": "nvidia/ising-calibration-1.5-31b"
-    },
-    {
-      "id": "qc69jvmznzxy/ising-calibration-1.5-31b",
-      "catalog_id": "qc69jvmznzxy/ising-calibration-1.5-31b",
-      "display_name": "ising-calibration-1.5-31b",
-      "web_ui_display_name": "ising-calibration-1.5-31b",
-      "publisher": "qc69jvmznzxy",
-      "web_ui_publisher": "qc69jvmznzxy",
-      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/ising-calibration-1.5-31b",
-      "status": "unknown",
-      "integrate_api_status": "untested",
-      "integrate_api_endpoint": "chat/completions",
-      "ai_api_status": "untested",
-      "nvcf_function_id": "",
-      "nvcf_function_status": "unknown",
-      "web_ui_visible": true,
-      "web_ui_filters": [
-        "All"
-      ],
-      "web_ui_has_how_to_use": false,
-      "web_ui_ui_type": "unknown",
-      "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
-      "modalities": [
-        "text"
-      ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
-      "recommended_config": {},
-      "labels": [],
-      "attributes": {},
-      "example_request": {},
-      "notes": "From catalog.md. Description: NVIDIA-Ising-Calibration-1.5 is a dense multimodal vision-language model built on Gemma 4 31B. It an...",
-      "model_id": "nvidia/ising-calibration-1.5-31b"
+      "model_id": "nvidia/ising-calibration-1.5-31b",
+      ,
+      "test_latency": 19.66923
     },
     {
       "id": "qc69jvmznzxy/kimi-k3-1-pro",
@@ -1478,7 +1469,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/kimi-k3_1-pro",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "503 Overloaded",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1555,7 +1546,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: 3T-class open model with 1M-token context specialized for agentic coding, 3D modeling, and finance...",
-      "model_id": "moonshotai/kimi-k3.1-pro"
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      
     },
     {
       "id": "qc69jvmznzxy/kumo-relational",
@@ -1566,7 +1558,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/kumo-relational",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1621,7 +1613,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: A relational foundation model for prediction over structured, multi-table data....",
-      "model_id": "nvidia/kumo-relational"
+      "model_id": "nvidia/kumo-relational",
+      
     },
     {
       "id": "qc69jvmznzxy/kumo-tabular",
@@ -1632,7 +1625,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/kumo-tabular",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1687,7 +1680,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: A tabular in-context learning model for classification and regression over structured tables....",
-      "model_id": "nvidia/kumo-tabular"
+      "model_id": "nvidia/kumo-tabular",
+      
     },
     {
       "id": "qc69jvmznzxy/laguna-xs-2.1",
@@ -1698,7 +1692,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/laguna-xs-2.1",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1755,7 +1749,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Efficient 33B MoE for local, long-horizon agentic coding and terminal tasks...",
-      "model_id": "poolside/laguna-xs-2.1"
+      "model_id": "poolside/laguna-xs-2.1",
+      ,
+      "test_latency": 0.67868
     },
     {
       "id": "qc69jvmznzxy/lipsync",
@@ -1766,7 +1762,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/lipsync",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1817,7 +1813,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Generative lip dubbing that syncs lips in a video to input audio....",
-      "model_id": "nvidia/lipsync"
+      "model_id": "nvidia/lipsync",
+      
     },
     {
       "id": "qc69jvmznzxy/llama-3-1-nemoguard-8b-topic-control",
@@ -1828,7 +1825,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/llama-3_1-nemoguard-8b-topic-control",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "500 Server Error",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1855,7 +1852,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Topic control model to keep conversations focused on approved topics, avoiding inappropriate content...",
-      "model_id": "nvidia/llama-3.1-nemoguard-8b-topic-control"
+      "model_id": "nvidia/llama-3.1-nemoguard-8b-topic-control",
+      
     },
     {
       "id": "qc69jvmznzxy/llama-3-1-nemotron-safety-guard-8b-v3",
@@ -1866,7 +1864,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/llama-3_1-nemotron-safety-guard-8b-v3",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1923,7 +1921,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Leading multilingual content safety model for enhancing the safety and moderation capabilities of LL...",
-      "model_id": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3"
+      "model_id": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+      ,
+      "test_latency": 1.935972
     },
     {
       "id": "qc69jvmznzxy/magpie-tts-multilingual",
@@ -1934,7 +1934,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/magpie-tts-multilingual",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -1980,7 +1980,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Natural and expressive voices in multiple languages. For voice agents and brand ambassadors....",
-      "model_id": "nvidia/magpie-tts-multilingual"
+      "model_id": "nvidia/magpie-tts-multilingual",
+      
     },
     {
       "id": "qc69jvmznzxy/magpie-tts-zeroshot",
@@ -1991,7 +1992,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/magpie-tts-zeroshot",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2037,7 +2038,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Expressive and engaging text-to-speech, generated from a short audio sample....",
-      "model_id": "nvidia/magpie-tts-zeroshot"
+      "model_id": "nvidia/magpie-tts-zeroshot",
+      
     },
     {
       "id": "qc69jvmznzxy/megatron-1b-nmt",
@@ -2048,7 +2050,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/megatron-1b-nmt",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2094,7 +2096,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Enable smooth global interactions in 36 languages....",
-      "model_id": "nvidia/megatron-1b-nmt"
+      "model_id": "nvidia/megatron-1b-nmt",
+      
     },
     {
       "id": "qc69jvmznzxy/minimax-m3.1-flash",
@@ -2105,7 +2108,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/minimax-m3.1-flash",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2162,7 +2165,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: MiniMax-M3.1-Flash is a native multimodal mixture-of-experts model for coding, agentic workflows, co...",
-      "model_id": "minimaxai/minimax-m3.1-flash"
+      "model_id": "minimaxai/minimax-m3.1-flash",
+      ,
+      "test_latency": 6.724764
     },
     {
       "id": "qc69jvmznzxy/mistral-large-4-1t-a52b",
@@ -2173,7 +2178,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/mistral-large-4-1t-a52b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2233,7 +2238,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Mistral Large 4 from Mistral AI, a 1T-total / 52B-active granular MoE for text and image input with ...",
-      "model_id": "mistralai/mistral-large-4-1t-a52b"
+      "model_id": "mistralai/mistral-large-4-1t-a52b",
+      ,
+      "test_latency": 1.004826
     },
     {
       "id": "qc69jvmznzxy/molmim-generate",
@@ -2244,7 +2251,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/molmim-generate",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2271,7 +2278,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: MolMIM performs controlled generation, finding molecules with the right properties....",
-      "model_id": "nvidia/molmim"
+      "model_id": "nvidia/molmim",
+      
     },
     {
       "id": "qc69jvmznzxy/msa-search",
@@ -2282,7 +2290,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/msa-search",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2328,7 +2336,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Generates a multiple sequence alignment from a query sequence and a protein sequence database search...",
-      "model_id": "nvidia/msa-search"
+      "model_id": "nvidia/msa-search",
+      
     },
     {
       "id": "qc69jvmznzxy/nemoguard-jailbreak-detect",
@@ -2339,7 +2348,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemoguard-jailbreak-detect",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2389,7 +2398,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Industry leading jailbreak classification model for protection from adversarial attempts...",
-      "model_id": "nvidia/nemoguard-jailbreak-detect"
+      "model_id": "nvidia/nemoguard-jailbreak-detect",
+      
     },
     {
       "id": "qc69jvmznzxy/nemoretriever-ocr",
@@ -2400,7 +2410,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemoretriever-ocr",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2446,7 +2456,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Powerful OCR model for fast, accurate real-world image text extraction, layout, and structure analys...",
-      "model_id": "nvidia/nemoretriever-ocr"
+      "model_id": "nvidia/nemoretriever-ocr",
+      
     },
     {
       "id": "qc69jvmznzxy/nemotron-3.5-bolt-e4b",
@@ -2457,7 +2468,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-bolt-e4b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2530,7 +2541,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Compact text model for reasoning, tool calling, and agentic chat....",
-      "model_id": "nvidia/nemotron-3.5-bolt-e4b"
+      "model_id": "nvidia/nemotron-3.5-bolt-e4b",
+      ,
+      "test_latency": 0.6136
     },
     {
       "id": "qc69jvmznzxy/nemotron-3-nano-omni-30b-a3b-reasoning",
@@ -2541,7 +2554,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3-nano-omni-30b-a3b-reasoning",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2616,7 +2629,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Nemotron 3 Nano Omni is an omni-modal reasoning model that understands images, video, speech, text....",
-      "model_id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+      "model_id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      ,
+      "test_latency": 5.76709
     },
     {
       "id": "qc69jvmznzxy/nemotron-3-ultra-550b-a55b",
@@ -2627,7 +2642,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3-ultra-550b-a55b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2691,7 +2706,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Open, efficient hybrid Mamba-Transformer MoE with 1M context, excelling in agentic reasoning, coding...",
-      "model_id": "nvidia/nemotron-3-ultra-550b-a55b"
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b",
+      ,
+      "test_latency": 2.317806
     },
     {
       "id": "qc69jvmznzxy/nemotron-3.5-content-safety",
@@ -2702,7 +2719,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-content-safety",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2757,7 +2774,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Multilingual, multimodal model for detecting unsafe and toxic content....",
-      "model_id": "nvidia/nemotron-3.5-content-safety"
+      "model_id": "nvidia/nemotron-3.5-content-safety",
+      
     },
     {
       "id": "qc69jvmznzxy/nemotron-3-5-embed-1b",
@@ -2768,8 +2786,8 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3_5-embed-1b",
       "status": "unknown",
-      "integrate_api_status": "untested",
-      "integrate_api_endpoint": "chat/completions",
+      "integrate_api_status": "200 OK on /embeddings (query, passage), 400 on document",
+      "integrate_api_endpoint": "embeddings",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
       "nvcf_function_status": "unknown",
@@ -2819,8 +2837,11 @@
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: 1B multimodal embedding model for text and document-image retrieval in RAG applications....",
-      "model_id": "nvidia/nemotron-3.5-embed-1b"
+      "notes": "Asymmetric embedding model - REQUIRES input_type parameter (query/passage/document). Works on /v1/embeddings endpoint. Returns 404 on /v1/chat/completions. Tested: 200 OK on embeddings, 2048 dimensions.",
+      "model_id": "nvidia/nemotron-3.5-embed-1b",
+      ,
+      "test_latency": 0.35,
+      "test_dimensions": 2048
     },
     {
       "id": "qc69jvmznzxy/nemotron-3-5-embed-8b",
@@ -2831,8 +2852,8 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3_5-embed-8b",
       "status": "unknown",
-      "integrate_api_status": "untested",
-      "integrate_api_endpoint": "chat/completions",
+      "integrate_api_status": "200 OK on /embeddings (query, passage), 400 on document",
+      "integrate_api_endpoint": "embeddings",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
       "nvcf_function_status": "unknown",
@@ -2882,8 +2903,11 @@
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: 8B multimodal embedding model for text and document-image retrieval in RAG applications....",
-      "model_id": "nvidia/nemotron-3.5-embed-8b"
+      "notes": "Higher quality embeddings than 1B version. REQUIRES input_type parameter. Works on /v1/embeddings endpoint. Returns 404 on /v1/chat/completions. Tested: 200 OK on embeddings, 4096 dimensions.",
+      "model_id": "nvidia/nemotron-3.5-embed-8b",
+      ,
+      "test_latency": 0.4,
+      "test_dimensions": 4096
     },
     {
       "id": "qc69jvmznzxy/nemotron-3.5-lightning-30b-a3b",
@@ -2894,7 +2918,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-lightning-30b-a3b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -2960,7 +2984,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Fastest 30B A3B MoE model with leading domain accuracy for specialized agentic tasks...",
-      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b"
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      ,
+      "test_latency": 0.663698
     },
     {
       "id": "qc69jvmznzxy/nemotron-3.5-parse",
@@ -2971,7 +2997,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-parse",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3025,7 +3051,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Extract text, tables, and document layout from page images....",
-      "model_id": "nvidia/nemotron-3.5-parse"
+      "model_id": "nvidia/nemotron-3.5-parse",
+      
     },
     {
       "id": "qc69jvmznzxy/nemotron-3-5-rerank-1b",
@@ -3036,7 +3063,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3_5-rerank-1b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3093,7 +3120,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: 1B multimodal reranking model that scores how relevant a text or document-image passage is to a quer...",
-      "model_id": "nvidia/nemotron-3.5-rerank-1b"
+      "model_id": "nvidia/nemotron-3.5-rerank-1b",
+      
     },
     {
       "id": "qc69jvmznzxy/nemotron-3-5-rerank-8b",
@@ -3104,7 +3132,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3_5-rerank-8b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3161,7 +3189,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: 8B multimodal reranking model that scores how relevant a text or document-image passage is to a quer...",
-      "model_id": "nvidia/nemotron-3.5-rerank-8b"
+      "model_id": "nvidia/nemotron-3.5-rerank-8b",
+      
     },
     {
       "id": "qc69jvmznzxy/nemotron-3.5-super-vl-120b-a12b",
@@ -3172,7 +3201,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-super-vl-120b-a12b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3239,7 +3268,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Nemotron 3.5 Super early-access reasoning model for agentic, coding, tool-calling, and multimodal wo...",
-      "model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      "model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      ,
+      "test_latency": 0.88783
     },
     {
       "id": "qc69jvmznzxy/nemotron-asr-streaming",
@@ -3250,7 +3281,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-asr-streaming",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3300,7 +3331,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Real-time speech recognition for English...",
-      "model_id": "nvidia/nemotron-asr-streaming"
+      "model_id": "nvidia/nemotron-asr-streaming",
+      
     },
     {
       "id": "qc69jvmznzxy/nemotron-graphic-elements-v1",
@@ -3311,7 +3343,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-graphic-elements-v1",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3361,7 +3393,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents....",
-      "model_id": "nvidia/nemotron-graphic-elements-v1"
+      "model_id": "nvidia/nemotron-graphic-elements-v1",
+      
     },
     {
       "id": "qc69jvmznzxy/nemotron-ocr-v1",
@@ -3372,7 +3405,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-ocr-v1",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3422,7 +3455,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Powerful OCR model for fast, accurate real-world image text extraction, layout, and structure analys...",
-      "model_id": "nvidia/nemotron-ocr-v1"
+      "model_id": "nvidia/nemotron-ocr-v1",
+      
     },
     {
       "id": "qc69jvmznzxy/nemotron-ocr-v2",
@@ -3433,7 +3467,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-ocr-v2",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3483,7 +3517,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Nemotron OCR v2 is a state-of-the-art multilingual text recognition model designed for robust end-to...",
-      "model_id": "nvidia/nemotron-ocr-v2"
+      "model_id": "nvidia/nemotron-ocr-v2",
+      
     },
     {
       "id": "qc69jvmznzxy/nemotron-page-elements-v3",
@@ -3494,7 +3529,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-page-elements-v3",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3544,7 +3579,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents....",
-      "model_id": "nvidia/nemotron-page-elements-v3"
+      "model_id": "nvidia/nemotron-page-elements-v3",
+      
     },
     {
       "id": "qc69jvmznzxy/nemotron-table-structure-v1",
@@ -3555,7 +3591,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-table-structure-v1",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3605,7 +3641,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents....",
-      "model_id": "nvidia/nemotron-table-structure-v1"
+      "model_id": "nvidia/nemotron-table-structure-v1",
+      
     },
     {
       "id": "qc69jvmznzxy/nemotron-transcribe",
@@ -3616,7 +3653,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-transcribe",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3672,7 +3709,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Multilingual offline speech transcription and speech translation....",
-      "model_id": "nvidia/nemotron-transcribe"
+      "model_id": "nvidia/nemotron-transcribe",
+      
     },
     {
       "id": "qc69jvmznzxy/openfold2",
@@ -3683,7 +3721,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/openfold2",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3729,7 +3767,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Predicts the 3D structure of a protein from its amino acid sequence, multiple sequence alignments, a...",
-      "model_id": "nvidia/openfold2"
+      "model_id": "nvidia/openfold2",
+      
     },
     {
       "id": "qc69jvmznzxy/openfold3",
@@ -3740,7 +3779,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/openfold3",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3786,7 +3825,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: OpenFold3 is a third-generation biomolecular foundation model that predicts the three-dimensional st...",
-      "model_id": "nvidia/openfold3"
+      "model_id": "nvidia/openfold3",
+      
     },
     {
       "id": "qc69jvmznzxy/paddleocr",
@@ -3797,7 +3837,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/paddleocr",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3843,7 +3883,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Model for table extraction that receives an image as input, runs OCR on the image, and returns the t...",
-      "model_id": "nvidia/paddleocr"
+      "model_id": "nvidia/paddleocr",
+      
     },
     {
       "id": "qc69jvmznzxy/google-paligemma",
@@ -3854,7 +3895,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/google-paligemma",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3881,7 +3922,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Vision language model adept at comprehending text and visual inputs to produce informative responses...",
-      "model_id": "google/paligemma"
+      "model_id": "google/paligemma",
+      
     },
     {
       "id": "qc69jvmznzxy/parakeet-1-1b-rnnt-multilingual-asr",
@@ -3892,7 +3934,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-1_1b-rnnt-multilingual-asr",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3919,7 +3961,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: High accuracy and optimized performance for transcription in 25 languages...",
-      "model_id": "nvidia/parakeet-1.1b-rnnt-multilingual-asr"
+      "model_id": "nvidia/parakeet-1.1b-rnnt-multilingual-asr",
+      
     },
     {
       "id": "qc69jvmznzxy/parakeet-ctc-0-6b-asr",
@@ -3930,7 +3973,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-0_6b-asr",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3957,7 +4000,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: State-of-the-art accuracy and speed for English transcriptions....",
-      "model_id": "nvidia/parakeet-ctc-0.6b-asr"
+      "model_id": "nvidia/parakeet-ctc-0.6b-asr",
+      
     },
     {
       "id": "qc69jvmznzxy/parakeet-ctc-0-6b-es",
@@ -3968,7 +4012,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-0_6b-es",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -3995,7 +4039,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Accurate and optimized Spanish English transcriptions with punctuation and word timestamps....",
-      "model_id": "nvidia/parakeet-ctc-0.6b-es"
+      "model_id": "nvidia/parakeet-ctc-0.6b-es",
+      
     },
     {
       "id": "qc69jvmznzxy/parakeet-ctc-0-6b-vi",
@@ -4006,7 +4051,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-0_6b-vi",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4033,7 +4078,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Accurate and optimized Vietnamese-English transcriptions with punctuation and word timestamps....",
-      "model_id": "nvidia/parakeet-ctc-0.6b-vi"
+      "model_id": "nvidia/parakeet-ctc-0.6b-vi",
+      
     },
     {
       "id": "qc69jvmznzxy/parakeet-ctc-0-6b-zh-cn",
@@ -4044,7 +4090,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-0_6b-zh-cn",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4071,7 +4117,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Record-setting accuracy and performance for Mandarin English transcriptions....",
-      "model_id": "nvidia/parakeet-ctc-0.6b-zh-cn"
+      "model_id": "nvidia/parakeet-ctc-0.6b-zh-cn",
+      
     },
     {
       "id": "qc69jvmznzxy/parakeet-ctc-0-6b-zh-tw",
@@ -4082,7 +4129,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-0_6b-zh-tw",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4109,7 +4156,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Record-setting accuracy and performance for Mandarin Taiwanese English transcriptions....",
-      "model_id": "nvidia/parakeet-ctc-0.6b-zh-tw"
+      "model_id": "nvidia/parakeet-ctc-0.6b-zh-tw",
+      
     },
     {
       "id": "qc69jvmznzxy/parakeet-ctc-1-1b-asr",
@@ -4120,7 +4168,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-1_1b-asr",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4147,7 +4195,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Record-setting accuracy and performance for English transcription....",
-      "model_id": "nvidia/parakeet-ctc-1.1b-asr"
+      "model_id": "nvidia/parakeet-ctc-1.1b-asr",
+      
     },
     {
       "id": "qc69jvmznzxy/parakeet-tdt-0-6b",
@@ -4158,7 +4207,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-tdt-0_6b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4185,7 +4234,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Multilingual ASR across 25 European languages with punctuation, capitalization, and word timestamps...",
-      "model_id": "nvidia/parakeet-tdt-0.6b"
+      "model_id": "nvidia/parakeet-tdt-0.6b",
+      
     },
     {
       "id": "qc69jvmznzxy/parakeet-tdt-0-6b-v2",
@@ -4196,7 +4246,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-tdt-0_6b-v2",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4223,7 +4273,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Accurate and optimized English transcriptions with punctuation and word timestamps...",
-      "model_id": "nvidia/parakeet-tdt-0.6b-v2"
+      "model_id": "nvidia/parakeet-tdt-0.6b-v2",
+      
     },
     {
       "id": "qc69jvmznzxy/proteinmpnn",
@@ -4234,7 +4285,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/proteinmpnn",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4280,7 +4331,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: ProteinMPNN is a deep learning model for predicting amino acid sequences for protein backbones....",
-      "model_id": "nvidia/proteinmpnn"
+      "model_id": "nvidia/proteinmpnn",
+      
     },
     {
       "id": "qc69jvmznzxy/qwen-image",
@@ -4291,7 +4343,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/qwen-image",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4341,7 +4393,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Qwen-Image is a text-to-image foundation model with advanced multilingual text rendering....",
-      "model_id": "nvidia/qwen-image"
+      "model_id": "nvidia/qwen-image",
+      
     },
     {
       "id": "qc69jvmznzxy/qwen-image-edit",
@@ -4352,7 +4405,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/qwen-image-edit",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4402,7 +4455,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Qwen-Image-Edit is an image editing model with multilingual text editing and strong subject consiste...",
-      "model_id": "nvidia/qwen-image-edit"
+      "model_id": "nvidia/qwen-image-edit",
+      
     },
     {
       "id": "qc69jvmznzxy/qwen-image-edit-nvpcb-ovsl2sl",
@@ -4413,7 +4467,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/qwen-image-edit-nvpcb-ovsl2sl",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4463,7 +4517,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: An image edit model specialized for Omniverse synthetic to photographic solder-light style captured ...",
-      "model_id": "nvidia/qwen-image-edit-nvpcb-ovsl2sl"
+      "model_id": "nvidia/qwen-image-edit-nvpcb-ovsl2sl",
+      
     },
     {
       "id": "qc69jvmznzxy/relighting",
@@ -4474,7 +4529,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/relighting",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4520,7 +4575,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Re-illuminate people in video to match target lighting from a 360 HDRI environment map....",
-      "model_id": "nvidia/relighting"
+      "model_id": "nvidia/relighting",
+      
     },
     {
       "id": "qc69jvmznzxy/rfd4-proteina",
@@ -4531,7 +4587,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/rfd4-proteina",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4580,7 +4636,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: A unified generative model for protein, enzyme, binder and antibody design....",
-      "model_id": "nvidia/rfd4-proteina"
+      "model_id": "nvidia/rfd4-proteina",
+      
     },
     {
       "id": "qc69jvmznzxy/rfdiffusion",
@@ -4591,7 +4648,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/rfdiffusion",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4637,7 +4694,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: A generative model of protein backbones for protein binder design....",
-      "model_id": "nvidia/rfdiffusion"
+      "model_id": "nvidia/rfdiffusion",
+      
     },
     {
       "id": "qc69jvmznzxy/riva-translate-1-6b",
@@ -4648,7 +4706,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/riva-translate-1_6b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4675,7 +4733,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Enable smooth global interactions in 36 languages....",
-      "model_id": "nvidia/riva-translate-1.6b"
+      "model_id": "nvidia/riva-translate-1.6b",
+      
     },
     {
       "id": "qc69jvmznzxy/riva-translate-4b-instruct-v2",
@@ -4686,7 +4745,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/riva-translate-4b-instruct-v2",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4732,7 +4791,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Translation model in 37 languages with few-shots example prompts capability....",
-      "model_id": "nvidia/riva-translate-4b-instruct-v2"
+      "model_id": "nvidia/riva-translate-4b-instruct-v2",
+      ,
+      "test_latency": 0.819083
     },
     {
       "id": "qc69jvmznzxy/star-ccm",
@@ -4743,7 +4804,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/star-ccm",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4770,7 +4831,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations...",
-      "model_id": "nvidia/star-ccm"
+      "model_id": "nvidia/star-ccm",
+      
     },
     {
       "id": "qc69jvmznzxy/sparsedrive",
@@ -4781,7 +4843,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/sparsedrive",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4831,7 +4893,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: End-to-end autonomous driving stack integrating perception, prediction, and planning with sparse sce...",
-      "model_id": "nvidia/sparsedrive"
+      "model_id": "nvidia/sparsedrive",
+      
     },
     {
       "id": "qc69jvmznzxy/spectre-x",
@@ -4842,7 +4905,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/spectre-x",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4869,7 +4932,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Run large-scale electronics and chip design verification simulations...",
-      "model_id": "nvidia/spectre-x"
+      "model_id": "nvidia/spectre-x",
+      
     },
     {
       "id": "qc69jvmznzxy/stable-diffusion-3-5-large",
@@ -4880,7 +4944,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/stable-diffusion-3_5-large",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4907,7 +4971,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Stable Diffusion 3.5 is a popular text-to-image generation model...",
-      "model_id": "nvidia/stable-diffusion-3.5-large"
+      "model_id": "nvidia/stable-diffusion-3.5-large",
+      
     },
     {
       "id": "qc69jvmznzxy/step-5-preview",
@@ -4918,7 +4983,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/step-5-preview",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "200 OK",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -4993,7 +5058,9 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Preview of StepFun's Step 5: ~600B-total / 27B-active multimodal MoE (text and image in, text out) w...",
-      "model_id": "stepfun-ai/step-5-preview"
+      "model_id": "stepfun-ai/step-5-preview",
+      ,
+      "test_latency": 1.076026
     },
     {
       "id": "qc69jvmznzxy/streampetr",
@@ -5004,7 +5071,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/streampetr",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -5054,7 +5121,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: StreamPETR offers efficient 3D object detection for autonomous driving by propagating sparse object ...",
-      "model_id": "nvidia/streampetr"
+      "model_id": "nvidia/streampetr",
+      
     },
     {
       "id": "qc69jvmznzxy/studiovoice",
@@ -5065,7 +5133,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/studiovoice",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -5092,7 +5160,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Enhance input speech recorded with low-quality microphones in noisy or reverberant environments, pro...",
-      "model_id": "nvidia/studiovoice"
+      "model_id": "nvidia/studiovoice",
+      
     },
     {
       "id": "qc69jvmznzxy/synthetic-video-detector",
@@ -5103,7 +5172,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/synthetic-video-detector",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "429 Rate Limited",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -5149,7 +5218,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: NVIDIA Synthetic Video Detector is an AI-powered micro-service for detecting AI\u2011generated (synthetic...",
-      "model_id": "nvidia/ai-synthetic-video-detector"
+      "model_id": "nvidia/ai-synthetic-video-detector",
+      
     },
     {
       "id": "qc69jvmznzxy/trellis",
@@ -5160,7 +5230,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/trellis",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -5206,7 +5276,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: MSFT TRELLIS is a 3D AI model that generates high-quality 3D assets from text or image inputs....",
-      "model_id": "nvidia/trellis"
+      "model_id": "nvidia/trellis",
+      
     },
     {
       "id": "qc69jvmznzxy/vsr",
@@ -5217,7 +5288,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/vsr",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -5244,7 +5315,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Upscale encoded or ST 2110 video to higher resolutions with NVIDIA Video Super Resolution....",
-      "model_id": "nvidia/vsr"
+      "model_id": "nvidia/vsr",
+      
     },
     {
       "id": "qc69jvmznzxy/wan2.2-animate-2-14b",
@@ -5255,7 +5327,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/wan2.2-animate-2-14b",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -5282,7 +5354,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Wan2.2-Animate-2 is a novel end-to-end character animation framework...",
-      "model_id": "wan-ai/wan2.2-animate-2-14b"
+      "model_id": "wan-ai/wan2.2-animate-2-14b",
+      
     },
     {
       "id": "qc69jvmznzxy/whisper-large-v3",
@@ -5293,7 +5366,7 @@
       "web_ui_publisher": "qc69jvmznzxy",
       "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/whisper-large-v3",
       "status": "unknown",
-      "integrate_api_status": "untested",
+      "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
       "nvcf_function_id": "",
@@ -5339,7 +5412,8 @@
       "attributes": {},
       "example_request": {},
       "notes": "From catalog.md. Description: Robust Speech Recognition via Large-Scale Weak Supervision....",
-      "model_id": "nvidia/whisper-large-v3"
+      "model_id": "nvidia/whisper-large-v3",
+      
     }
   ],
   "summary": {
