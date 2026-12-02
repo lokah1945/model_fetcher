@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "nim-catalog": {
-      "command": "python",
-      "args": ["mcp_server.py", "--database", "data/active_nvidia_nim.sqlite3"]
-    }
-  }
-}

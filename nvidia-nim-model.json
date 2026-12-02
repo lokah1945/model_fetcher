@@ -1,0 +1,5712 @@
+{
+  "version": "6.0",
+  "last_updated": "2026-12-02",
+  "description": "Complete NVIDIA NIM Build Model Registry - 96 models from build.nvidia.com/models.md with live API test results, web UI how-to-use guides, and comprehensive deployment info",
+  "source": {
+    "catalog_url": "https://build.nvidia.com/models.md",
+    "catalog_entries": 192,
+    "unique_models_in_md": 96,
+    "web_ui_url": "https://build.nvidia.com/models?pageSize=120",
+    "web_ui_models_displayed": 92,
+    "web_ui_default_page_size": 24,
+    "model_detail_page_pattern": "https://build.nvidia.com/{publisher}/{model-slug}",
+    "api_endpoint": "https://integrate.api.nvidia.com/v1",
+    "api_models_deployed": 30,
+    "nvcf_functions": 126,
+    "test_method": "Live API testing + web UI scraping (model detail pages)",
+    "test_date": "2026-12-02",
+    "test_keys": "REDACTED"
+  },
+  "base_urls": {
+    "primary_integrate": "https://integrate.api.nvidia.com/v1",
+    "endpoints": {
+      "chat_completions": "/chat/completions",
+      "embeddings": "/embeddings",
+      "models_list": "/models"
+    },
+    "secondary_ai_api": "https://ai.api.nvidia.com/v1",
+    "nvcf": "https://api.nvcf.nvidia.com/v2",
+    "ngc_catalog": "https://api.ngc.nvidia.com/v2",
+    "web_ui": "https://build.nvidia.com"
+  },
+  "authentication": {
+    "type": "Bearer Token",
+    "header": "Authorization",
+    "format": "Bearer REDACTED",
+    "source": "https://build.nvidia.com/explore/discover (Get API Key button)",
+    "env_variable": "NVIDIA_API_KEY",
+    "rotation": "Multiple keys supported (NVIDIA_API_KEY_1, NVIDIA_API_KEY_2, ...)",
+    "note": "Free tier provides generous limits \u2014 add multiple keys for rotation"
+  },
+  "rate_limits": {
+    "per_key_rpm": 60,
+    "global_rpm": 120,
+    "cooldown_seconds": 65,
+    "key_cooldown_max": 300
+  },
+  "models": [
+    {
+      "id": "qc69jvmznzxy/body-pose",
+      "catalog_id": "qc69jvmznzxy/body-pose",
+      "display_name": "3D Body Pose",
+      "web_ui_display_name": "3D Body Pose",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/body-pose",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Estimate 3D human body pose and skeleton from video input....",
+      "model_id": "nvidia/body-pose"
+    },
+    {
+      "id": "qc69jvmznzxy/active-speaker-detection",
+      "catalog_id": "qc69jvmznzxy/active-speaker-detection",
+      "display_name": "Active Speaker Detection",
+      "web_ui_display_name": "Active Speaker Detection",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/active-speaker-detection",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Audio",
+            "Video"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Detect and track speaker identities across video frames....",
+      "model_id": "nvidia/active-speaker-detection"
+    },
+    {
+      "id": "qc69jvmznzxy/bnr",
+      "catalog_id": "qc69jvmznzxy/bnr",
+      "display_name": "Background Noise Removal",
+      "web_ui_display_name": "Background Noise Removal",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/bnr",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Removes unwanted noises from audio improving speech intelligibility....",
+      "model_id": "nvidia/bnr"
+    },
+    {
+      "id": "qc69jvmznzxy/bevformer",
+      "catalog_id": "qc69jvmznzxy/bevformer",
+      "display_name": "bevformer",
+      "web_ui_display_name": "bevformer",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/bevformer",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Advanced transformer for multi-frame bird's-eye-view 3D perception in autonomous driving....",
+      "model_id": "nvidia/bevformer"
+    },
+    {
+      "id": "qc69jvmznzxy/boltz2",
+      "catalog_id": "qc69jvmznzxy/boltz2",
+      "display_name": "Boltz-2",
+      "web_ui_display_name": "Boltz-2",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/boltz2",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Predict complex structures using Boltz-2....",
+      "model_id": "nvidia/boltz2"
+    },
+    {
+      "id": "qc69jvmznzxy/chatterbox-multilingual-tts",
+      "catalog_id": "qc69jvmznzxy/chatterbox-multilingual-tts",
+      "display_name": "chatterbox-multilingual-tts",
+      "web_ui_display_name": "chatterbox-multilingual-tts",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/chatterbox-multilingual-tts",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Natural and expressive voices in 23 languages. For voice agents and brand ambassadors....",
+      "model_id": "nvidia/chatterbox-multilingual-tts"
+    },
+    {
+      "id": "qc69jvmznzxy/conformer-ctc-asr",
+      "catalog_id": "qc69jvmznzxy/conformer-ctc-asr",
+      "display_name": "conformer-ctc-asr",
+      "web_ui_display_name": "conformer-ctc-asr",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/conformer-ctc-asr",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Automatic speech recognition model that transcribes speech in lower case Spanish with record-setting...",
+      "model_id": "nvidia/conformer-ctc-asr"
+    },
+    {
+      "id": "qc69jvmznzxy/cosmos3-nano",
+      "catalog_id": "qc69jvmznzxy/cosmos3-nano",
+      "display_name": "cosmos3-nano",
+      "web_ui_display_name": "cosmos3-nano",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/cosmos3-nano",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard",
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard",
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Shell"
+        ],
+        "invoke_url": null,
+        "key_parameters": [
+          "messages"
+        ],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Video"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: ['Shell'], Selectors: ['standard', 'riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Generates images, videos and action predictions from text, visual inputs and spatial controls, with ...",
+      "model_id": "nvidia/cosmos3-nano"
+    },
+    {
+      "id": "qc69jvmznzxy/cosmos3-nano-reasoner",
+      "catalog_id": "qc69jvmznzxy/cosmos3-nano-reasoner",
+      "display_name": "cosmos3-nano-reasoner",
+      "web_ui_display_name": "cosmos3-nano-reasoner",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/cosmos3-nano-reasoner",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Vision language model that excels in understanding the physical world using structured reasoning on ...",
+      "model_id": "nvidia/cosmos3-nano-reasoner"
+    },
+    {
+      "id": "qc69jvmznzxy/nvidia-cuopt",
+      "catalog_id": "qc69jvmznzxy/nvidia-cuopt",
+      "display_name": "cuopt",
+      "web_ui_display_name": "cuopt",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nvidia-cuopt",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: World-record accuracy and performance for complex route optimization....",
+      "model_id": "nvidia/cuopt"
+    },
+    {
+      "id": "qc69jvmznzxy/diffdock",
+      "catalog_id": "qc69jvmznzxy/diffdock",
+      "display_name": "diffdock",
+      "web_ui_display_name": "diffdock",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/diffdock",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Predicts the 3D structure of how a molecule interacts with a protein....",
+      "model_id": "nvidia/diffdock"
+    },
+    {
+      "id": "qc69jvmznzxy/evo2-40b",
+      "catalog_id": "qc69jvmznzxy/evo2-40b",
+      "display_name": "evo2-40b",
+      "web_ui_display_name": "evo2-40b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/evo2-40b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque...",
+      "model_id": "nvidia/evo2-40b"
+    },
+    {
+      "id": "qc69jvmznzxy/evo2-40b-forward",
+      "catalog_id": "qc69jvmznzxy/evo2-40b-forward",
+      "display_name": "evo2-40b-forward",
+      "web_ui_display_name": "evo2-40b-forward",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/evo2-40b-forward",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque...",
+      "model_id": "nvidia/evo2-40b-forward"
+    },
+    {
+      "id": "qc69jvmznzxy/evo2-7b-forward",
+      "catalog_id": "qc69jvmznzxy/evo2-7b-forward",
+      "display_name": "evo2-7b-forward",
+      "web_ui_display_name": "evo2-7b-forward",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/evo2-7b-forward",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque...",
+      "model_id": "nvidia/evo2-7b-forward"
+    },
+    {
+      "id": "qc69jvmznzxy/eyecontact",
+      "catalog_id": "qc69jvmznzxy/eyecontact",
+      "display_name": "eyecontact",
+      "web_ui_display_name": "eyecontact",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/eyecontact",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Video"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Estimate gaze angles of a person in a video and redirect to make it frontal....",
+      "model_id": "nvidia/eyecontact"
+    },
+    {
+      "id": "qc69jvmznzxy/fidelity",
+      "catalog_id": "qc69jvmznzxy/fidelity",
+      "display_name": "fidelity",
+      "web_ui_display_name": "fidelity",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/fidelity",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations...",
+      "model_id": "nvidia/fidelity"
+    },
+    {
+      "id": "qc69jvmznzxy/fluent",
+      "catalog_id": "qc69jvmznzxy/fluent",
+      "display_name": "fluent",
+      "web_ui_display_name": "fluent",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/fluent",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations...",
+      "model_id": "nvidia/fluent"
+    },
+    {
+      "id": "qc69jvmznzxy/flux-3-image-klein",
+      "catalog_id": "qc69jvmznzxy/flux-3-image-klein",
+      "display_name": "flux-3-image-klein",
+      "web_ui_display_name": "flux-3-image-klein",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/flux-3-image-klein",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Node",
+          "Shell",
+          "requests"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell', 'requests'], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: FLUX 3 Image Klein is a state-of-the-art open-weight image generation and editing model...",
+      "model_id": "nvidia/flux-3-image-klein"
+    },
+    {
+      "id": "qc69jvmznzxy/flux-1-dev",
+      "catalog_id": "qc69jvmznzxy/flux_1-dev",
+      "display_name": "FLUX.1-dev",
+      "web_ui_display_name": "FLUX.1-dev",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/flux_1-dev",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: FLUX.1 is a state-of-the-art suite of image generation models...",
+      "model_id": "nvidia/flux-1-dev"
+    },
+    {
+      "id": "qc69jvmznzxy/flux-1-kontext-dev",
+      "catalog_id": "qc69jvmznzxy/flux_1-kontext-dev",
+      "display_name": "FLUX.1-Kontext-dev",
+      "web_ui_display_name": "FLUX.1-Kontext-dev",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/flux_1-kontext-dev",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: FLUX.1 Kontext is a multimodal model that enables in-context image generation and editing....",
+      "model_id": "nvidia/flux-1-kontext-dev"
+    },
+    {
+      "id": "qc69jvmznzxy/flux-1-schnell",
+      "catalog_id": "qc69jvmznzxy/flux_1-schnell",
+      "display_name": "FLUX.1-schnell",
+      "web_ui_display_name": "FLUX.1-schnell",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/flux_1-schnell",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: FLUX.1-schnell is a distilled image generation model, producing high quality images at fast speeds...",
+      "model_id": "nvidia/flux-1-schnell"
+    },
+    {
+      "id": "qc69jvmznzxy/flux-2-klein-4b",
+      "catalog_id": "qc69jvmznzxy/flux_2-klein-4b",
+      "display_name": "flux.2-klein-4b",
+      "web_ui_display_name": "flux.2-klein-4b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/flux_2-klein-4b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: FLUX.2-klein-4B is a distilled image generation and editing model, producing outputs at lighting spe...",
+      "model_id": "nvidia/flux-2-klein-4b"
+    },
+    {
+      "id": "qc69jvmznzxy/fourcastnet",
+      "catalog_id": "qc69jvmznzxy/fourcastnet",
+      "display_name": "fourcastnet",
+      "web_ui_display_name": "fourcastnet",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/fourcastnet",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: FourCastNet predicts global atmospheric dynamics of various weather / climate variables....",
+      "model_id": "nvidia/fourcastnet"
+    },
+    {
+      "id": "qc69jvmznzxy/genmol-generate",
+      "catalog_id": "qc69jvmznzxy/genmol-generate",
+      "display_name": "genmol",
+      "web_ui_display_name": "genmol",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/genmol-generate",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Fragment-Based Molecular Generation by Discrete Diffusion....",
+      "model_id": "nvidia/genmol"
+    },
+    {
+      "id": "qc69jvmznzxy/gliner2-pii",
+      "catalog_id": "qc69jvmznzxy/gliner2-pii",
+      "display_name": "gliner2-pii",
+      "web_ui_display_name": "gliner2-pii",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/gliner2-pii",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: ['Python'], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Extract PII character spans and confidence scores with the Fastino GLiNER2 privacy filter....",
+      "model_id": "fastino/gliner2-pii"
+    },
+    {
+      "id": "qc69jvmznzxy/glm-5-3-flash",
+      "catalog_id": "qc69jvmznzxy/glm-5-3-flash",
+      "display_name": "glm-5-3-flash",
+      "web_ui_display_name": "glm-5-3-flash",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/glm-5-3-flash",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard",
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard",
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell",
+          "requests"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "key_parameters": [
+          "model",
+          "messages",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stream",
+          "frequency_penalty",
+          "presence_penalty",
+          "seed"
+        ],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": "import requests",
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "context_length": "1M",
+          "parameters": "320B",
+          "input_modalities": "Text, Image",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Function Calling",
+            "Structured Output",
+            "Reasoning",
+            "Tool Use",
+            "Multimodal"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Multimodal 320B-total / 18B-active MoE with hybrid KDA and sparse MLA attention, native FP8 weights,...",
+      "model_id": "z-ai/glm-5.3-flash"
+    },
+    {
+      "id": "qc69jvmznzxy/ising-calibration-1-35b-a3b",
+      "catalog_id": "qc69jvmznzxy/ising-calibration-1-35b-a3b",
+      "display_name": "ising-calibration-1-35b-a3b",
+      "web_ui_display_name": "ising-calibration-1-35b-a3b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/ising-calibration-1-35b-a3b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Open VLM for quantum computer calibration chart understanding across a range of qubit modalities....",
+      "model_id": "nvidia/ising-calibration-1.5-31b"
+    },
+    {
+      "id": "qc69jvmznzxy/ising-calibration-1.5-31b",
+      "catalog_id": "qc69jvmznzxy/ising-calibration-1.5-31b",
+      "display_name": "ising-calibration-1.5-31b",
+      "web_ui_display_name": "ising-calibration-1.5-31b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/ising-calibration-1.5-31b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: NVIDIA-Ising-Calibration-1.5 is a dense multimodal vision-language model built on Gemma 4 31B. It an...",
+      "model_id": "nvidia/ising-calibration-1.5-31b"
+    },
+    {
+      "id": "qc69jvmznzxy/kimi-k3-1-pro",
+      "catalog_id": "qc69jvmznzxy/kimi-k3_1-pro",
+      "display_name": "kimi-k3.1-pro",
+      "web_ui_display_name": "kimi-k3.1-pro",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/kimi-k3_1-pro",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard"
+      ],
+      "how_to_use": {
+        "ui_type": "standard",
+        "has_how_to_use": true,
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "key_parameters": [
+          "model",
+          "messages",
+          "max_tokens",
+          "seed",
+          "stream",
+          "reasoning_effort"
+        ],
+        "python_requests_example": "import requests\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nstream = True\nheaders = {\n    \"Authorization\": \"Bearer $NVIDIA_API_KEY\",\n    \"Accept\": \"text/event-stream\" if stream else \"application/json\",\n}\npayload = {\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"What is in this image?\"\n        },\n        {\n          \"type\": \"image_url\",\n          \"image_url\": {\n            \"url\": \"https://assets.ngc.nvidia.com/products/api-catalog/phi-3-5-vision/example1b.jpg\"\n          }\n        }\n      ]\n    }\n  ],\n  \"model\": \"moonshotai/kimi-k3.1-pro\",\n  \"max_tokens\": 16384,\n  \"seed\": 0,\n  \"stream\": stream,\n  \"reasoning_effort\": \"low\"\n}",
+        "streaming_example": true,
+        "deployment_partners": [
+          {
+            "name": "Deep Infra",
+            "pricing": "$2.00/input | $10.00/output per 1M tokens"
+          },
+          {
+            "name": "GMI Cloud",
+            "pricing": "$2.00/input | $10.00/output per 1M tokens"
+          },
+          {
+            "name": "OpenRouter",
+            "pricing": "$0.25/input | $8.80/output per 1M tokens"
+          },
+          {
+            "name": "Together AI",
+            "pricing": "$2.00/input | $10.00/output per 1M tokens"
+          }
+        ],
+        "specs": {
+          "context_length": "1M",
+          "parameters": "2.8T"
+        },
+        "notes": "3T-class open model with 1M-token context specialized for agentic coding, 3D modeling, and finance. Overloaded on integrate API (503).",
+        "selectors_found": [
+          "standard"
+        ],
+        "has_standard_section": true,
+        "python_sdk_example": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: 3T-class open model with 1M-token context specialized for agentic coding, 3D modeling, and finance...",
+      "model_id": "moonshotai/kimi-k3.1-pro"
+    },
+    {
+      "id": "qc69jvmznzxy/kumo-relational",
+      "catalog_id": "qc69jvmznzxy/kumo-relational",
+      "display_name": "Kumo Relational",
+      "web_ui_display_name": "Kumo Relational",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/kumo-relational",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard",
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard",
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Node",
+          "Shell",
+          "requests"
+        ],
+        "invoke_url": null,
+        "key_parameters": [
+          "model"
+        ],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: A relational foundation model for prediction over structured, multi-table data....",
+      "model_id": "nvidia/kumo-relational"
+    },
+    {
+      "id": "qc69jvmznzxy/kumo-tabular",
+      "catalog_id": "qc69jvmznzxy/kumo-tabular",
+      "display_name": "Kumo Tabular",
+      "web_ui_display_name": "Kumo Tabular",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/kumo-tabular",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard",
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard",
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Node",
+          "Shell",
+          "requests"
+        ],
+        "invoke_url": null,
+        "key_parameters": [
+          "model"
+        ],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: A tabular in-context learning model for classification and regression over structured tables....",
+      "model_id": "nvidia/kumo-tabular"
+    },
+    {
+      "id": "qc69jvmznzxy/laguna-xs-2.1",
+      "catalog_id": "qc69jvmznzxy/laguna-xs-2.1",
+      "display_name": "laguna-xs-2.1",
+      "web_ui_display_name": "laguna-xs-2.1",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/laguna-xs-2.1",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard"
+      ],
+      "how_to_use": {
+        "ui_type": "standard",
+        "has_how_to_use": true,
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "key_parameters": [
+          "model",
+          "messages",
+          "temperature",
+          "top_p",
+          "max_tokens",
+          "stream"
+        ],
+        "python_sdk_example": "from openai import OpenAI\nclient = OpenAI(base_url=\"https://integrate.api.nvidia.com/v1\", api_key=os.getenv(\"NVIDIA_API_KEY\"))\ncompletion = client.chat.completions.create(model=\"poolside/laguna-xs-2.1\", messages=[{\"role\":\"user\",\"content\":\"Which number is larger, 9.11 or 9.8?\"}], temperature=1, top_p=0.95, max_tokens=8192, stream=True)",
+        "streaming_example": true,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "Specialized code model. Efficient MoE. Tested: 200 OK on integrate API, TTFB 0.26s.",
+        "selectors_found": [
+          "standard"
+        ],
+        "has_standard_section": true,
+        "python_requests_example": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Efficient 33B MoE for local, long-horizon agentic coding and terminal tasks...",
+      "model_id": "poolside/laguna-xs-2.1"
+    },
+    {
+      "id": "qc69jvmznzxy/lipsync",
+      "catalog_id": "qc69jvmznzxy/lipsync",
+      "display_name": "LipSync",
+      "web_ui_display_name": "LipSync",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/lipsync",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Audio",
+            "Video"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Generative lip dubbing that syncs lips in a video to input audio....",
+      "model_id": "nvidia/lipsync"
+    },
+    {
+      "id": "qc69jvmznzxy/llama-3-1-nemoguard-8b-topic-control",
+      "catalog_id": "qc69jvmznzxy/llama-3_1-nemoguard-8b-topic-control",
+      "display_name": "llama-3.1-nemoguard-8b-topic-control",
+      "web_ui_display_name": "llama-3.1-nemoguard-8b-topic-control",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/llama-3_1-nemoguard-8b-topic-control",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Topic control model to keep conversations focused on approved topics, avoiding inappropriate content...",
+      "model_id": "nvidia/llama-3.1-nemoguard-8b-topic-control"
+    },
+    {
+      "id": "qc69jvmznzxy/llama-3-1-nemotron-safety-guard-8b-v3",
+      "catalog_id": "qc69jvmznzxy/llama-3_1-nemotron-safety-guard-8b-v3",
+      "display_name": "llama-3.1-nemotron-safety-guard-8b-v3",
+      "web_ui_display_name": "llama-3.1-nemotron-safety-guard-8b-v3",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/llama-3_1-nemotron-safety-guard-8b-v3",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard"
+      ],
+      "how_to_use": {
+        "ui_type": "standard",
+        "has_how_to_use": true,
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "key_parameters": [
+          "model",
+          "messages",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stream"
+        ],
+        "python_sdk_example": "from openai import OpenAI\nclient = OpenAI(base_url=\"https://integrate.api.nvidia.com/v1\", api_key=os.getenv(\"NVIDIA_API_KEY\"))\ncompletion = client.chat.completions.create(model=\"nvidia/llama-3.1-nemotron-safety-guard-8b-v3\", messages=[{\"role\": \"user\", \"content\": \"Classify: 'This is a test message with email john@example.com'\"}], max_tokens=256, temperature=0.0, stream=False)",
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "Safety guardrail model. Use for content moderation pipelines. Multilingual. Tested: 200 OK on integrate API, TTFB 0.26s.",
+        "selectors_found": [
+          "standard"
+        ],
+        "has_standard_section": true,
+        "python_requests_example": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Leading multilingual content safety model for enhancing the safety and moderation capabilities of LL...",
+      "model_id": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3"
+    },
+    {
+      "id": "qc69jvmznzxy/magpie-tts-multilingual",
+      "catalog_id": "qc69jvmznzxy/magpie-tts-multilingual",
+      "display_name": "magpie-tts-multilingual",
+      "web_ui_display_name": "magpie-tts-multilingual",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/magpie-tts-multilingual",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Natural and expressive voices in multiple languages. For voice agents and brand ambassadors....",
+      "model_id": "nvidia/magpie-tts-multilingual"
+    },
+    {
+      "id": "qc69jvmznzxy/magpie-tts-zeroshot",
+      "catalog_id": "qc69jvmznzxy/magpie-tts-zeroshot",
+      "display_name": "magpie-tts-zeroshot",
+      "web_ui_display_name": "magpie-tts-zeroshot",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/magpie-tts-zeroshot",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Expressive and engaging text-to-speech, generated from a short audio sample....",
+      "model_id": "nvidia/magpie-tts-zeroshot"
+    },
+    {
+      "id": "qc69jvmznzxy/megatron-1b-nmt",
+      "catalog_id": "qc69jvmznzxy/megatron-1b-nmt",
+      "display_name": "megatron-1b-nmt",
+      "web_ui_display_name": "megatron-1b-nmt",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/megatron-1b-nmt",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Enable smooth global interactions in 36 languages....",
+      "model_id": "nvidia/megatron-1b-nmt"
+    },
+    {
+      "id": "qc69jvmznzxy/minimax-m3.1-flash",
+      "catalog_id": "qc69jvmznzxy/minimax-m3.1-flash",
+      "display_name": "minimax-m3.1-flash",
+      "web_ui_display_name": "minimax-m3.1-flash",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/minimax-m3.1-flash",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard"
+      ],
+      "how_to_use": {
+        "ui_type": "standard",
+        "has_how_to_use": true,
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "key_parameters": [
+          "model",
+          "messages",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stream"
+        ],
+        "python_sdk_example": "from openai import OpenAI\nclient = OpenAI(base_url=\"https://integrate.api.nvidia.com/v1\", api_key=os.getenv(\"NVIDIA_API_KEY\"))\ncompletion = client.chat.completions.create(model=\"minimaxai/minimax-m3.1-flash\", messages=[{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Describe this image\"}, {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,...\"}}]}], max_tokens=4096, stream=True)",
+        "streaming_example": true,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "Good balance of speed and quality. Native multimodal. Tested: 200 OK on integrate API, TTFB 0.29s.",
+        "selectors_found": [
+          "standard"
+        ],
+        "has_standard_section": true,
+        "python_requests_example": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: MiniMax-M3.1-Flash is a native multimodal mixture-of-experts model for coding, agentic workflows, co...",
+      "model_id": "minimaxai/minimax-m3.1-flash"
+    },
+    {
+      "id": "qc69jvmznzxy/mistral-large-4-1t-a52b",
+      "catalog_id": "qc69jvmznzxy/mistral-large-4-1t-a52b",
+      "display_name": "Mistral Large 4",
+      "web_ui_display_name": "Mistral Large 4",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/mistral-large-4-1t-a52b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard"
+        ],
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "key_parameters": [
+          "model",
+          "messages",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stream",
+          "reasoning_effort"
+        ],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": "import base64\nfrom pathlib import Path\nimport requests\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\"Authorization\": \"Bearer $NVIDIA_API_KEY\", \"Accept\": \"application/json\"}\ndef media_data_url(kind, index, mime_types):\n    for suffix, mime in mime_types.items():\n        path = Path(f\"{kind}_{index}{suffix}\")\n        if path.exists():\n            return f\"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}\"\n    raise FileNotFoundError(...)\nimage_data_urls = [media_data_url(\"image\", i, {\".png\": \"image/png\", \".jpg\": \"image/jpeg\", \".jpeg\": \"image/jpeg\", \".webp\": \"image/webp\"}) for i in [1]]\npayload = {\"model\": \"mistralai/mistral-large-4-1t-a52b\", \"messages\": [...], \"max_tokens\": 4096, \"stream\": false, \"temperature\": 0.5, \"top_p\": 1, \"reasoning_effort\": \"high\"}",
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "Massive model with reasoning_effort control. Use 'low' for speed, 'high' for depth (adds ~30s). Initially timed out, now working. Tested: 200 OK on integrate API.",
+        "error": null,
+        "has_how_to_use": true
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Mistral Large 4 from Mistral AI, a 1T-total / 52B-active granular MoE for text and image input with ...",
+      "model_id": "mistralai/mistral-large-4-1t-a52b"
+    },
+    {
+      "id": "qc69jvmznzxy/molmim-generate",
+      "catalog_id": "qc69jvmznzxy/molmim-generate",
+      "display_name": "molmim",
+      "web_ui_display_name": "molmim",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/molmim-generate",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: MolMIM performs controlled generation, finding molecules with the right properties....",
+      "model_id": "nvidia/molmim"
+    },
+    {
+      "id": "qc69jvmznzxy/msa-search",
+      "catalog_id": "qc69jvmznzxy/msa-search",
+      "display_name": "msa-search",
+      "web_ui_display_name": "msa-search",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/msa-search",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Generates a multiple sequence alignment from a query sequence and a protein sequence database search...",
+      "model_id": "nvidia/msa-search"
+    },
+    {
+      "id": "qc69jvmznzxy/nemoguard-jailbreak-detect",
+      "catalog_id": "qc69jvmznzxy/nemoguard-jailbreak-detect",
+      "display_name": "nemoguard-jailbreak-detect",
+      "web_ui_display_name": "nemoguard-jailbreak-detect",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemoguard-jailbreak-detect",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Industry leading jailbreak classification model for protection from adversarial attempts...",
+      "model_id": "nvidia/nemoguard-jailbreak-detect"
+    },
+    {
+      "id": "qc69jvmznzxy/nemoretriever-ocr",
+      "catalog_id": "qc69jvmznzxy/nemoretriever-ocr",
+      "display_name": "nemoretriever-ocr",
+      "web_ui_display_name": "nemoretriever-ocr",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemoretriever-ocr",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "unknown",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: unknown, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Powerful OCR model for fast, accurate real-world image text extraction, layout, and structure analys...",
+      "model_id": "nvidia/nemoretriever-ocr"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-3.5-bolt-e4b",
+      "catalog_id": "qc69jvmznzxy/nemotron-3.5-bolt-e4b",
+      "display_name": "Nemotron 3.5 Bolt E4B",
+      "web_ui_display_name": "Nemotron 3.5 Bolt E4B",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-bolt-e4b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard",
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard",
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell",
+          "requests"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "key_parameters": [
+          "model",
+          "messages",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stream",
+          "seed",
+          "parallel_tool_calls"
+        ],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": "import requests",
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "context_length": "66K",
+          "parameters": "8B",
+          "input_modalities": "Text",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Function Calling",
+            "Structured Output",
+            "Reasoning"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Compact text model for reasoning, tool calling, and agentic chat....",
+      "model_id": "nvidia/nemotron-3.5-bolt-e4b"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "catalog_id": "qc69jvmznzxy/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "display_name": "nemotron-3-nano-omni-30b-a3b-reasoning",
+      "web_ui_display_name": "nemotron-3-nano-omni-30b-a3b-reasoning",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard",
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard",
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell",
+          "requests"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "key_parameters": [
+          "model",
+          "messages",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stream",
+          "reasoning_budget"
+        ],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": "import requests",
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "context_length": "262K",
+          "parameters": "33B",
+          "input_modalities": "Video, Audio, Image, Text",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Function Calling",
+            "Structured Output",
+            "Reasoning",
+            "Vision",
+            "Audio",
+            "Video"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Nemotron 3 Nano Omni is an omni-modal reasoning model that understands images, video, speech, text....",
+      "model_id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-3-ultra-550b-a55b",
+      "catalog_id": "qc69jvmznzxy/nemotron-3-ultra-550b-a55b",
+      "display_name": "nemotron-3-ultra-550b-a55b",
+      "web_ui_display_name": "nemotron-3-ultra-550b-a55b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3-ultra-550b-a55b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard",
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard",
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell",
+          "OpenAI"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": "from openai import OpenAI",
+        "python_requests_example": null,
+        "streaming_example": true,
+        "deployment_partners": [],
+        "specs": {
+          "context_length": "1M",
+          "parameters": "561B",
+          "input_modalities": "Text",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Function Calling",
+            "Structured Output",
+            "Reasoning"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'OpenAI'], Selectors: ['standard', 'riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Open, efficient hybrid Mamba-Transformer MoE with 1M context, excelling in agentic reasoning, coding...",
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-3.5-content-safety",
+      "catalog_id": "qc69jvmznzxy/nemotron-3.5-content-safety",
+      "display_name": "nemotron-3.5-content-safety",
+      "web_ui_display_name": "nemotron-3.5-content-safety",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-content-safety",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Multimodal"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell'], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Multilingual, multimodal model for detecting unsafe and toxic content....",
+      "model_id": "nvidia/nemotron-3.5-content-safety"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-3-5-embed-1b",
+      "catalog_id": "qc69jvmznzxy/nemotron-3_5-embed-1b",
+      "display_name": "nemotron-3.5-embed-1b",
+      "web_ui_display_name": "nemotron-3.5-embed-1b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3_5-embed-1b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard"
+      ],
+      "how_to_use": {
+        "ui_type": "standard",
+        "has_how_to_use": true,
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/embeddings",
+        "key_parameters": [
+          "model",
+          "input",
+          "input_type"
+        ],
+        "required_params": {
+          "input_type": "query|passage|document"
+        },
+        "notes": "Asymmetric embedding model - REQUIRES input_type parameter (query/passage/document). Works on /v1/embeddings endpoint. Returns 404 on /v1/chat/completions. Tested: 200 OK on embeddings, 2048 dimensions.",
+        "selectors_found": [
+          "standard"
+        ],
+        "has_standard_section": true
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: 1B multimodal embedding model for text and document-image retrieval in RAG applications....",
+      "model_id": "nvidia/nemotron-3.5-embed-1b"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-3-5-embed-8b",
+      "catalog_id": "qc69jvmznzxy/nemotron-3_5-embed-8b",
+      "display_name": "nemotron-3.5-embed-8b",
+      "web_ui_display_name": "nemotron-3.5-embed-8b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3_5-embed-8b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard"
+      ],
+      "how_to_use": {
+        "ui_type": "standard",
+        "has_how_to_use": true,
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/embeddings",
+        "key_parameters": [
+          "model",
+          "input",
+          "input_type"
+        ],
+        "required_params": {
+          "input_type": "query|passage|document"
+        },
+        "notes": "Higher quality embeddings than 1B version. REQUIRES input_type parameter. Works on /v1/embeddings endpoint. Returns 404 on /v1/chat/completions. Tested: 200 OK on embeddings, 4096 dimensions.",
+        "selectors_found": [
+          "standard"
+        ],
+        "has_standard_section": true
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: 8B multimodal embedding model for text and document-image retrieval in RAG applications....",
+      "model_id": "nvidia/nemotron-3.5-embed-8b"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-3.5-lightning-30b-a3b",
+      "catalog_id": "qc69jvmznzxy/nemotron-3.5-lightning-30b-a3b",
+      "display_name": "nemotron-3.5-lightning-30b-a3b",
+      "web_ui_display_name": "nemotron-3.5-lightning-30b-a3b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-lightning-30b-a3b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard",
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard",
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell",
+          "OpenAI"
+        ],
+        "invoke_url": null,
+        "key_parameters": [
+          "reasoning_budget"
+        ],
+        "example_payload": null,
+        "python_sdk_example": "from openai import OpenAI",
+        "python_requests_example": null,
+        "streaming_example": true,
+        "deployment_partners": [],
+        "specs": {
+          "context_length": "1M",
+          "parameters": "30B",
+          "input_modalities": "Text",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Function Calling",
+            "Structured Output",
+            "Reasoning"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'OpenAI'], Selectors: ['standard', 'riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Fastest 30B A3B MoE model with leading domain accuracy for specialized agentic tasks...",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-3.5-parse",
+      "catalog_id": "qc69jvmznzxy/nemotron-3.5-parse",
+      "display_name": "nemotron-3.5-parse",
+      "web_ui_display_name": "nemotron-3.5-parse",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-parse",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Vision"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Extract text, tables, and document layout from page images....",
+      "model_id": "nvidia/nemotron-3.5-parse"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-3-5-rerank-1b",
+      "catalog_id": "qc69jvmznzxy/nemotron-3_5-rerank-1b",
+      "display_name": "nemotron-3.5-rerank-1b",
+      "web_ui_display_name": "nemotron-3.5-rerank-1b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3_5-rerank-1b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard"
+      ],
+      "how_to_use": {
+        "ui_type": "standard",
+        "has_how_to_use": true,
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "key_parameters": [
+          "model",
+          "messages",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stream"
+        ],
+        "notes": "Multimodal reranking model. Not deployed on integrate API or ai.api.nvidia.com. NVCF function exists but returns 410 Gone.",
+        "selectors_found": [
+          "standard"
+        ],
+        "has_standard_section": true,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {}
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: 1B multimodal reranking model that scores how relevant a text or document-image passage is to a quer...",
+      "model_id": "nvidia/nemotron-3.5-rerank-1b"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-3-5-rerank-8b",
+      "catalog_id": "qc69jvmznzxy/nemotron-3_5-rerank-8b",
+      "display_name": "nemotron-3.5-rerank-8b",
+      "web_ui_display_name": "nemotron-3.5-rerank-8b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3_5-rerank-8b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard"
+      ],
+      "how_to_use": {
+        "ui_type": "standard",
+        "has_how_to_use": true,
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "key_parameters": [
+          "model",
+          "messages",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stream"
+        ],
+        "notes": "Higher quality reranking model. Not deployed on integrate API or ai.api.nvidia.com. NVCF function exists but returns 410 Gone.",
+        "selectors_found": [
+          "standard"
+        ],
+        "has_standard_section": true,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {}
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: 8B multimodal reranking model that scores how relevant a text or document-image passage is to a quer...",
+      "model_id": "nvidia/nemotron-3.5-rerank-8b"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-3.5-super-vl-120b-a12b",
+      "catalog_id": "qc69jvmznzxy/nemotron-3.5-super-vl-120b-a12b",
+      "display_name": "nemotron-3.5-super-vl-120b-a12b",
+      "web_ui_display_name": "nemotron-3.5-super-vl-120b-a12b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-3.5-super-vl-120b-a12b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard",
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard",
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell",
+          "OpenAI"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": "from openai import OpenAI",
+        "python_requests_example": null,
+        "streaming_example": true,
+        "deployment_partners": [],
+        "specs": {
+          "context_length": "262K",
+          "parameters": "124B",
+          "input_modalities": "Text, Image, Video",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Function Calling",
+            "Structured Output",
+            "Reasoning",
+            "Multimodal",
+            "Vision",
+            "Video"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'OpenAI'], Selectors: ['standard', 'riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Nemotron 3.5 Super early-access reasoning model for agentic, coding, tool-calling, and multimodal wo...",
+      "model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-asr-streaming",
+      "catalog_id": "qc69jvmznzxy/nemotron-asr-streaming",
+      "display_name": "nemotron-asr-streaming",
+      "web_ui_display_name": "nemotron-asr-streaming",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-asr-streaming",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Audio"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Real-time speech recognition for English...",
+      "model_id": "nvidia/nemotron-asr-streaming"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-graphic-elements-v1",
+      "catalog_id": "qc69jvmznzxy/nemotron-graphic-elements-v1",
+      "display_name": "nemotron-graphic-elements-v1",
+      "web_ui_display_name": "nemotron-graphic-elements-v1",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-graphic-elements-v1",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents....",
+      "model_id": "nvidia/nemotron-graphic-elements-v1"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-ocr-v1",
+      "catalog_id": "qc69jvmznzxy/nemotron-ocr-v1",
+      "display_name": "nemotron-ocr-v1",
+      "web_ui_display_name": "nemotron-ocr-v1",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-ocr-v1",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Powerful OCR model for fast, accurate real-world image text extraction, layout, and structure analys...",
+      "model_id": "nvidia/nemotron-ocr-v1"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-ocr-v2",
+      "catalog_id": "qc69jvmznzxy/nemotron-ocr-v2",
+      "display_name": "nemotron-ocr-v2",
+      "web_ui_display_name": "nemotron-ocr-v2",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-ocr-v2",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Nemotron OCR v2 is a state-of-the-art multilingual text recognition model designed for robust end-to...",
+      "model_id": "nvidia/nemotron-ocr-v2"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-page-elements-v3",
+      "catalog_id": "qc69jvmznzxy/nemotron-page-elements-v3",
+      "display_name": "nemotron-page-elements-v3",
+      "web_ui_display_name": "nemotron-page-elements-v3",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-page-elements-v3",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents....",
+      "model_id": "nvidia/nemotron-page-elements-v3"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-table-structure-v1",
+      "catalog_id": "qc69jvmznzxy/nemotron-table-structure-v1",
+      "display_name": "nemotron-table-structure-v1",
+      "web_ui_display_name": "nemotron-table-structure-v1",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-table-structure-v1",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Node",
+          "Shell"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents....",
+      "model_id": "nvidia/nemotron-table-structure-v1"
+    },
+    {
+      "id": "qc69jvmznzxy/nemotron-transcribe",
+      "catalog_id": "qc69jvmznzxy/nemotron-transcribe",
+      "display_name": "nemotron-transcribe",
+      "web_ui_display_name": "nemotron-transcribe",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/nemotron-transcribe",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard",
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard",
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Node",
+          "OpenAI"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Audio"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'OpenAI'], Selectors: ['standard', 'riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Multilingual offline speech transcription and speech translation....",
+      "model_id": "nvidia/nemotron-transcribe"
+    },
+    {
+      "id": "qc69jvmznzxy/openfold2",
+      "catalog_id": "qc69jvmznzxy/openfold2",
+      "display_name": "openfold2",
+      "web_ui_display_name": "openfold2",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/openfold2",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Predicts the 3D structure of a protein from its amino acid sequence, multiple sequence alignments, a...",
+      "model_id": "nvidia/openfold2"
+    },
+    {
+      "id": "qc69jvmznzxy/openfold3",
+      "catalog_id": "qc69jvmznzxy/openfold3",
+      "display_name": "openfold3",
+      "web_ui_display_name": "openfold3",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/openfold3",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: OpenFold3 is a third-generation biomolecular foundation model that predicts the three-dimensional st...",
+      "model_id": "nvidia/openfold3"
+    },
+    {
+      "id": "qc69jvmznzxy/paddleocr",
+      "catalog_id": "qc69jvmznzxy/paddleocr",
+      "display_name": "paddleocr",
+      "web_ui_display_name": "paddleocr",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/paddleocr",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Model for table extraction that receives an image as input, runs OCR on the image, and returns the t...",
+      "model_id": "nvidia/paddleocr"
+    },
+    {
+      "id": "qc69jvmznzxy/google-paligemma",
+      "catalog_id": "qc69jvmznzxy/google-paligemma",
+      "display_name": "paligemma",
+      "web_ui_display_name": "paligemma",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/google-paligemma",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Vision language model adept at comprehending text and visual inputs to produce informative responses...",
+      "model_id": "google/paligemma"
+    },
+    {
+      "id": "qc69jvmznzxy/parakeet-1-1b-rnnt-multilingual-asr",
+      "catalog_id": "qc69jvmznzxy/parakeet-1_1b-rnnt-multilingual-asr",
+      "display_name": "parakeet-1.1b-rnnt-multilingual-asr",
+      "web_ui_display_name": "parakeet-1.1b-rnnt-multilingual-asr",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-1_1b-rnnt-multilingual-asr",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: High accuracy and optimized performance for transcription in 25 languages...",
+      "model_id": "nvidia/parakeet-1.1b-rnnt-multilingual-asr"
+    },
+    {
+      "id": "qc69jvmznzxy/parakeet-ctc-0-6b-asr",
+      "catalog_id": "qc69jvmznzxy/parakeet-ctc-0_6b-asr",
+      "display_name": "parakeet-ctc-0.6b-asr",
+      "web_ui_display_name": "parakeet-ctc-0.6b-asr",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-0_6b-asr",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: State-of-the-art accuracy and speed for English transcriptions....",
+      "model_id": "nvidia/parakeet-ctc-0.6b-asr"
+    },
+    {
+      "id": "qc69jvmznzxy/parakeet-ctc-0-6b-es",
+      "catalog_id": "qc69jvmznzxy/parakeet-ctc-0_6b-es",
+      "display_name": "parakeet-ctc-0.6b-es",
+      "web_ui_display_name": "parakeet-ctc-0.6b-es",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-0_6b-es",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Accurate and optimized Spanish English transcriptions with punctuation and word timestamps....",
+      "model_id": "nvidia/parakeet-ctc-0.6b-es"
+    },
+    {
+      "id": "qc69jvmznzxy/parakeet-ctc-0-6b-vi",
+      "catalog_id": "qc69jvmznzxy/parakeet-ctc-0_6b-vi",
+      "display_name": "parakeet-ctc-0.6b-vi",
+      "web_ui_display_name": "parakeet-ctc-0.6b-vi",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-0_6b-vi",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Accurate and optimized Vietnamese-English transcriptions with punctuation and word timestamps....",
+      "model_id": "nvidia/parakeet-ctc-0.6b-vi"
+    },
+    {
+      "id": "qc69jvmznzxy/parakeet-ctc-0-6b-zh-cn",
+      "catalog_id": "qc69jvmznzxy/parakeet-ctc-0_6b-zh-cn",
+      "display_name": "parakeet-ctc-0.6b-zh-cn",
+      "web_ui_display_name": "parakeet-ctc-0.6b-zh-cn",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-0_6b-zh-cn",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Record-setting accuracy and performance for Mandarin English transcriptions....",
+      "model_id": "nvidia/parakeet-ctc-0.6b-zh-cn"
+    },
+    {
+      "id": "qc69jvmznzxy/parakeet-ctc-0-6b-zh-tw",
+      "catalog_id": "qc69jvmznzxy/parakeet-ctc-0_6b-zh-tw",
+      "display_name": "parakeet-ctc-0.6b-zh-tw",
+      "web_ui_display_name": "parakeet-ctc-0.6b-zh-tw",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-0_6b-zh-tw",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Record-setting accuracy and performance for Mandarin Taiwanese English transcriptions....",
+      "model_id": "nvidia/parakeet-ctc-0.6b-zh-tw"
+    },
+    {
+      "id": "qc69jvmznzxy/parakeet-ctc-1-1b-asr",
+      "catalog_id": "qc69jvmznzxy/parakeet-ctc-1_1b-asr",
+      "display_name": "parakeet-ctc-1.1b-asr",
+      "web_ui_display_name": "parakeet-ctc-1.1b-asr",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-ctc-1_1b-asr",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Record-setting accuracy and performance for English transcription....",
+      "model_id": "nvidia/parakeet-ctc-1.1b-asr"
+    },
+    {
+      "id": "qc69jvmznzxy/parakeet-tdt-0-6b",
+      "catalog_id": "qc69jvmznzxy/parakeet-tdt-0_6b",
+      "display_name": "parakeet-tdt-0.6b",
+      "web_ui_display_name": "parakeet-tdt-0.6b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-tdt-0_6b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Multilingual ASR across 25 European languages with punctuation, capitalization, and word timestamps...",
+      "model_id": "nvidia/parakeet-tdt-0.6b"
+    },
+    {
+      "id": "qc69jvmznzxy/parakeet-tdt-0-6b-v2",
+      "catalog_id": "qc69jvmznzxy/parakeet-tdt-0_6b-v2",
+      "display_name": "parakeet-tdt-0.6b-v2",
+      "web_ui_display_name": "parakeet-tdt-0.6b-v2",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/parakeet-tdt-0_6b-v2",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Accurate and optimized English transcriptions with punctuation and word timestamps...",
+      "model_id": "nvidia/parakeet-tdt-0.6b-v2"
+    },
+    {
+      "id": "qc69jvmznzxy/proteinmpnn",
+      "catalog_id": "qc69jvmznzxy/proteinmpnn",
+      "display_name": "proteinmpnn",
+      "web_ui_display_name": "proteinmpnn",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/proteinmpnn",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: ProteinMPNN is a deep learning model for predicting amino acid sequences for protein backbones....",
+      "model_id": "nvidia/proteinmpnn"
+    },
+    {
+      "id": "qc69jvmznzxy/qwen-image",
+      "catalog_id": "qc69jvmznzxy/qwen-image",
+      "display_name": "qwen-image",
+      "web_ui_display_name": "qwen-image",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/qwen-image",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "unknown",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Video"
+          ]
+        },
+        "notes": "UI type: unknown, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Qwen-Image is a text-to-image foundation model with advanced multilingual text rendering....",
+      "model_id": "nvidia/qwen-image"
+    },
+    {
+      "id": "qc69jvmznzxy/qwen-image-edit",
+      "catalog_id": "qc69jvmznzxy/qwen-image-edit",
+      "display_name": "qwen-image-edit",
+      "web_ui_display_name": "qwen-image-edit",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/qwen-image-edit",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "unknown",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Video"
+          ]
+        },
+        "notes": "UI type: unknown, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Qwen-Image-Edit is an image editing model with multilingual text editing and strong subject consiste...",
+      "model_id": "nvidia/qwen-image-edit"
+    },
+    {
+      "id": "qc69jvmznzxy/qwen-image-edit-nvpcb-ovsl2sl",
+      "catalog_id": "qc69jvmznzxy/qwen-image-edit-nvpcb-ovsl2sl",
+      "display_name": "qwen-image-edit-nvpcb-ovsl2sl",
+      "web_ui_display_name": "qwen-image-edit-nvpcb-ovsl2sl",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/qwen-image-edit-nvpcb-ovsl2sl",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "unknown",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Video"
+          ]
+        },
+        "notes": "UI type: unknown, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: An image edit model specialized for Omniverse synthetic to photographic solder-light style captured ...",
+      "model_id": "nvidia/qwen-image-edit-nvpcb-ovsl2sl"
+    },
+    {
+      "id": "qc69jvmznzxy/relighting",
+      "catalog_id": "qc69jvmznzxy/relighting",
+      "display_name": "Relighting",
+      "web_ui_display_name": "Relighting",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/relighting",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Re-illuminate people in video to match target lighting from a 360 HDRI environment map....",
+      "model_id": "nvidia/relighting"
+    },
+    {
+      "id": "qc69jvmznzxy/rfd4-proteina",
+      "catalog_id": "qc69jvmznzxy/rfd4-proteina",
+      "display_name": "rfd4-proteina",
+      "web_ui_display_name": "rfd4-proteina",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/rfd4-proteina",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "Shell"
+        ],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: ['Python', 'Shell'], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: A unified generative model for protein, enzyme, binder and antibody design....",
+      "model_id": "nvidia/rfd4-proteina"
+    },
+    {
+      "id": "qc69jvmznzxy/rfdiffusion",
+      "catalog_id": "qc69jvmznzxy/rfdiffusion",
+      "display_name": "rfdiffusion",
+      "web_ui_display_name": "rfdiffusion",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/rfdiffusion",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: A generative model of protein backbones for protein binder design....",
+      "model_id": "nvidia/rfdiffusion"
+    },
+    {
+      "id": "qc69jvmznzxy/riva-translate-1-6b",
+      "catalog_id": "qc69jvmznzxy/riva-translate-1_6b",
+      "display_name": "riva-translate-1.6b",
+      "web_ui_display_name": "riva-translate-1.6b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/riva-translate-1_6b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Enable smooth global interactions in 36 languages....",
+      "model_id": "nvidia/riva-translate-1.6b"
+    },
+    {
+      "id": "qc69jvmznzxy/riva-translate-4b-instruct-v2",
+      "catalog_id": "qc69jvmznzxy/riva-translate-4b-instruct-v2",
+      "display_name": "riva-translate-4b-instruct-v2",
+      "web_ui_display_name": "riva-translate-4b-instruct-v2",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/riva-translate-4b-instruct-v2",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Translation model in 37 languages with few-shots example prompts capability....",
+      "model_id": "nvidia/riva-translate-4b-instruct-v2"
+    },
+    {
+      "id": "qc69jvmznzxy/star-ccm",
+      "catalog_id": "qc69jvmznzxy/star-ccm",
+      "display_name": "simcenter-star-ccm+",
+      "web_ui_display_name": "simcenter-star-ccm+",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/star-ccm",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations...",
+      "model_id": "nvidia/star-ccm"
+    },
+    {
+      "id": "qc69jvmznzxy/sparsedrive",
+      "catalog_id": "qc69jvmznzxy/sparsedrive",
+      "display_name": "sparsedrive",
+      "web_ui_display_name": "sparsedrive",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/sparsedrive",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Video"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: End-to-end autonomous driving stack integrating perception, prediction, and planning with sparse sce...",
+      "model_id": "nvidia/sparsedrive"
+    },
+    {
+      "id": "qc69jvmznzxy/spectre-x",
+      "catalog_id": "qc69jvmznzxy/spectre-x",
+      "display_name": "spectre-x",
+      "web_ui_display_name": "spectre-x",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/spectre-x",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Run large-scale electronics and chip design verification simulations...",
+      "model_id": "nvidia/spectre-x"
+    },
+    {
+      "id": "qc69jvmznzxy/stable-diffusion-3-5-large",
+      "catalog_id": "qc69jvmznzxy/stable-diffusion-3_5-large",
+      "display_name": "stable-diffusion-3.5-large",
+      "web_ui_display_name": "stable-diffusion-3.5-large",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/stable-diffusion-3_5-large",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Stable Diffusion 3.5 is a popular text-to-image generation model...",
+      "model_id": "nvidia/stable-diffusion-3.5-large"
+    },
+    {
+      "id": "qc69jvmznzxy/step-5-preview",
+      "catalog_id": "qc69jvmznzxy/step-5-preview",
+      "display_name": "Step 5 Preview",
+      "web_ui_display_name": "Step 5 Preview",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/step-5-preview",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "standard",
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "standard",
+          "riva_playground"
+        ],
+        "code_tabs": [
+          "Python",
+          "LangChain",
+          "Node",
+          "Shell",
+          "requests"
+        ],
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "key_parameters": [
+          "model",
+          "messages",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stream",
+          "frequency_penalty",
+          "presence_penalty"
+        ],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": "import requests",
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "context_length": "1M",
+          "parameters": "600B",
+          "input_modalities": "Text, Image",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Function Calling",
+            "Structured Output",
+            "Reasoning",
+            "Tool Use",
+            "Multimodal"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Preview of StepFun's Step 5: ~600B-total / 27B-active multimodal MoE (text and image in, text out) w...",
+      "model_id": "stepfun-ai/step-5-preview"
+    },
+    {
+      "id": "qc69jvmznzxy/streampetr",
+      "catalog_id": "qc69jvmznzxy/streampetr",
+      "display_name": "streampetr",
+      "web_ui_display_name": "streampetr",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/streampetr",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": true,
+      "web_ui_ui_type": "standard",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": true,
+        "ui_type": "standard",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "capabilities": [
+            "Video"
+          ]
+        },
+        "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: StreamPETR offers efficient 3D object detection for autonomous driving by propagating sparse object ...",
+      "model_id": "nvidia/streampetr"
+    },
+    {
+      "id": "qc69jvmznzxy/studiovoice",
+      "catalog_id": "qc69jvmznzxy/studiovoice",
+      "display_name": "Studio Voice",
+      "web_ui_display_name": "Studio Voice",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/studiovoice",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Enhance input speech recorded with low-quality microphones in noisy or reverberant environments, pro...",
+      "model_id": "nvidia/studiovoice"
+    },
+    {
+      "id": "qc69jvmznzxy/synthetic-video-detector",
+      "catalog_id": "qc69jvmznzxy/synthetic-video-detector",
+      "display_name": "synthetic-video-detector",
+      "web_ui_display_name": "synthetic-video-detector",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/synthetic-video-detector",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: NVIDIA Synthetic Video Detector is an AI-powered micro-service for detecting AI\u2011generated (synthetic...",
+      "model_id": "nvidia/ai-synthetic-video-detector"
+    },
+    {
+      "id": "qc69jvmznzxy/trellis",
+      "catalog_id": "qc69jvmznzxy/trellis",
+      "display_name": "TRELLIS",
+      "web_ui_display_name": "TRELLIS",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/trellis",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: MSFT TRELLIS is a 3D AI model that generates high-quality 3D assets from text or image inputs....",
+      "model_id": "nvidia/trellis"
+    },
+    {
+      "id": "qc69jvmznzxy/vsr",
+      "catalog_id": "qc69jvmznzxy/vsr",
+      "display_name": "Video Super Resolution NIM",
+      "web_ui_display_name": "Video Super Resolution NIM",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/vsr",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Upscale encoded or ST 2110 video to higher resolutions with NVIDIA Video Super Resolution....",
+      "model_id": "nvidia/vsr"
+    },
+    {
+      "id": "qc69jvmznzxy/wan2.2-animate-2-14b",
+      "catalog_id": "qc69jvmznzxy/wan2.2-animate-2-14b",
+      "display_name": "wan2.2-animate-2-14b",
+      "web_ui_display_name": "wan2.2-animate-2-14b",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/wan2.2-animate-2-14b",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {},
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Wan2.2-Animate-2 is a novel end-to-end character animation framework...",
+      "model_id": "wan-ai/wan2.2-animate-2-14b"
+    },
+    {
+      "id": "qc69jvmznzxy/whisper-large-v3",
+      "catalog_id": "qc69jvmznzxy/whisper-large-v3",
+      "display_name": "whisper-large-v3",
+      "web_ui_display_name": "whisper-large-v3",
+      "publisher": "qc69jvmznzxy",
+      "web_ui_publisher": "qc69jvmznzxy",
+      "detail_page_url": "https://build.nvidia.com/qc69jvmznzxy/whisper-large-v3",
+      "status": "unknown",
+      "integrate_api_status": "untested",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "404",
+      "web_ui_selectors_found": [
+        "riva_playground"
+      ],
+      "how_to_use": {
+        "has_standard_section": false,
+        "ui_type": "404",
+        "selectors_found": [
+          "riva_playground"
+        ],
+        "code_tabs": [],
+        "invoke_url": null,
+        "key_parameters": [],
+        "example_payload": null,
+        "python_sdk_example": null,
+        "python_requests_example": null,
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {},
+        "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
+        "error": null
+      },
+      "type": "unknown",
+      "modalities": [
+        "text"
+      ],
+      "parameters": "unknown",
+      "context_window": 0,
+      "max_output_tokens": 0,
+      "capabilities": [],
+      "use_cases": [],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: Robust Speech Recognition via Large-Scale Weak Supervision....",
+      "model_id": "nvidia/whisper-large-v3"
+    }
+  ],
+  "summary": {
+    "total_catalog_models": 96,
+    "tested_on_integrate_api": 30,
+    "working_on_integrate_chat": 9,
+    "working_on_integrate_embeddings": 2,
+    "working_on_integrate_total": 11,
+    "not_deployed_on_integrate": 13,
+    "issues_on_integrate": 6,
+    "web_ui_displayed": 92,
+    "web_ui_not_displayed": 4,
+    "web_ui_with_how_to_use": 40,
+    "web_ui_with_code_tabs": 31,
+    "by_status": {
+      "working_chat": 9,
+      "working_embeddings": 2,
+      "not_deployed": 13,
+      "overloaded": 1,
+      "timeout_now_working": 2,
+      "timeout": 3,
+      "api_format_unknown": 1,
+      "server_error": 1,
+      "rate_limited": 1,
+      "untested_catalog_only": 69
+    },
+    "by_how_to_use_type": {
+      "standard_section_with_code_tabs": 31,
+      "interactive_playground": 1,
+      "minimal_page": 1,
+      "404_detail_page": 2,
+      "not_displayed_on_web_ui": 73
+    },
+    "by_type": {
+      "text": 8,
+      "multimodal_vision_text": 4,
+      "multimodal_audio_text": 1,
+      "multimodal_omni": 1,
+      "code": 1,
+      "embedding": 2,
+      "safety_guardrail": 2,
+      "translation": 1,
+      "scientific": 1,
+      "extraction": 1,
+      "video_analysis": 1,
+      "reranking": 2,
+      "document_parsing": 1,
+      "audio_asr": 5,
+      "tts": 3,
+      "video_generation": 3,
+      "image_generation": 6,
+      "3d_generation": 1,
+      "scientific_simulation": 8,
+      "biology_chemistry": 6,
+      "guardrail": 1
+    },
+    "by_publisher": {
+      "nvidia": 75,
+      "mistralai": 1,
+      "minimaxai": 1,
+      "stepfun-ai": 1,
+      "poolside": 1,
+      "google": 2,
+      "moonshotai": 1,
+      "z-ai": 1,
+      "deepseek-ai": 1,
+      "fastino": 1
+    }
+  },
+  "usage_guide": {
+    "quick_start": {
+      "1_get_api_key": "Visit https://build.nvidia.com/explore/discover \u2192 Click 'Get API Key'",
+      "2_set_env": "export NVIDIA_API_KEY=REDACTED",
+      "3_install_sdk": "pip install openai requests",
+      "4_use_openai_client": "client = OpenAI(base_url='https://integrate.api.nvidia.com/v1', api_key=os.getenv('NVIDIA_API_KEY'))"
+    },
+    "common_parameters": {
+      "model": "Model ID from this registry (e.g., 'nvidia/nemotron-3.5-super-vl-120b-a12b')",
+      "messages": "[{'role': 'user|assistant|system', 'content': 'text'}] or multimodal format",
+      "max_tokens": "1-16384 (model dependent)",
+      "temperature": "0.0-2.0 (lower = more deterministic)",
+      "top_p": "0.0-1.0 (nucleus sampling)",
+      "stream": "true/false",
+      "reasoning_effort": "low|medium|high (mistral-large only)",
+      "input_type": "query|passage|document (embedding models only)"
+    },
+    "multimodal_format": {
+      "image": {
+        "type": "image_url",
+        "image_url": {
+          "url": "data:image/png;base64,..."
+        }
+      },
+      "audio": {
+        "type": "audio_url",
+        "audio_url": {
+          "url": "data:audio/wav;base64,..."
+        }
+      }
+    },
+    "error_handling": {
+      "404": "Model not deployed on this endpoint - try alternative endpoint or different model",
+      "503": "Service overloaded - retry with backoff or use alternative model",
+      "500": "Server error - report to NVIDIA",
+      "429": "Rate limited - implement exponential backoff",
+      "422": "Invalid request format - check model-specific parameters",
+      "timeout": "Increase timeout or use faster model"
+    }
+  },
+  "alternative_endpoints": {
+    "integrate_api_nvidia_com": {
+      "base": "https://integrate.api.nvidia.com/v1",
+      "description": "Primary OpenAI-compatible endpoint. 11 models working (9 chat + 2 embeddings).",
+      "models_working_chat": [
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/nemotron-3.5-bolt-e4b",
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "poolside/laguna-xs-2.1",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "stepfun-ai/step-5-preview",
+        "minimaxai/minimax-m3.1-flash",
+        "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+        "mistralai/mistral-large-4-1t-a52b",
+        "nvidia/riva-translate-4b-instruct-v2"
+      ],
+      "models_working_embeddings": [
+        "nvidia/nemotron-3.5-embed-1b",
+        "nvidia/nemotron-3.5-embed-8b"
+      ],
+      "models_timeout": [
+        "z-ai/glm-5.3-flash",
+        "moonshotai/kimi-k3.1-pro",
+        "nvidia/ising-calibration-1.5-31b"
+      ],
+      "models_404": [
+        "nvidia/nemotron-3.5-rerank-1b",
+        "nvidia/nemotron-3.5-rerank-8b",
+        "nvidia/nemotron-3.5-parse",
+        "nvidia/nemotron-3.5-content-safety",
+        "nvidia/nemotron-transcribe",
+        "nvidia/parakeet-tdt-0.6b",
+        "nvidia/body-pose",
+        "nvidia/kumo-tabular",
+        "nvidia/kumo-relational",
+        "black-forest-labs/flux-3-image-klein",
+        "wan-ai/wan2.2-animate-2-14b",
+        "ipd/rfd4-proteina",
+        "google/gemma-3-12b-it",
+        "google/gemma-3-4b-it",
+        "nvidia/cosmos-reason2-8b"
+      ],
+      "models_issues": {
+        "nvidia/llama-3.1-nemoguard-8b-topic-control": "500 Server Error - CUDA memory error",
+        "nvidia/ai-synthetic-video-detector": "429 Rate Limited",
+        "fastino/gliner2-pii": "422 Invalid Request - needs specific format",
+        "z-ai/glm-5.3-flash": "Timeout",
+        "moonshotai/kimi-k3.1-pro": "503 Overloaded"
+      }
+    },
+    "ai_api_nvidia_com": {
+      "base": "https://ai.api.nvidia.com/v1",
+      "description": "NVIDIA AI Foundation Models endpoint. Returns 404 for all tested models.",
+      "note": "/v1/models returns 404. Test individual models on /v1/chat/completions"
+    },
+    "api_nvcf_nvidia_com": {
+      "base": "https://api.nvcf.nvidia.com/v2",
+      "description": "NVIDIA Cloud Functions - deployed functions with dedicated endpoints. Many 404 models have NVCF functions but return 410 Gone.",
+      "usage": "Requires function ID from NVIDIA NGC catalog. Format: POST /v2/nvcf/pexec/functions/{function_id}",
+      "note": "Not OpenAI-compatible. Different API structure. NVCF functions return 410 Gone (deprecated or wrong format).",
+      "function_ids": {
+        "nvidia/nemotron-3.5-parse": "fbcd852b-accb-415f-ab03-cc6d9ad3dfb4",
+        "nvidia/nemotron-3.5-rerank-1b": "28231170-d74c-4ca7-94dc-3e85562fd78f",
+        "nvidia/nemotron-3.5-rerank-8b": "9bca3841-d7b3-4c2a-8b55-af1bd512986c",
+        "nvidia/nemotron-3.5-embed-1b": "df5396b2-ecdb-45f0-9a79-d1cc9a18d769",
+        "nvidia/nemotron-3.5-embed-8b": "74e6ba8f-affb-4847-80e5-1d0a79d3b834",
+        "nvidia/nemotron-3.5-content-safety": "3e84ff75-527b-4491-8647-530406876074",
+        "nvidia/nemotron-3.5-bolt-e4b": "9fd8dea3-511e-4771-bafb-e6f207d11cc8",
+        "nvidia/nemotron-3-ultra-550b-a55b": "948fe171-ce7a-4332-8bc0-5e14e90259f9",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": "c4ed50ff-b5c3-409d-ab57-b79c33f5bb39",
+        "fastino/gliner2-pii": "8de984c3-180a-49f0-9538-64d00fce4192",
+        "nvidia/ai-synthetic-video-detector": "847b6e53-0133-452d-ab85-d7acf3ace723",
+        "nvidia/riva-translate-4b-instruct-v2": "2b004404-8b0b-4ee5-a06c-3002383f3cff",
+        "nvidia/llama-3.1-nemoguard-8b-topic-control": "fb87651c-f7e4-430f-8f2e-dffcb6de1d4c",
+        "nvidia/llama-3.1-nemotron-safety-guard-8b-v3": "ec6a02a5-d259-44c8-8425-e72bfefcf2f9",
+        "nvidia/ising-calibration-1.5-31b": "499210d3-3bf7-44bf-88b5-9460edfa8a38",
+        "moonshotai/kimi-k3.1-pro": "b79234a1-64e1-479e-87e7-1c8e3af74262",
+        "z-ai/glm-5.3-flash": "f7e3a881-2cde-455d-bbfd-fb8eb1bd1520",
+        "mistralai/mistral-large-4-1t-a52b": "f238fb4a-8a45-473f-a81f-b7d30f56e2b0",
+        "minimaxai/minimax-m3.1-flash": "eb8265c4-e47d-4047-918d-c12746cc2cee",
+        "stepfun-ai/step-5-preview": "d64c848d-0a4b-400a-b780-75d603c6bc3a",
+        "poolside/laguna-xs-2.1": "4a8f921c-c99d-4cde-92c1-c92ba9e4c50f",
+        "nvidia/parakeet-tdt-0.6b": "2b940e91-a70e-4483-a958-d50408b96589",
+        "nvidia/body-pose": "254b3621-bb66-4b7b-9c89-621c352b4d91",
+        "nvidia/kumo-tabular": "dae7c6c0-e546-49c7-b94d-d6c810cb04c7",
+        "nvidia/kumo-relational": "8127ae70-82c3-4bba-abcb-bc64a26034c7",
+        "black-forest-labs/flux-3-image-klein": "c157541a-5779-400c-a785-6638465d8ebc",
+        "wan-ai/wan2.2-animate-2-14b": "f67e96d8-1c4e-422e-a913-90f00e19aa9a",
+        "ipd/rfd4-proteina": "6240ccba-ab2b-431e-9a24-9ffcddc5be9c"
+      }
+    },
+    "ngc_catalog": {
+      "base": "https://api.ngc.nvidia.com/v2",
+      "description": "NGC Catalog API for discovering models and recipes",
+      "endpoints": {
+        "models": "/models?filter=nim",
+        "resources": "/resources?resource_type=nim"
+      }
+    }
+  },
+  "model_detail_pages": {
+    "pattern": "https://build.nvidia.com/{publisher}/{model-slug}",
+    "markdown_source": "https://build.nvidia.com/models.md",
+    "example": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "how_to_use_section_selector": "#main-content > div.relative > div:nth-child(3)",
+    "riva_translate_playground_selector": "#main-content",
+    "how_to_use_types": {
+      "standard": "Standard section with 4 code tabs (Python, LangChain, Node, Shell) - selector: #main-content > div.relative > div:nth-child(3)",
+      "riva_translate": "Interactive translation playground with 37 language dropdowns - selector: #main-content",
+      "minimal": "Minimal page with only Get API Key button - no how-to-use section",
+      "404": "Detail page returns 404 Not Found"
+    }
+  },
+  "test_results_summary": {
+    "date": "2026-12-02",
+    "method": "Live API testing + web UI scraping (model detail pages)",
+    "auth_key": "REDACTED",
+    "results": {
+      "nvidia/nemotron-3.5-super-vl-120b-a12b": "200 OK, TTFB 0.29s, Total 0.83s",
+      "nvidia/nemotron-3.5-bolt-e4b": "200 OK, TTFB 0.24s, Total 0.67s",
+      "nvidia/nemotron-3.5-lightning-30b-a3b": "200 OK, TTFB 0.23s, Total 0.78s",
+      "poolside/laguna-xs-2.1": "200 OK, TTFB 0.26s, Total 0.88s",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": "200 OK, TTFB 0.27s, Total 0.89s",
+      "nvidia/nemotron-3-ultra-550b-a55b": "200 OK, TTFB 0.24s, Total 2.05s",
+      "stepfun-ai/step-5-preview": "200 OK, TTFB 0.31s, Total 1.93s",
+      "minimaxai/minimax-m3.1-flash": "200 OK, TTFB 0.29s, Total 1.81s",
+      "nvidia/llama-3.1-nemotron-safety-guard-8b-v3": "200 OK, TTFB 0.26s, Total 1.19s",
+      "nvidia/nemotron-3.5-embed-1b": "200 OK on /v1/embeddings, 2048 dim",
+      "nvidia/nemotron-3.5-embed-8b": "200 OK on /v1/embeddings, 4096 dim",
+      "mistralai/mistral-large-4-1t-a52b": "200 OK (was timeout, now working)",
+      "nvidia/riva-translate-4b-instruct-v2": "200 OK (was timeout, now working)",
+      "z-ai/glm-5.3-flash": "Timeout on integrate and ai.api",
+      "moonshotai/kimi-k3.1-pro": "503 Overloaded / Timeout",
+      "nvidia/ising-calibration-1.5-31b": "Timeout on integrate and ai.api",
+      "nvidia/llama-3.1-nemoguard-8b-topic-control": "500 Server Error - CUDA memory error",
+      "nvidia/ai-synthetic-video-detector": "429 Rate Limited",
+      "fastino/gliner2-pii": "422 Invalid Request - needs specific format",
+      "nvidia/nemotron-3.5-rerank-1b": "404 Not Deployed on integrate/ai.api",
+      "nvidia/nemotron-3.5-rerank-8b": "404 Not Deployed on integrate/ai.api",
+      "nvidia/nemotron-3.5-parse": "404 Not Deployed on integrate/ai.api",
+      "nvidia/nemotron-3.5-content-safety": "404 Not Deployed on integrate/ai.api",
+      "nvidia/nemotron-transcribe": "404 Not Deployed on integrate/ai.api",
+      "nvidia/parakeet-tdt-0.6b": "404 Not Deployed on integrate/ai.api",
+      "nvidia/body-pose": "404 Not Deployed on integrate/ai.api",
+      "nvidia/kumo-tabular": "404 Not Deployed on integrate/ai.api",
+      "nvidia/kumo-relational": "404 Not Deployed on integrate/ai.api",
+      "black-forest-labs/flux-3-image-klein": "404 Not Deployed on integrate/ai.api",
+      "wan-ai/wan2.2-animate-2-14b": "404 Not Deployed on integrate/ai.api",
+      "ipd/rfd4-proteina": "404 Not Deployed on integrate/ai.api",
+      "google/gemma-3-12b-it": "404 Not Deployed on integrate/ai.api",
+      "google/gemma-3-4b-it": "404 Not Deployed on integrate/ai.api",
+      "nvidia/cosmos-reason2-8b": "404 Not Deployed on integrate/ai.api"
+    },
+    "nvcf_function_status": "All NVCF functions tested return 410 Gone (deprecated or wrong API format). Function IDs available in model entries.",
+    "web_ui_analysis": {
+      "default_page_size": 24,
+      "pageSize_120_shows": 92,
+      "total_models_in_md": 96,
+      "missing_from_web_ui": 4,
+      "missing_models": [
+        "fidelity",
+        "fluent",
+        "spectre-x",
+        "star-ccm"
+      ],
+      "filter_behavior": "All 16 category filters show same models (filtering not implemented server-side)",
+      "web_ui_vs_api": "Web UI shows 92 models, API shows 30 models, Catalog has 96 models",
+      "how_to_use_coverage": {
+        "standard_section": 20,
+        "interactive_playground": 1,
+        "minimal_page": 1,
+        "404_detail_page": 2,
+        "not_displayed": 73
+      }
+    },
+    "key_findings": [
+      "11 models working on integrate API (9 chat + 2 embeddings)",
+      "Embedding models work on /v1/embeddings NOT /v1/chat/completions",
+      "Mistral Large and Riva Translate initially timed out but now work",
+      "13 models not deployed on integrate API but have NVCF functions (all 410 Gone)",
+      "GLiNER model needs specific API format (422 error)",
+      "Video detector rate limited (429)",
+      "Nemoguard has CUDA memory error (500)",
+      "Kimi overloaded (503)",
+      "Multiple models timeout (GLM, Kimi, Ising)",
+      "Web UI with pageSize=120 shows 92/96 models (96% coverage)",
+      "Filter categories on web UI don't actually filter - all show same 92 models",
+      "4 models missing from web UI: fidelity, fluent, spectre-x, star-ccm (all CFD/simulation)",
+      "20 models have standard 'How to Use' section with 4 code tabs",
+      "Riva Translate has unique interactive translation playground with 37 language dropdowns",
+      "Embedding models return 404 on detail pages",
+      "GLiNER has minimal page with no how-to-use section",
+      "All standard models use https://integrate.api.nvidia.com/v1/chat/completions endpoint"
+    ]
+  },
+  "update_mechanism": {
+    "last_full_scrape": "2026-12-03",
+    "scrape_script": "/root/project/scrape_all_models.py",
+    "scraped_data_file": "/root/project/all_models_how_to_use.json",
+    "web_ui_catalog_url": "https://build.nvidia.com/models?pageSize=120",
+    "model_detail_page_pattern": "https://build.nvidia.com/{publisher-slug}/{model-slug}",
+    "publisher_slug_mapping": {
+      "NVIDIA": "nvidia",
+      "Fastino": "fastino",
+      "Moonshotai": "moonshotai",
+      "Mistral AI": "mistral-ai",
+      "Minimaxai": "minimaxai",
+      "IPD": "ipd",
+      "Black-forest-labs": "black-forest-labs",
+      "Stepfun-ai": "stepfun-ai",
+      "Z.ai": "z-ai",
+      "Wan-ai": "wan-ai",
+      "Poolside": "poolside",
+      "Resemble.AI": "resemble-ai",
+      "Qwen": "qwen",
+      "Microsoft": "microsoft",
+      "Stability AI": "stability-ai",
+      "MIT": "mit",
+      "Openfold": "openfold",
+      "OpenAI": "openai",
+      "Baidu": "baidu",
+      "Arc": "arc",
+      "Colabfold": "colabfold",
+      "Google": "google"
+    },
+    "how_to_use_selectors": {
+      "standard": "#main-content > div.relative > div:nth-child(3)",
+      "riva_translate_playground": "#main-content",
+      "minimal": "no_how_to_use_section",
+      "404": "page_returns_404"
+    },
+    "how_to_use_types": {
+      "standard": "Standard section with 4 code tabs (Python, LangChain, Node, Shell)",
+      "interactive_playground": "Custom UI with interactive elements (e.g., Riva Translate)",
+      "minimal": "Only Get API Key button, no code examples",
+      "404": "Detail page returns 404 Not Found"
+    },
+    "auto_update_steps": [
+      "1. Run scrape script: python3 /root/project/scrape_all_models.py",
+      "2. Merge scraped data with this JSON database",
+      "3. Update model entries with new how-to-use info",
+      "4. Check for new models on web UI (https://build.nvidia.com/models?pageSize=120)",
+      "5. Update integrate API status by testing endpoints",
+      "5. Update summary statistics"
+    ],
+    "api_endpoints_to_monitor": [
+      "https://integrate.api.nvidia.com/v1/models",
+      "https://integrate.api.nvidia.com/v1/chat/completions",
+      "https://integrate.api.nvidia.com/v1/embeddings",
+      "https://ai.api.nvidia.com/v1/models",
+      "https://api.nvcf.nvidia.com/v2/nvcf/functions"
+    ],
+    "catalog_sources": {
+      "web_ui": "https://build.nvidia.com/models?pageSize=120",
+      "markdown_catalog": "https://build.nvidia.com/models.md",
+      "integrate_api": "https://integrate.api.nvidia.com/v1/models",
+      "nvcf_functions": "https://api.nvcf.nvidia.com/v2/nvcf/functions"
+    }
+  }
+}
