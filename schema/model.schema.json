@@ -50,20 +50,58 @@
         "test_date"
       ],
       "properties": {
-        "catalog_url": { "type": "string", "format": "uri" },
-        "catalog_entries": { "type": "integer", "minimum": 0 },
-        "unique_models_in_md": { "type": "integer", "minimum": 0 },
-        "web_ui_url": { "type": "string", "format": "uri" },
-        "web_ui_models_displayed": { "type": "integer", "minimum": 0 },
-        "web_ui_default_page_size": { "type": "integer", "minimum": 1 },
-        "model_detail_page_pattern": { "type": "string", "format": "uri" },
-        "api_endpoint": { "type": "string", "format": "uri" },
-        "api_models_deployed": { "type": "integer", "minimum": 0 },
-        "nvcf_functions": { "type": "integer", "minimum": 0 },
-        "test_method": { "type": "string" },
-        "test_date": { "type": "string", "format": "date" }
+        "catalog_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "catalog_entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unique_models_in_md": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "web_ui_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "web_ui_models_displayed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "web_ui_default_page_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "model_detail_page_pattern": {
+          "type": "string",
+          "format": "uri"
+        },
+        "api_endpoint": {
+          "type": "string",
+          "format": "uri"
+        },
+        "api_models_deployed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nvcf_functions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "test_method": {
+          "type": "string"
+        },
+        "test_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "source_note": {
+          "type": "string"
+        }
       },
-      "additionalProperties": false
+      "additionalProperties": true
     },
     "base_urls": {
       "type": "object",
@@ -76,21 +114,49 @@
         "web_ui"
       ],
       "properties": {
-        "primary_integrate": { "type": "string", "format": "uri" },
+        "primary_integrate": {
+          "type": "string",
+          "format": "uri"
+        },
         "endpoints": {
           "type": "object",
-          "required": ["chat_completions", "embeddings", "models_list"],
+          "required": [
+            "chat_completions",
+            "embeddings",
+            "models_list"
+          ],
           "properties": {
-            "chat_completions": { "type": "string", "pattern": "^/" },
-            "embeddings": { "type": "string", "pattern": "^/" },
-            "models_list": { "type": "string", "pattern": "^/" }
+            "chat_completions": {
+              "type": "string",
+              "pattern": "^/"
+            },
+            "embeddings": {
+              "type": "string",
+              "pattern": "^/"
+            },
+            "models_list": {
+              "type": "string",
+              "pattern": "^/"
+            }
           },
           "additionalProperties": false
         },
-        "secondary_ai_api": { "type": "string", "format": "uri" },
-        "nvcf": { "type": "string", "format": "uri" },
-        "ngc_catalog": { "type": "string", "format": "uri" },
-        "web_ui": { "type": "string", "format": "uri" }
+        "secondary_ai_api": {
+          "type": "string",
+          "format": "uri"
+        },
+        "nvcf": {
+          "type": "string",
+          "format": "uri"
+        },
+        "ngc_catalog": {
+          "type": "string",
+          "format": "uri"
+        },
+        "web_ui": {
+          "type": "string",
+          "format": "uri"
+        }
       },
       "additionalProperties": false
     },
@@ -106,13 +172,28 @@
         "note"
       ],
       "properties": {
-        "type": { "type": "string" },
-        "header": { "type": "string" },
-        "format": { "type": "string" },
-        "source": { "type": "string", "format": "uri" },
-        "env_variable": { "type": "string" },
-        "rotation": { "type": "string" },
-        "note": { "type": "string" }
+        "type": {
+          "type": "string"
+        },
+        "header": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri"
+        },
+        "env_variable": {
+          "type": "string"
+        },
+        "rotation": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
       },
       "additionalProperties": false
     },
@@ -125,16 +206,30 @@
         "key_cooldown_max"
       ],
       "properties": {
-        "per_key_rpm": { "type": "integer", "minimum": 1 },
-        "global_rpm": { "type": "integer", "minimum": 1 },
-        "cooldown_seconds": { "type": "integer", "minimum": 1 },
-        "key_cooldown_max": { "type": "integer", "minimum": 1 }
+        "per_key_rpm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "global_rpm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cooldown_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "key_cooldown_max": {
+          "type": "integer",
+          "minimum": 1
+        }
       },
       "additionalProperties": false
     },
     "models": {
       "type": "array",
-      "items": { "$ref": "#/$defs/modelEntry" },
+      "items": {
+        "$ref": "#/$defs/modelEntry"
+      },
       "minItems": 1
     },
     "summary": {
@@ -157,47 +252,101 @@
         "by_publisher"
       ],
       "properties": {
-        "total_catalog_models": { "type": "integer", "minimum": 0 },
-        "tested_on_integrate_api": { "type": "integer", "minimum": 0 },
-        "working_on_integrate_chat": { "type": "integer", "minimum": 0 },
-        "working_on_integrate_embeddings": { "type": "integer", "minimum": 0 },
-        "working_on_integrate_total": { "type": "integer", "minimum": 0 },
-        "not_deployed_on_integrate": { "type": "integer", "minimum": 0 },
-        "issues_on_integrate": { "type": "integer", "minimum": 0 },
-        "web_ui_displayed": { "type": "integer", "minimum": 0 },
-        "web_ui_not_displayed": { "type": "integer", "minimum": 0 },
-        "web_ui_with_how_to_use": { "type": "integer", "minimum": 0 },
-        "web_ui_with_code_tabs": { "type": "integer", "minimum": 0 },
+        "total_catalog_models": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tested_on_integrate_api": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "working_on_integrate_chat": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "working_on_integrate_embeddings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "working_on_integrate_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_deployed_on_integrate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "issues_on_integrate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "web_ui_displayed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "web_ui_not_displayed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "web_ui_with_how_to_use": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "web_ui_with_code_tabs": {
+          "type": "integer",
+          "minimum": 0
+        },
         "by_status": {
           "type": "object",
-          "additionalProperties": { "type": "integer", "minimum": 0 }
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
         },
         "by_how_to_use_type": {
           "type": "object",
-          "additionalProperties": { "type": "integer", "minimum": 0 }
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
         },
         "by_type": {
           "type": "object",
-          "additionalProperties": { "type": "integer", "minimum": 0 }
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
         },
         "by_publisher": {
           "type": "object",
-          "additionalProperties": { "type": "integer", "minimum": 0 }
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       },
       "additionalProperties": false
     },
     "usage_guide": {
       "type": "object",
-      "required": ["quick_start", "common_parameters", "multimodal_format", "error_handling"],
+      "required": [
+        "quick_start",
+        "common_parameters",
+        "multimodal_format",
+        "error_handling"
+      ],
       "properties": {
         "quick_start": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
         },
         "common_parameters": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
         },
         "multimodal_format": {
           "type": "object",
@@ -205,37 +354,60 @@
             "image": {
               "type": "object",
               "properties": {
-                "type": { "type": "string" },
+                "type": {
+                  "type": "string"
+                },
                 "image_url": {
                   "type": "object",
                   "properties": {
-                    "url": { "type": "string" }
+                    "url": {
+                      "type": "string"
+                    }
                   },
-                  "required": ["url"]
+                  "required": [
+                    "url"
+                  ]
                 }
               },
-              "required": ["type", "image_url"]
+              "required": [
+                "type",
+                "image_url"
+              ]
             },
             "audio": {
               "type": "object",
               "properties": {
-                "type": { "type": "string" },
+                "type": {
+                  "type": "string"
+                },
                 "audio_url": {
                   "type": "object",
                   "properties": {
-                    "url": { "type": "string" }
+                    "url": {
+                      "type": "string"
+                    }
                   },
-                  "required": ["url"]
+                  "required": [
+                    "url"
+                  ]
                 }
               },
-              "required": ["type", "audio_url"]
+              "required": [
+                "type",
+                "audio_url"
+              ]
             }
           },
-          "required": ["image", "audio"]
+          "required": [
+            "image",
+            "audio"
+          ]
         },
         "error_handling": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": false
@@ -251,58 +423,138 @@
       "properties": {
         "integrate_api_nvidia_com": {
           "type": "object",
-          "required": ["base", "description", "models_working_chat", "models_working_embeddings", "models_timeout", "models_404", "models_issues"],
+          "required": [
+            "base",
+            "description",
+            "models_working_chat",
+            "models_working_embeddings",
+            "models_timeout",
+            "models_404",
+            "models_issues"
+          ],
           "properties": {
-            "base": { "type": "string", "format": "uri" },
-            "description": { "type": "string" },
-            "models_working_chat": { "type": "array", "items": { "type": "string" } },
-            "models_working_embeddings": { "type": "array", "items": { "type": "string" } },
-            "models_timeout": { "type": "array", "items": { "type": "string" } },
-            "models_404": { "type": "array", "items": { "type": "string" } },
+            "base": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": {
+              "type": "string"
+            },
+            "models_working_chat": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "models_working_embeddings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "models_timeout": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "models_404": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
             "models_issues": {
               "type": "object",
-              "additionalProperties": { "type": "string" }
+              "additionalProperties": {
+                "type": "string"
+              }
             }
           },
           "additionalProperties": false
         },
         "ai_api_nvidia_com": {
           "type": "object",
-          "required": ["base", "description", "note"],
+          "required": [
+            "base",
+            "description",
+            "note"
+          ],
           "properties": {
-            "base": { "type": "string", "format": "uri" },
-            "description": { "type": "string" },
-            "note": { "type": "string" }
+            "base": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
           },
           "additionalProperties": false
         },
         "api_nvcf_nvidia_com": {
           "type": "object",
-          "required": ["base", "description", "usage", "note", "function_ids"],
+          "required": [
+            "base",
+            "description",
+            "usage",
+            "note",
+            "function_ids"
+          ],
           "properties": {
-            "base": { "type": "string", "format": "uri" },
-            "description": { "type": "string" },
-            "usage": { "type": "string" },
-            "note": { "type": "string" },
+            "base": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": {
+              "type": "string"
+            },
+            "usage": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            },
             "function_ids": {
               "type": "object",
-              "additionalProperties": { "type": "string", "format": "uuid" }
+              "additionalProperties": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           },
           "additionalProperties": false
         },
         "ngc_catalog": {
           "type": "object",
-          "required": ["base", "description", "endpoints"],
+          "required": [
+            "base",
+            "description",
+            "endpoints"
+          ],
           "properties": {
-            "base": { "type": "string", "format": "uri" },
-            "description": { "type": "string" },
+            "base": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": {
+              "type": "string"
+            },
             "endpoints": {
               "type": "object",
-              "required": ["models", "resources"],
+              "required": [
+                "models",
+                "resources"
+              ],
               "properties": {
-                "models": { "type": "string" },
-                "resources": { "type": "string" }
+                "models": {
+                  "type": "string"
+                },
+                "resources": {
+                  "type": "string"
+                }
               },
               "additionalProperties": false
             }
@@ -323,29 +575,60 @@
         "how_to_use_types"
       ],
       "properties": {
-        "pattern": { "type": "string", "format": "uri" },
-        "markdown_source": { "type": "string", "format": "uri" },
-        "example": { "type": "string", "format": "uri" },
-        "how_to_use_section_selector": { "type": "string" },
-        "riva_translate_playground_selector": { "type": "string" },
+        "pattern": {
+          "type": "string",
+          "format": "uri"
+        },
+        "markdown_source": {
+          "type": "string",
+          "format": "uri"
+        },
+        "example": {
+          "type": "string",
+          "format": "uri"
+        },
+        "how_to_use_section_selector": {
+          "type": "string"
+        },
+        "riva_translate_playground_selector": {
+          "type": "string"
+        },
         "how_to_use_types": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": false
     },
     "test_results_summary": {
       "type": "object",
-      "required": ["date", "method", "results", "nvcf_function_status", "web_ui_analysis", "key_findings"],
+      "required": [
+        "date",
+        "method",
+        "results",
+        "nvcf_function_status",
+        "web_ui_analysis",
+        "key_findings"
+      ],
       "properties": {
-        "date": { "type": "string", "format": "date" },
-        "method": { "type": "string" },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "method": {
+          "type": "string"
+        },
         "results": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
         },
-        "nvcf_function_status": { "type": "string" },
+        "nvcf_function_status": {
+          "type": "string"
+        },
         "web_ui_analysis": {
           "type": "object",
           "required": [
@@ -359,23 +642,49 @@
             "how_to_use_coverage"
           ],
           "properties": {
-            "default_page_size": { "type": "integer", "minimum": 1 },
-            "pageSize_120_shows": { "type": "integer", "minimum": 0 },
-            "total_models_in_md": { "type": "integer", "minimum": 0 },
-            "missing_from_web_ui": { "type": "integer", "minimum": 0 },
-            "missing_models": { "type": "array", "items": { "type": "string" } },
-            "filter_behavior": { "type": "string" },
-            "web_ui_vs_api": { "type": "string" },
+            "default_page_size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "pageSize_120_shows": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total_models_in_md": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing_from_web_ui": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing_models": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "filter_behavior": {
+              "type": "string"
+            },
+            "web_ui_vs_api": {
+              "type": "string"
+            },
             "how_to_use_coverage": {
               "type": "object",
-              "additionalProperties": { "type": "integer", "minimum": 0 }
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
             }
           },
           "additionalProperties": false
         },
         "key_findings": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": false
@@ -396,44 +705,98 @@
         "catalog_sources"
       ],
       "properties": {
-        "last_full_scrape": { "type": "string", "format": "date" },
-        "scrape_script": { "type": "string" },
-        "scraped_data_file": { "type": "string" },
-        "web_ui_catalog_url": { "type": "string", "format": "uri" },
-        "model_detail_page_pattern": { "type": "string", "format": "uri" },
+        "last_full_scrape": {
+          "type": "string",
+          "format": "date"
+        },
+        "scrape_script": {
+          "type": "string"
+        },
+        "scraped_data_file": {
+          "type": "string"
+        },
+        "web_ui_catalog_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "model_detail_page_pattern": {
+          "type": "string",
+          "format": "uri"
+        },
         "publisher_slug_mapping": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
         },
         "how_to_use_selectors": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
         },
         "how_to_use_types": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
         },
         "auto_update_steps": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "api_endpoints_to_monitor": {
           "type": "array",
-          "items": { "type": "string", "format": "uri" }
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
         },
         "catalog_sources": {
           "type": "object",
-          "required": ["web_ui", "markdown_catalog", "integrate_api", "nvcf_functions"],
+          "required": [
+            "web_ui",
+            "markdown_catalog",
+            "integrate_api",
+            "nvcf_functions"
+          ],
           "properties": {
-            "web_ui": { "type": "string", "format": "uri" },
-            "markdown_catalog": { "type": "string", "format": "uri" },
-            "integrate_api": { "type": "string", "format": "uri" },
-            "nvcf_functions": { "type": "string", "format": "uri" }
+            "web_ui": {
+              "type": "string",
+              "format": "uri"
+            },
+            "markdown_catalog": {
+              "type": "string",
+              "format": "uri"
+            },
+            "integrate_api": {
+              "type": "string",
+              "format": "uri"
+            },
+            "nvcf_functions": {
+              "type": "string",
+              "format": "uri"
+            }
           },
           "additionalProperties": false
         }
       },
       "additionalProperties": false
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "generator_version": {
+      "type": "string"
+    },
+    "source_snapshot": {
+      "type": "string"
+    },
+    "checksum": {
+      "type": "string"
     }
   },
   "additionalProperties": false,
@@ -536,11 +899,20 @@
         },
         "integrate_api_endpoint": {
           "type": "string",
-          "enum": ["chat/completions", "embeddings"]
+          "enum": [
+            "chat/completions",
+            "embeddings"
+          ]
         },
         "ai_api_status": {
           "type": "string",
-          "enum": ["untested", "200 OK", "404 Not Found", "503 Overloaded", "Timeout"]
+          "enum": [
+            "untested",
+            "200 OK",
+            "404 Not Found",
+            "503 Overloaded",
+            "Timeout"
+          ]
         },
         "nvcf_function_id": {
           "type": "string",
@@ -548,14 +920,22 @@
         },
         "nvcf_function_status": {
           "type": "string",
-          "enum": ["unknown", "410 Gone", "200 OK", "404 Not Found", "untested"]
+          "enum": [
+            "unknown",
+            "410 Gone",
+            "200 OK",
+            "404 Not Found",
+            "untested"
+          ]
         },
         "web_ui_visible": {
           "type": "boolean"
         },
         "web_ui_filters": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "minItems": 1
         },
         "web_ui_has_how_to_use": {
@@ -563,70 +943,127 @@
         },
         "web_ui_ui_type": {
           "type": "string",
-          "enum": ["standard", "404", "unknown", "minimal", "interactive_playground"]
+          "enum": [
+            "standard",
+            "404",
+            "unknown",
+            "minimal",
+            "interactive_playground"
+          ]
         },
         "web_ui_selectors_found": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "how_to_use": {
           "type": "object",
           "properties": {
-            "has_standard_section": { "type": "boolean" },
+            "has_standard_section": {
+              "type": "boolean"
+            },
             "ui_type": {
               "type": "string",
-              "enum": ["standard", "404", "unknown", "minimal", "interactive_playground"]
+              "enum": [
+                "standard",
+                "404",
+                "unknown",
+                "minimal",
+                "interactive_playground"
+              ]
             },
             "selectors_found": {
               "type": "array",
-              "items": { "type": "string" }
+              "items": {
+                "type": "string"
+              }
             },
             "code_tabs": {
               "type": "array",
-              "items": { "type": "string" }
+              "items": {
+                "type": "string"
+              }
             },
             "invoke_url": {
-              "type": ["string", "null"],
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uri"
             },
             "key_parameters": {
               "type": "array",
-              "items": { "type": "string" }
+              "items": {
+                "type": "string"
+              }
             },
             "example_payload": {
-              "type": ["object", "null"]
+              "type": [
+                "object",
+                "null"
+              ]
             },
             "python_sdk_example": {
-              "type": ["string", "null"]
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "python_requests_example": {
-              "type": ["string", "null"]
+              "type": [
+                "string",
+                "null"
+              ]
             },
-            "streaming_example": { "type": "boolean" },
+            "streaming_example": {
+              "type": "boolean"
+            },
             "deployment_partners": {
               "type": "array",
               "items": {
                 "type": "object",
-                "required": ["name", "pricing"],
+                "required": [
+                  "name",
+                  "pricing"
+                ],
                 "properties": {
-                  "name": { "type": "string", "minLength": 1 },
-                  "pricing": { "type": "string", "minLength": 1 }
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pricing": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "date": {
+                    "type": "string"
+                  }
                 },
-                "additionalProperties": false
+                "additionalProperties": true
               }
             },
             "specs": {
               "type": "object",
               "additionalProperties": true
             },
-            "notes": { "type": "string" },
-            "error": {
-              "type": ["string", "null"]
+            "notes": {
+              "type": "string"
             },
-            "has_how_to_use": { "type": "boolean" },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_how_to_use": {
+              "type": "boolean"
+            },
             "required_params": {
               "type": "object",
-              "additionalProperties": { "type": "string" }
+              "additionalProperties": {
+                "type": "string"
+              }
             }
           },
           "additionalProperties": false
@@ -662,31 +1099,50 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["text", "image", "audio", "video"]
+            "enum": [
+              "text",
+              "image",
+              "audio",
+              "video"
+            ]
           },
           "minItems": 1
         },
         "parameters": {
-          "type": ["string", "integer", "object"],
+          "type": [
+            "string",
+            "integer",
+            "object"
+          ],
           "description": "Model parameter count (e.g., '8B', '30B', 8000000000) or 'unknown'"
         },
         "context_window": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0,
           "description": "Context window in tokens, null if unknown"
         },
         "max_output_tokens": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0,
           "description": "Max output tokens, null if unknown"
         },
         "capabilities": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "use_cases": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "recommended_config": {
           "type": "object",
@@ -694,7 +1150,9 @@
         },
         "labels": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "attributes": {
           "type": "object",
@@ -704,7 +1162,9 @@
           "type": "object",
           "additionalProperties": true
         },
-        "notes": { "type": "string" },
+        "notes": {
+          "type": "string"
+        },
         "model_id": {
           "type": "string",
           "pattern": "^[^/]+/.+$",

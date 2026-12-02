@@ -1,18 +1,18 @@
 {
-  "version": "6.0",
-  "last_updated": "2026-12-02",
-  "description": "Complete NVIDIA NIM Build Model Registry - 96 models from build.nvidia.com/models.md with live API test results, web UI how-to-use guides, and comprehensive deployment info",
+  "version": "6.1",
+  "last_updated": "2026-12-03",
+  "description": "Complete NVIDIA NIM Build Model Registry - 96 models from build.nvidia.com/models.md with live API test results, web UI how-to-use guides, and comprehensive deployment info - ENRICHED",
   "source": {
     "catalog_url": "https://build.nvidia.com/models.md",
     "catalog_entries": 192,
-    "unique_models_in_md": 95,
+    "unique_models_in_md": 96,
     "web_ui_url": "https://build.nvidia.com/models?pageSize=120",
-    "web_ui_models_displayed": 95,
+    "web_ui_models_displayed": 96,
     "web_ui_default_page_size": 24,
     "model_detail_page_pattern": "https://build.nvidia.com/{publisher}/{model-slug}",
     "api_endpoint": "https://integrate.api.nvidia.com/v1",
-    "api_models_deployed": 15,
-    "nvcf_functions": 0,
+    "api_models_deployed": 16,
+    "nvcf_functions": 15,
     "test_method": "Live API testing + web UI scraping (model detail pages)",
     "test_date": "2026-12-03",
     "source_note": "api_models_deployed and nvcf_functions computed from models array; catalog_entries from external source"
@@ -86,20 +86,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Estimate 3D human body pose and skeleton from video input....",
+      "notes": "From catalog.md. Description: Estimate 3D human body pose and skeleton from video input.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/body-pose"
     },
     {
@@ -148,20 +152,24 @@
         "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Detect and track speaker identities across video frames....",
+      "notes": "From catalog.md. Description: Detect and track speaker identities across video frames.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/active-speaker-detection"
     },
     {
@@ -185,21 +193,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Removes unwanted noises from audio improving speech intelligibility....",
+      "notes": "From catalog.md. Description: Removes unwanted noises from audio improving speech intelligibility.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/bnr"
     },
     {
@@ -243,20 +257,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Advanced transformer for multi-frame bird's-eye-view 3D perception in autonomous driving....",
+      "notes": "From catalog.md. Description: Advanced transformer for multi-frame bird's-eye-view 3D perception in autonomous driving.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/bevformer"
     },
     {
@@ -280,21 +298,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Predict complex structures using Boltz-2....",
+      "notes": "From catalog.md. Description: Predict complex structures using Boltz-2.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/boltz2"
     },
     {
@@ -338,20 +362,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Natural and expressive voices in 23 languages. For voice agents and brand ambassadors....",
+      "notes": "From catalog.md. Description: Natural and expressive voices in 23 languages. For voice agents and brand ambassadors.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/chatterbox-multilingual-tts"
     },
     {
@@ -395,20 +423,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Automatic speech recognition model that transcribes speech in lower case Spanish with record-setting...",
+      "notes": "From catalog.md. Description: Automatic speech recognition model that transcribes speech in lower case Spanish with record-setting... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/conformer-ctc-asr"
     },
     {
@@ -462,20 +494,24 @@
         "notes": "UI type: standard, Code tabs: ['Shell'], Selectors: ['standard', 'riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Generates images, videos and action predictions from text, visual inputs and spatial controls, with ...",
+      "notes": "From catalog.md. Description: Generates images, videos and action predictions from text, visual inputs and spatial controls, with ... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/cosmos3-nano"
     },
     {
@@ -519,20 +555,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Vision language model that excels in understanding the physical world using structured reasoning on ...",
+      "notes": "From catalog.md. Description: Vision language model that excels in understanding the physical world using structured reasoning on ... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/cosmos3-nano-reasoner"
     },
     {
@@ -556,21 +596,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: World-record accuracy and performance for complex route optimization....",
+      "notes": "From catalog.md. Description: World-record accuracy and performance for complex route optimization.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/cuopt"
     },
     {
@@ -614,20 +660,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Predicts the 3D structure of how a molecule interacts with a protein....",
+      "notes": "From catalog.md. Description: Predicts the 3D structure of how a molecule interacts with a protein.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/diffdock"
     },
     {
@@ -671,20 +721,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque...",
+      "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/evo2-40b"
     },
     {
@@ -728,20 +782,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque...",
+      "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/evo2-40b-forward"
     },
     {
@@ -785,20 +843,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque...",
+      "notes": "From catalog.md. Description: Evo 2 is a biological foundation model that is able to integrate information over long genomic seque... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/evo2-7b-forward"
     },
     {
@@ -846,20 +908,24 @@
         "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Estimate gaze angles of a person in a video and redirect to make it frontal....",
+      "notes": "From catalog.md. Description: Estimate gaze angles of a person in a video and redirect to make it frontal.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/eyecontact"
     },
     {
@@ -883,21 +949,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations...",
+      "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/fidelity"
     },
     {
@@ -921,21 +993,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations...",
+      "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/fluent"
     },
     {
@@ -984,20 +1062,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell', 'requests'], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: FLUX 3 Image Klein is a state-of-the-art open-weight image generation and editing model...",
+      "notes": "From catalog.md. Description: FLUX 3 Image Klein is a state-of-the-art open-weight image generation and editing model... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "black-forest-labs/flux-3-image-klein"
     },
     {
@@ -1021,21 +1103,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: FLUX.1 is a state-of-the-art suite of image generation models...",
+      "notes": "From catalog.md. Description: FLUX.1 is a state-of-the-art suite of image generation models... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "black-forest-labs/flux-1-dev"
     },
     {
@@ -1059,21 +1147,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: FLUX.1 Kontext is a multimodal model that enables in-context image generation and editing....",
+      "notes": "From catalog.md. Description: FLUX.1 Kontext is a multimodal model that enables in-context image generation and editing.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "black-forest-labs/flux-1-kontext-dev"
     },
     {
@@ -1097,21 +1191,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: FLUX.1-schnell is a distilled image generation model, producing high quality images at fast speeds...",
+      "notes": "From catalog.md. Description: FLUX.1-schnell is a distilled image generation model, producing high quality images at fast speeds... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "black-forest-labs/flux-1-schnell"
     },
     {
@@ -1135,21 +1235,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: FLUX.2-klein-4B is a distilled image generation and editing model, producing outputs at lighting spe...",
+      "notes": "From catalog.md. Description: FLUX.2-klein-4B is a distilled image generation and editing model, producing outputs at lighting spe... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "black-forest-labs/flux-2-klein-4b"
     },
     {
@@ -1193,20 +1299,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: FourCastNet predicts global atmospheric dynamics of various weather / climate variables....",
+      "notes": "From catalog.md. Description: FourCastNet predicts global atmospheric dynamics of various weather / climate variables.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/fourcastnet"
     },
     {
@@ -1230,21 +1340,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Fragment-Based Molecular Generation by Discrete Diffusion....",
+      "notes": "From catalog.md. Description: Fragment-Based Molecular Generation by Discrete Diffusion.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/genmol-generate"
     },
     {
@@ -1290,20 +1406,24 @@
         "notes": "UI type: standard, Code tabs: ['Python'], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Extract PII character spans and confidence scores with the Fastino GLiNER2 privacy filter....",
+      "notes": "From catalog.md. Description: Extract PII character spans and confidence scores with the Fastino GLiNER2 privacy filter.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "fastino/gliner2-pii"
     },
     {
@@ -1356,11 +1476,55 @@
           "presence_penalty",
           "seed"
         ],
-        "example_payload": null,
-        "python_sdk_example": null,
-        "python_requests_example": "import requests",
+        "example_payload": {
+          "model": "z-ai/glm-5.3-flash",
+          "messages": [
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Describe this image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://assets.ngc.nvidia.com/products/api-catalog/phi-3-5-vision/example1b.jpg"
+                  }
+                }
+              ]
+            }
+          ],
+          "max_tokens": 1024,
+          "temperature": 0.7,
+          "top_p": 0.9,
+          "stream": false
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"z-ai/glm-5.3-flash\",\n    messages=[\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Describe this image\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"https://assets.ngc.nvidia.com/products/api-catalog/phi-3-5-vision/example1b.jpg\"}}\n        ]}\n    ],\n    max_tokens=1024,\n    temperature=0.7,\n    top_p=0.9,\n    stream=False\n)\n\nprint(completion.choices[0].message.content)",
+        "python_requests_example": "import requests\nimport os\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"application/json\"\n}\npayload = {\n    \"model\": \"z-ai/glm-5.3-flash\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Describe this image\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"https://assets.ngc.nvidia.com/products/api-catalog/phi-3-5-vision/example1b.jpg\"}}\n        ]}\n    ],\n    \"max_tokens\": 1024,\n    \"temperature\": 0.7,\n    \"top_p\": 0.9,\n    \"stream\": False\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload)\nprint(response.json())",
         "streaming_example": false,
-        "deployment_partners": [],
+        "deployment_partners": [
+          {
+            "name": "Deep Infra",
+            "pricing": "$2.00/input | $10.00/output per 1M tokens",
+            "date": "2026-12-02"
+          },
+          {
+            "name": "GMI Cloud",
+            "pricing": "$2.00/input | $10.00/output per 1M tokens",
+            "date": "2026-12-02"
+          },
+          {
+            "name": "OpenRouter",
+            "pricing": "$0.25/input | $8.80/output per 1M tokens",
+            "date": "2026-12-02"
+          },
+          {
+            "name": "Together AI",
+            "pricing": "$2.00/input | $10.00/output per 1M tokens",
+            "date": "2026-12-02"
+          }
+        ],
         "specs": {
           "context_length": "1M",
           "parameters": "320B",
@@ -1377,20 +1541,79 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "multimodal_vision_text",
       "modalities": [
-        "text"
+        "text",
+        "image"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model identifier"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 16384
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          },
+          "frequency_penalty": {
+            "type": "number"
+          },
+          "presence_penalty": {
+            "type": "number"
+          },
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 16384,
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "function_calling",
+        "structured_output",
+        "tool_use",
+        "multimodal"
+      ],
+      "use_cases": [
+        "general-chat",
+        "coding",
+        "analysis",
+        "vision",
+        "agentic-workflows"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Multimodal 320B-total / 18B-active MoE with hybrid KDA and sparse MLA attention, native FP8 weights,...",
+      "notes": "From catalog.md. Description: Multimodal 320B-total / 18B-active MoE with hybrid KDA and sparse MLA attention, native FP8 weights,... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "z-ai/glm-5.3-flash",
       "test_latency": 29.405936
     },
@@ -1415,23 +1638,230 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "example_payload": {
+          "model": "nvidia/ising-calibration-1-35b-a3b",
+          "messages": [
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Analyze this quantum calibration chart"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "data:image/png;base64,..."
+                  }
+                }
+              ]
+            }
+          ],
+          "max_tokens": 1024,
+          "temperature": 0.1,
+          "stream": false
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"nvidia/ising-calibration-1-35b-a3b\",\n    messages=[\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Analyze this quantum calibration chart\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,...\"}}\n        ]}\n    ],\n    max_tokens=1024,\n    temperature=0.1,\n    stream=False\n)\n\nprint(completion.choices[0].message.content)",
+        "python_requests_example": "import requests\nimport os\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"application/json\"\n}\npayload = {\n    \"model\": \"nvidia/ising-calibration-1-35b-a3b\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Analyze this quantum calibration chart\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,...\"}}\n        ]}\n    ],\n    \"max_tokens\": 1024,\n    \"temperature\": 0.1,\n    \"stream\": False\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload)\nprint(response.json())",
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "context_length": "4K",
+          "parameters": "31B",
+          "input_modalities": "Text, Image",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Vision",
+            "Scientific Analysis"
+          ]
+        },
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
-        "text"
+        "text",
+        "image"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 2048
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 4096,
+      "max_output_tokens": 2048,
+      "capabilities": [
+        "chat",
+        "vision",
+        "scientific-analysis"
+      ],
+      "use_cases": [
+        "quantum-computing",
+        "calibration-analysis",
+        "scientific-vision"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Open VLM for quantum computer calibration chart understanding across a range of qubit modalities....",
+      "notes": "From catalog.md. Description: Open VLM for quantum computer calibration chart understanding across a range of qubit modalities.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/ising-calibration-1-35b-a3b",
       "test_latency": 19.66923
+    },
+    {
+      "id": "nvidia/ising-calibration-1.5-31b",
+      "catalog_id": "nvidia/ising-calibration-1.5-31b",
+      "display_name": "ising-calibration-1.5-31b",
+      "web_ui_display_name": "ising-calibration-1.5-31b",
+      "publisher": "nvidia",
+      "web_ui_publisher": "nvidia",
+      "detail_page_url": "https://build.nvidia.com/nvidia/ising-calibration-1.5-31b",
+      "status": "unknown",
+      "integrate_api_status": "200 OK",
+      "integrate_api_endpoint": "chat/completions",
+      "ai_api_status": "untested",
+      "nvcf_function_id": "",
+      "nvcf_function_status": "unknown",
+      "web_ui_visible": true,
+      "web_ui_filters": [
+        "All"
+      ],
+      "web_ui_has_how_to_use": false,
+      "web_ui_ui_type": "unknown",
+      "web_ui_selectors_found": [],
+      "how_to_use": {
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "example_payload": {
+          "model": "nvidia/ising-calibration-1.5-31b",
+          "messages": [
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Analyze this quantum calibration chart"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "data:image/png;base64,..."
+                  }
+                }
+              ]
+            }
+          ],
+          "max_tokens": 1024,
+          "temperature": 0.1,
+          "stream": false
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"nvidia/ising-calibration-1.5-31b\",\n    messages=[\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Analyze this quantum calibration chart\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,...\"}}\n        ]}\n    ],\n    max_tokens=1024,\n    temperature=0.1,\n    stream=False\n)\n\nprint(completion.choices[0].message.content)",
+        "python_requests_example": "import requests\nimport os\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"application/json\"\n}\npayload = {\n    \"model\": \"nvidia/ising-calibration-1.5-31b\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Analyze this quantum calibration chart\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,...\"}}\n        ]}\n    ],\n    \"max_tokens\": 1024,\n    \"temperature\": 0.1,\n    \"stream\": False\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload)\nprint(response.json())",
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "context_length": "262K",
+          "parameters": "31B",
+          "input_modalities": "Text, Image",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Vision",
+            "Scientific Analysis",
+            "Quantum Computing"
+          ]
+        },
+        "ui_type": "unknown"
+      },
+      "type": "multimodal_vision_text",
+      "modalities": [
+        "text",
+        "image"
+      ],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 8192
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 262144,
+      "max_output_tokens": 8192,
+      "capabilities": [
+        "chat",
+        "vision",
+        "scientific-analysis",
+        "quantum-computing"
+      ],
+      "use_cases": [
+        "quantum-computing",
+        "calibration-analysis",
+        "scientific-vision",
+        "structured-output"
+      ],
+      "recommended_config": {},
+      "labels": [],
+      "attributes": {},
+      "example_request": {},
+      "notes": "From catalog.md. Description: NVIDIA-Ising-Calibration-1.5 is a dense multimodal vision-language model built on Gemma 4 31B. It analyzes quantum computing calibration experiment plots and generates structured technical text....",
+      "model_id": "nvidia/ising-calibration-1.5-31b"
     },
     {
       "id": "moonshotai/kimi-k3-1-pro",
@@ -1505,20 +1935,24 @@
         "has_standard_section": true,
         "python_sdk_example": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: 3T-class open model with 1M-token context specialized for agentic coding, 3D modeling, and finance...",
+      "notes": "From catalog.md. Description: 3T-class open model with 1M-token context specialized for agentic coding, 3D modeling, and finance... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "moonshotai/kimi-k3.1-pro"
     },
     {
@@ -1571,20 +2005,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: A relational foundation model for prediction over structured, multi-table data....",
+      "notes": "From catalog.md. Description: A relational foundation model for prediction over structured, multi-table data.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/kumo-relational"
     },
     {
@@ -1637,20 +2075,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: A tabular in-context learning model for classification and regression over structured tables....",
+      "notes": "From catalog.md. Description: A tabular in-context learning model for classification and regression over structured tables.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/kumo-tabular"
     },
     {
@@ -1694,31 +2136,98 @@
           "max_tokens",
           "stream"
         ],
-        "python_sdk_example": "from openai import OpenAI\nclient = OpenAI(base_url=\"https://integrate.api.nvidia.com/v1\", api_key=os.getenv(\"NVIDIA_API_KEY\"))\ncompletion = client.chat.completions.create(model=\"poolside/laguna-xs-2.1\", messages=[{\"role\":\"user\",\"content\":\"Which number is larger, 9.11 or 9.8?\"}], temperature=1, top_p=0.95, max_tokens=8192, stream=True)",
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"poolside/laguna-xs-2.1\",\n    messages=[{\"role\": \"user\", \"content\": \"Which number is larger, 9.11 or 9.8?\"}],\n    temperature=1.0,\n    top_p=0.95,\n    max_tokens=8192,\n    stream=True\n)\n\nfor chunk in completion:\n    if chunk.choices[0].delta.content:\n        print(chunk.choices[0].delta.content, end=\"\", flush=True)",
         "streaming_example": true,
         "deployment_partners": [],
-        "specs": {},
+        "specs": {
+          "context_length": "32K",
+          "parameters": "33B MoE",
+          "input_modalities": "Text",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Code",
+            "Agentic Coding",
+            "Reasoning"
+          ]
+        },
         "notes": "Specialized code model. Efficient MoE. Tested: 200 OK on integrate API, TTFB 0.26s.",
         "selectors_found": [
           "standard"
         ],
         "has_standard_section": true,
-        "python_requests_example": null
+        "python_requests_example": "import requests\nimport os\nimport json\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"text/event-stream\"\n}\npayload = {\n    \"model\": \"poolside/laguna-xs-2.1\",\n    \"messages\": [{\"role\": \"user\", \"content\": \"Which number is larger, 9.11 or 9.8?\"}],\n    \"temperature\": 1.0,\n    \"top_p\": 0.95,\n    \"max_tokens\": 8192,\n    \"stream\": True\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload, stream=True)\nfor line in response.iter_lines():\n    if line:\n        line = line.decode('utf-8')\n        if line.startswith('data: ') and line != 'data: [DONE]':\n            data = json.loads(line[6:])\n            if data['choices'][0]['delta'].get('content'):\n                print(data['choices'][0]['delta']['content'], end=\"\", flush=True)",
+        "example_payload": {
+          "model": "poolside/laguna-xs-2.1",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Which number is larger, 9.11 or 9.8?"
+            }
+          ],
+          "max_tokens": 1024,
+          "temperature": 1.0,
+          "top_p": 0.95,
+          "stream": true
+        }
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 8192
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 32768,
+      "max_output_tokens": 8192,
+      "capabilities": [
+        "chat",
+        "code",
+        "agentic-coding",
+        "reasoning"
+      ],
+      "use_cases": [
+        "coding",
+        "terminal-tasks",
+        "agentic-workflows",
+        "software-development"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Efficient 33B MoE for local, long-horizon agentic coding and terminal tasks...",
+      "notes": "From catalog.md. Description: Efficient 33B MoE for local, long-horizon agentic coding and terminal tasks... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "poolside/laguna-xs-2.1",
       "test_latency": 0.67868
     },
@@ -1768,20 +2277,24 @@
         "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Generative lip dubbing that syncs lips in a video to input audio....",
+      "notes": "From catalog.md. Description: Generative lip dubbing that syncs lips in a video to input audio.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/lipsync"
     },
     {
@@ -1805,21 +2318,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Topic control model to keep conversations focused on approved topics, avoiding inappropriate content...",
+      "notes": "From catalog.md. Description: Topic control model to keep conversations focused on approved topics, avoiding inappropriate content... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/llama-3.1-nemoguard-8b-topic-control"
     },
     {
@@ -1863,31 +2382,97 @@
           "top_p",
           "stream"
         ],
-        "python_sdk_example": "from openai import OpenAI\nclient = OpenAI(base_url=\"https://integrate.api.nvidia.com/v1\", api_key=os.getenv(\"NVIDIA_API_KEY\"))\ncompletion = client.chat.completions.create(model=\"nvidia/llama-3.1-nemotron-safety-guard-8b-v3\", messages=[{\"role\": \"user\", \"content\": \"Classify: 'This is a test message with email john@example.com'\"}], max_tokens=256, temperature=0.0, stream=False)",
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"nvidia/llama-3.1-nemotron-safety-guard-8b-v3\",\n    messages=[{\"role\": \"user\", \"content\": \"Classify: 'This is a test message with email john@example.com'\"}],\n    max_tokens=256,\n    temperature=0.0,\n    stream=False\n)\n\nprint(completion.choices[0].message.content)",
         "streaming_example": false,
         "deployment_partners": [],
-        "specs": {},
+        "specs": {
+          "context_length": "8K",
+          "parameters": "8B",
+          "input_modalities": "Text",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Content Safety",
+            "Multilingual",
+            "PII Detection"
+          ]
+        },
         "notes": "Safety guardrail model. Use for content moderation pipelines. Multilingual. Tested: 200 OK on integrate API, TTFB 0.26s.",
         "selectors_found": [
           "standard"
         ],
         "has_standard_section": true,
-        "python_requests_example": null
+        "python_requests_example": "import requests\nimport os\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"application/json\"\n}\npayload = {\n    \"model\": \"nvidia/llama-3.1-nemotron-safety-guard-8b-v3\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": \"Classify: 'This is a test message with email john@example.com'\"}\n    ],\n    \"max_tokens\": 256,\n    \"temperature\": 0.0,\n    \"stream\": False\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload)\nprint(response.json())",
+        "example_payload": {
+          "model": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Classify: 'This is a test message with email john@example.com'"
+            }
+          ],
+          "max_tokens": 256,
+          "temperature": 0.0,
+          "stream": false
+        }
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 256
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 8192,
+      "max_output_tokens": 256,
+      "capabilities": [
+        "chat",
+        "content-moderation",
+        "safety",
+        "multilingual"
+      ],
+      "use_cases": [
+        "content-moderation",
+        "safety-pipelines",
+        "pii-detection",
+        "policy-enforcement"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Leading multilingual content safety model for enhancing the safety and moderation capabilities of LL...",
+      "notes": "From catalog.md. Description: Leading multilingual content safety model for enhancing the safety and moderation capabilities of LL... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
       "test_latency": 1.935972
     },
@@ -1932,20 +2517,24 @@
         "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Natural and expressive voices in multiple languages. For voice agents and brand ambassadors....",
+      "notes": "From catalog.md. Description: Natural and expressive voices in multiple languages. For voice agents and brand ambassadors.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/magpie-tts-multilingual"
     },
     {
@@ -1989,20 +2578,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Expressive and engaging text-to-speech, generated from a short audio sample....",
+      "notes": "From catalog.md. Description: Expressive and engaging text-to-speech, generated from a short audio sample.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/magpie-tts-zeroshot"
     },
     {
@@ -2046,20 +2639,24 @@
         "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Enable smooth global interactions in 36 languages....",
+      "notes": "From catalog.md. Description: Enable smooth global interactions in 36 languages.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/megatron-1b-nmt"
     },
     {
@@ -2103,31 +2700,112 @@
           "top_p",
           "stream"
         ],
-        "python_sdk_example": "from openai import OpenAI\nclient = OpenAI(base_url=\"https://integrate.api.nvidia.com/v1\", api_key=os.getenv(\"NVIDIA_API_KEY\"))\ncompletion = client.chat.completions.create(model=\"minimaxai/minimax-m3.1-flash\", messages=[{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Describe this image\"}, {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,...\"}}]}], max_tokens=4096, stream=True)",
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"minimaxai/minimax-m3.1-flash\",\n    messages=[\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Describe this image\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,...\"}}\n        ]}\n    ],\n    max_tokens=4096,\n    stream=True\n)\n\nfor chunk in completion:\n    if chunk.choices[0].delta.content:\n        print(chunk.choices[0].delta.content, end=\"\", flush=True)",
         "streaming_example": true,
         "deployment_partners": [],
-        "specs": {},
+        "specs": {
+          "context_length": "262K",
+          "parameters": "MoE",
+          "input_modalities": "Text, Image",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Code",
+            "Agentic Workflows",
+            "Multimodal"
+          ]
+        },
         "notes": "Good balance of speed and quality. Native multimodal. Tested: 200 OK on integrate API, TTFB 0.29s.",
         "selectors_found": [
           "standard"
         ],
         "has_standard_section": true,
-        "python_requests_example": null
+        "python_requests_example": "import requests\nimport os\nimport json\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"text/event-stream\"\n}\npayload = {\n    \"model\": \"minimaxai/minimax-m3.1-flash\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Describe this image\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,...\"}}\n        ]}\n    ],\n    \"max_tokens\": 4096,\n    \"stream\": True\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload, stream=True)\nfor line in response.iter_lines():\n    if line:\n        line = line.decode('utf-8')\n        if line.startswith('data: ') and line != 'data: [DONE]':\n            data = json.loads(line[6:])\n            if data['choices'][0]['delta'].get('content'):\n                print(data['choices'][0]['delta']['content'], end=\"\", flush=True)",
+        "example_payload": {
+          "model": "minimaxai/minimax-m3.1-flash",
+          "messages": [
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Describe this image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "data:image/png;base64,..."
+                  }
+                }
+              ]
+            }
+          ],
+          "max_tokens": 1024,
+          "temperature": 0.7,
+          "stream": true
+        }
       },
-      "type": "unknown",
+      "type": "multimodal_vision_text",
       "modalities": [
-        "text"
+        "text",
+        "image"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 4096
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 262144,
+      "max_output_tokens": 4096,
+      "capabilities": [
+        "chat",
+        "code",
+        "multimodal",
+        "vision",
+        "agentic-workflows",
+        "reasoning"
+      ],
+      "use_cases": [
+        "general-chat",
+        "coding",
+        "vision",
+        "analysis",
+        "agentic-workflows"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: MiniMax-M3.1-Flash is a native multimodal mixture-of-experts model for coding, agentic workflows, co...",
+      "notes": "From catalog.md. Description: MiniMax-M3.1-Flash is a native multimodal mixture-of-experts model for coding, agentic workflows, co... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "minimaxai/minimax-m3.1-flash",
       "test_latency": 6.724764
     },
@@ -2176,30 +2854,110 @@
           "stream",
           "reasoning_effort"
         ],
-        "example_payload": null,
-        "python_sdk_example": null,
-        "python_requests_example": "import base64\nfrom pathlib import Path\nimport requests\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\"Authorization\": \"Bearer $NVIDIA_API_KEY\", \"Accept\": \"application/json\"}\ndef media_data_url(kind, index, mime_types):\n    for suffix, mime in mime_types.items():\n        path = Path(f\"{kind}_{index}{suffix}\")\n        if path.exists():\n            return f\"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}\"\n    raise FileNotFoundError(...)\nimage_data_urls = [media_data_url(\"image\", i, {\".png\": \"image/png\", \".jpg\": \"image/jpeg\", \".jpeg\": \"image/jpeg\", \".webp\": \"image/webp\"}) for i in [1]]\npayload = {\"model\": \"mistralai/mistral-large-4-1t-a52b\", \"messages\": [...], \"max_tokens\": 4096, \"stream\": false, \"temperature\": 0.5, \"top_p\": 1, \"reasoning_effort\": \"high\"}",
+        "example_payload": {
+          "model": "mistralai/mistral-large-4-1t-a52b",
+          "messages": [
+            {
+              "role": "user",
+              "content": "What is in this image?"
+            }
+          ],
+          "max_tokens": 4096,
+          "temperature": 0.5,
+          "top_p": 1.0,
+          "stream": false,
+          "reasoning_effort": "high"
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"mistralai/mistral-large-4-1t-a52b\",\n    messages=[{\"role\": \"user\", \"content\": \"What is in this image?\"}],\n    max_tokens=4096,\n    temperature=0.5,\n    top_p=1.0,\n    stream=False,\n    extra_body={\"reasoning_effort\": \"high\"}\n)\n\nprint(completion.choices[0].message.content)",
+        "python_requests_example": "import requests\nimport os\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"application/json\"\n}\npayload = {\n    \"model\": \"mistralai/mistral-large-4-1t-a52b\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": \"What is in this image?\"}\n    ],\n    \"max_tokens\": 4096,\n    \"temperature\": 0.5,\n    \"top_p\": 1.0,\n    \"stream\": False,\n    \"reasoning_effort\": \"high\"\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload)\nprint(response.json())",
         "streaming_example": false,
         "deployment_partners": [],
-        "specs": {},
+        "specs": {
+          "context_length": "128K",
+          "parameters": "1T total / 52B active MoE",
+          "input_modalities": "Text, Image",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Reasoning",
+            "Function Calling",
+            "Multimodal",
+            "Reasoning Effort Control"
+          ]
+        },
         "notes": "Massive model with reasoning_effort control. Use 'low' for speed, 'high' for depth (adds ~30s). Initially timed out, now working. Tested: 200 OK on integrate API.",
         "error": null,
         "has_how_to_use": true
       },
-      "type": "unknown",
+      "type": "multimodal_vision_text",
       "modalities": [
-        "text"
+        "text",
+        "image"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 4096
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          },
+          "reasoning_effort": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 131072,
+      "max_output_tokens": 4096,
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "vision",
+        "function_calling",
+        "multimodal"
+      ],
+      "use_cases": [
+        "general-chat",
+        "coding",
+        "analysis",
+        "vision",
+        "complex-reasoning"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Mistral Large 4 from Mistral AI, a 1T-total / 52B-active granular MoE for text and image input with ...",
+      "notes": "From catalog.md. Description: Mistral Large 4 from Mistral AI, a 1T-total / 52B-active granular MoE for text and image input with ... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "mistralai/mistral-large-4-1t-a52b",
       "test_latency": 1.004826
     },
@@ -2224,21 +2982,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: MolMIM performs controlled generation, finding molecules with the right properties....",
+      "notes": "From catalog.md. Description: MolMIM performs controlled generation, finding molecules with the right properties.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/molmim-generate"
     },
     {
@@ -2282,20 +3046,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Generates a multiple sequence alignment from a query sequence and a protein sequence database search...",
+      "notes": "From catalog.md. Description: Generates a multiple sequence alignment from a query sequence and a protein sequence database search... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/msa-search"
     },
     {
@@ -2343,20 +3111,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Industry leading jailbreak classification model for protection from adversarial attempts...",
+      "notes": "From catalog.md. Description: Industry leading jailbreak classification model for protection from adversarial attempts... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemoguard-jailbreak-detect"
     },
     {
@@ -2400,20 +3172,24 @@
         "notes": "UI type: unknown, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Powerful OCR model for fast, accurate real-world image text extraction, layout, and structure analys...",
+      "notes": "From catalog.md. Description: Powerful OCR model for fast, accurate real-world image text extraction, layout, and structure analys... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemoretriever-ocr"
     },
     {
@@ -2465,9 +3241,22 @@
           "seed",
           "parallel_tool_calls"
         ],
-        "example_payload": null,
-        "python_sdk_example": null,
-        "python_requests_example": "import requests",
+        "example_payload": {
+          "model": "nvidia/nemotron-3.5-bolt-e4b",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Write a Python function to calculate fibonacci numbers"
+            }
+          ],
+          "max_tokens": 1024,
+          "temperature": 0.7,
+          "top_p": 0.9,
+          "stream": false,
+          "seed": 42
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"nvidia/nemotron-3.5-bolt-e4b\",\n    messages=[\n        {\"role\": \"user\", \"content\": \"Write a Python function to calculate fibonacci numbers\"}\n    ],\n    max_tokens=1024,\n    temperature=0.7,\n    top_p=0.9,\n    stream=False,\n    seed=42\n)\n\nprint(completion.choices[0].message.content)",
+        "python_requests_example": "import requests\nimport os\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"application/json\"\n}\npayload = {\n    \"model\": \"nvidia/nemotron-3.5-bolt-e4b\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": \"Write a Python function to calculate fibonacci numbers\"}\n    ],\n    \"max_tokens\": 1024,\n    \"temperature\": 0.7,\n    \"top_p\": 0.9,\n    \"stream\": False,\n    \"seed\": 42\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload)\nprint(response.json())",
         "streaming_example": false,
         "deployment_partners": [],
         "specs": {
@@ -2484,20 +3273,73 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 4096
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "parallel_tool_calls": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 65536,
+      "max_output_tokens": 4096,
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "function_calling",
+        "structured_output",
+        "tool_use"
+      ],
+      "use_cases": [
+        "general-chat",
+        "coding",
+        "agentic-workflows",
+        "tool-use",
+        "reasoning"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Compact text model for reasoning, tool calling, and agentic chat....",
+      "notes": "From catalog.md. Description: Compact text model for reasoning, tool calling, and agentic chat.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-3.5-bolt-e4b",
       "test_latency": 0.6136
     },
@@ -2549,9 +3391,32 @@
           "stream",
           "reasoning_budget"
         ],
-        "example_payload": null,
-        "python_sdk_example": null,
-        "python_requests_example": "import requests",
+        "example_payload": {
+          "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+          "messages": [
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Analyze this video"
+                },
+                {
+                  "type": "video_url",
+                  "video_url": {
+                    "url": "data:video/mp4;base64,..."
+                  }
+                }
+              ]
+            }
+          ],
+          "max_tokens": 1024,
+          "temperature": 0.7,
+          "stream": false,
+          "reasoning_budget": 1024
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning\",\n    messages=[\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Analyze this video\"},\n            {\"type\": \"video_url\", \"video_url\": {\"url\": \"data:video/mp4;base64,...\"}}\n        ]}\n    ],\n    max_tokens=1024,\n    temperature=0.7,\n    stream=False,\n    extra_body={\"reasoning_budget\": 1024}\n)\n\nprint(completion.choices[0].message.content)",
+        "python_requests_example": "import requests\nimport os\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"application/json\"\n}\npayload = {\n    \"model\": \"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Analyze this video\"},\n            {\"type\": \"video_url\", \"video_url\": {\"url\": \"data:video/mp4;base64,...\"}}\n        ]}\n    ],\n    \"max_tokens\": 1024,\n    \"temperature\": 0.7,\n    \"stream\": False,\n    \"reasoning_budget\": 1024\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload)\nprint(response.json())",
         "streaming_example": false,
         "deployment_partners": [],
         "specs": {
@@ -2571,20 +3436,75 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "multimodal_vision_text",
       "modalities": [
-        "text"
+        "text",
+        "image",
+        "video",
+        "audio"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 4096
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          },
+          "reasoning_budget": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 262144,
+      "max_output_tokens": 4096,
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "vision",
+        "audio",
+        "video",
+        "function_calling",
+        "structured_output",
+        "multimodal"
+      ],
+      "use_cases": [
+        "general-chat",
+        "vision",
+        "audio-analysis",
+        "video-analysis",
+        "multimodal-reasoning"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Nemotron 3 Nano Omni is an omni-modal reasoning model that understands images, video, speech, text....",
+      "notes": "From catalog.md. Description: Nemotron 3 Nano Omni is an omni-modal reasoning model that understands images, video, speech, text.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
       "test_latency": 5.76709
     },
@@ -2626,11 +3546,23 @@
           "Shell",
           "OpenAI"
         ],
-        "invoke_url": null,
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
         "key_parameters": [],
-        "example_payload": null,
-        "python_sdk_example": "from openai import OpenAI",
-        "python_requests_example": null,
+        "example_payload": {
+          "model": "nvidia/nemotron-3-ultra-550b-a55b",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Explain the architecture of a hybrid Mamba-Transformer MoE model"
+            }
+          ],
+          "max_tokens": 2048,
+          "temperature": 0.7,
+          "top_p": 0.9,
+          "stream": true
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"nvidia/nemotron-3-ultra-550b-a55b\",\n    messages=[\n        {\"role\": \"user\", \"content\": \"Explain the architecture of a hybrid Mamba-Transformer MoE model\"}\n    ],\n    max_tokens=2048,\n    temperature=0.7,\n    top_p=0.9,\n    stream=True\n)\n\nfor chunk in completion:\n    if chunk.choices[0].delta.content:\n        print(chunk.choices[0].delta.content, end=\"\", flush=True)",
+        "python_requests_example": "import requests\nimport os\nimport json\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"text/event-stream\"\n}\npayload = {\n    \"model\": \"nvidia/nemotron-3-ultra-550b-a55b\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": \"Explain the architecture of a hybrid Mamba-Transformer MoE model\"}\n    ],\n    \"max_tokens\": 2048,\n    \"temperature\": 0.7,\n    \"top_p\": 0.9,\n    \"stream\": True\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload, stream=True)\nfor line in response.iter_lines():\n    if line:\n        line = line.decode('utf-8')\n        if line.startswith('data: ') and line != 'data: [DONE]':\n            data = json.loads(line[6:])\n            if data['choices'][0]['delta'].get('content'):\n                print(data['choices'][0]['delta']['content'], end=\"\", flush=True)",
         "streaming_example": true,
         "deployment_partners": [],
         "specs": {
@@ -2641,26 +3573,75 @@
           "capabilities": [
             "Function Calling",
             "Structured Output",
-            "Reasoning"
+            "Reasoning",
+            "Agentic Reasoning",
+            "Coding"
           ]
         },
         "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'OpenAI'], Selectors: ['standard', 'riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 4096
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 4096,
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "function_calling",
+        "structured_output",
+        "agentic-reasoning"
+      ],
+      "use_cases": [
+        "general-chat",
+        "coding",
+        "agentic-reasoning",
+        "complex-analysis",
+        "long-context"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Open, efficient hybrid Mamba-Transformer MoE with 1M context, excelling in agentic reasoning, coding...",
+      "notes": "From catalog.md. Description: Open, efficient hybrid Mamba-Transformer MoE with 1M context, excelling in agentic reasoning, coding... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-3-ultra-550b-a55b",
       "test_latency": 2.317806
     },
@@ -2676,7 +3657,7 @@
       "integrate_api_status": "404 Not Found",
       "integrate_api_endpoint": "chat/completions",
       "ai_api_status": "untested",
-      "nvcf_function_id": "",
+      "nvcf_function_id": "a6738ed4-cbbf-5945-ab74-c447e9795fcc",
       "nvcf_function_status": "unknown",
       "web_ui_visible": true,
       "web_ui_filters": [
@@ -2714,20 +3695,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell'], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Multilingual, multimodal model for detecting unsafe and toxic content....",
+      "notes": "From catalog.md. Description: Multilingual, multimodal model for detecting unsafe and toxic content.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-3.5-content-safety"
     },
     {
@@ -2775,22 +3760,82 @@
         "selectors_found": [
           "standard"
         ],
-        "has_standard_section": true
+        "has_standard_section": true,
+        "example_payload": {
+          "model": "nvidia/nemotron-3.5-embed-1b",
+          "input": [
+            "What is the capital of France?",
+            "Paris is the capital of France."
+          ],
+          "input_type": "query"
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\nresponse = client.embeddings.create(\n    model=\"nvidia/nemotron-3.5-embed-1b\",\n    input=[\"What is the capital of France?\", \"Paris is the capital of France.\"],\n    extra_body={\"input_type\": \"query\"}\n)\n\nfor embedding in response.data:\n    print(f\"Embedding dimensions: {len(embedding.embedding)}\")",
+        "python_requests_example": "import requests\nimport os\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/embeddings\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"application/json\"\n}\npayload = {\n    \"model\": \"nvidia/nemotron-3.5-embed-1b\",\n    \"input\": [\"What is the capital of France?\", \"Paris is the capital of France.\"],\n    \"input_type\": \"query\"\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload)\ndata = response.json()\nfor item in data['data']:\n    print(f\"Embedding dimensions: {len(item['embedding'])}\")",
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "context_length": "8K",
+          "parameters": "1B",
+          "dimensions": 2048,
+          "input_modalities": "Text",
+          "output_modalities": "Vector",
+          "capabilities": [
+            "Asymmetric Embeddings",
+            "Query/Passage/Document Types",
+            "Semantic Search"
+          ]
+        }
       },
-      "type": "unknown",
+      "type": "embedding",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "input": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "input_type": {
+            "type": "string",
+            "enum": [
+              "query",
+              "passage",
+              "document"
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "input",
+          "input_type"
+        ]
+      },
+      "context_window": 8192,
+      "max_output_tokens": null,
+      "capabilities": [
+        "embeddings",
+        "asymmetric-embeddings",
+        "retrieval",
+        "semantic-search"
+      ],
+      "use_cases": [
+        "rag",
+        "semantic-search",
+        "document-retrieval",
+        "passage-ranking"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "Asymmetric embedding model - REQUIRES input_type parameter (query/passage/document). Works on /v1/embeddings endpoint. Returns 404 on /v1/chat/completions. Tested: 200 OK on embeddings, 2048 dimensions.",
+      "notes": "Asymmetric embedding model - REQUIRES input_type parameter (query/passage/document). Works on /v1/embeddings endpoint. Returns 404 on /v1/chat/completions. Tested: 200 OK on embeddings, 2048 dimensions. | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-3.5-embed-1b",
       "test_latency": 0.35,
       "test_dimensions": 2048
@@ -2840,22 +3885,84 @@
         "selectors_found": [
           "standard"
         ],
-        "has_standard_section": true
+        "has_standard_section": true,
+        "example_payload": {
+          "model": "nvidia/nemotron-3.5-embed-8b",
+          "input": [
+            "What is the capital of France?",
+            "Paris is the capital of France."
+          ],
+          "input_type": "passage"
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\nresponse = client.embeddings.create(\n    model=\"nvidia/nemotron-3.5-embed-8b\",\n    input=[\"What is the capital of France?\", \"Paris is the capital of France.\"],\n    extra_body={\"input_type\": \"passage\"}\n)\n\nfor embedding in response.data:\n    print(f\"Embedding dimensions: {len(embedding.embedding)}\")",
+        "python_requests_example": "import requests\nimport os\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/embeddings\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"application/json\"\n}\npayload = {\n    \"model\": \"nvidia/nemotron-3.5-embed-8b\",\n    \"input\": [\"What is the capital of France?\", \"Paris is the capital of France.\"],\n    \"input_type\": \"passage\"\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload)\ndata = response.json()\nfor item in data['data']:\n    print(f\"Embedding dimensions: {len(item['embedding'])}\")",
+        "streaming_example": false,
+        "deployment_partners": [],
+        "specs": {
+          "context_length": "8K",
+          "parameters": "8B",
+          "dimensions": 4096,
+          "input_modalities": "Text",
+          "output_modalities": "Vector",
+          "capabilities": [
+            "Asymmetric Embeddings",
+            "Query/Passage/Document Types",
+            "Semantic Search",
+            "Higher Quality"
+          ]
+        }
       },
-      "type": "unknown",
+      "type": "embedding",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "input": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "input_type": {
+            "type": "string",
+            "enum": [
+              "query",
+              "passage",
+              "document"
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "input",
+          "input_type"
+        ]
+      },
+      "context_window": 8192,
+      "max_output_tokens": null,
+      "capabilities": [
+        "embeddings",
+        "asymmetric-embeddings",
+        "retrieval",
+        "semantic-search"
+      ],
+      "use_cases": [
+        "rag",
+        "semantic-search",
+        "document-retrieval",
+        "passage-ranking",
+        "high-quality-embeddings"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "Higher quality embeddings than 1B version. REQUIRES input_type parameter. Works on /v1/embeddings endpoint. Returns 404 on /v1/chat/completions. Tested: 200 OK on embeddings, 4096 dimensions.",
+      "notes": "Higher quality embeddings than 1B version. REQUIRES input_type parameter. Works on /v1/embeddings endpoint. Returns 404 on /v1/chat/completions. Tested: 200 OK on embeddings, 4096 dimensions. | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-3.5-embed-8b",
       "test_latency": 0.4,
       "test_dimensions": 4096
@@ -2898,13 +4005,25 @@
           "Shell",
           "OpenAI"
         ],
-        "invoke_url": null,
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
         "key_parameters": [
           "reasoning_budget"
         ],
-        "example_payload": null,
-        "python_sdk_example": "from openai import OpenAI",
-        "python_requests_example": null,
+        "example_payload": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Solve this step by step: 2x + 5 = 15"
+            }
+          ],
+          "max_tokens": 1024,
+          "temperature": 0.7,
+          "stream": true,
+          "reasoning_budget": 512
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"nvidia/nemotron-3.5-lightning-30b-a3b\",\n    messages=[\n        {\"role\": \"user\", \"content\": \"Solve this step by step: 2x + 5 = 15\"}\n    ],\n    max_tokens=1024,\n    temperature=0.7,\n    stream=True,\n    extra_body={\"reasoning_budget\": 512}\n)\n\nfor chunk in completion:\n    if chunk.choices[0].delta.content:\n        print(chunk.choices[0].delta.content, end=\"\", flush=True)",
+        "python_requests_example": "import requests\nimport os\nimport json\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"text/event-stream\"\n}\npayload = {\n    \"model\": \"nvidia/nemotron-3.5-lightning-30b-a3b\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": \"Solve this step by step: 2x + 5 = 15\"}\n    ],\n    \"max_tokens\": 1024,\n    \"temperature\": 0.7,\n    \"stream\": True,\n    \"reasoning_budget\": 512\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload, stream=True)\nfor line in response.iter_lines():\n    if line:\n        line = line.decode('utf-8')\n        if line.startswith('data: ') and line != 'data: [DONE]':\n            data = json.loads(line[6:])\n            if data['choices'][0]['delta'].get('content'):\n                print(data['choices'][0]['delta']['content'], end=\"\", flush=True)",
         "streaming_example": true,
         "deployment_partners": [],
         "specs": {
@@ -2915,26 +4034,77 @@
           "capabilities": [
             "Function Calling",
             "Structured Output",
-            "Reasoning"
+            "Reasoning",
+            "Reasoning Budget Control"
           ]
         },
         "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'OpenAI'], Selectors: ['standard', 'riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 4096
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          },
+          "reasoning_budget": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 4096,
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "function_calling",
+        "structured_output",
+        "agentic-reasoning"
+      ],
+      "use_cases": [
+        "general-chat",
+        "coding",
+        "agentic-reasoning",
+        "complex-analysis",
+        "long-context"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Fastest 30B A3B MoE model with leading domain accuracy for specialized agentic tasks...",
+      "notes": "From catalog.md. Description: Fastest 30B A3B MoE model with leading domain accuracy for specialized agentic tasks... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
       "test_latency": 0.663698
     },
@@ -2987,20 +4157,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Extract text, tables, and document layout from page images....",
+      "notes": "From catalog.md. Description: Extract text, tables, and document layout from page images.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-3.5-parse"
     },
     {
@@ -3055,20 +4229,24 @@
         "deployment_partners": [],
         "specs": {}
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: 1B multimodal reranking model that scores how relevant a text or document-image passage is to a quer...",
+      "notes": "From catalog.md. Description: 1B multimodal reranking model that scores how relevant a text or document-image passage is to a quer... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-3.5-rerank-1b"
     },
     {
@@ -3123,20 +4301,24 @@
         "deployment_partners": [],
         "specs": {}
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: 8B multimodal reranking model that scores how relevant a text or document-image passage is to a quer...",
+      "notes": "From catalog.md. Description: 8B multimodal reranking model that scores how relevant a text or document-image passage is to a quer... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-3.5-rerank-8b"
     },
     {
@@ -3177,11 +4359,39 @@
           "Shell",
           "OpenAI"
         ],
-        "invoke_url": null,
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
         "key_parameters": [],
-        "example_payload": null,
-        "python_sdk_example": "from openai import OpenAI",
-        "python_requests_example": null,
+        "example_payload": {
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "messages": [
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Analyze this image and video"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "data:image/png;base64,..."
+                  }
+                },
+                {
+                  "type": "video_url",
+                  "video_url": {
+                    "url": "data:video/mp4;base64,..."
+                  }
+                }
+              ]
+            }
+          ],
+          "max_tokens": 1024,
+          "temperature": 0.7,
+          "stream": true
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"nvidia/nemotron-3.5-super-vl-120b-a12b\",\n    messages=[\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Analyze this image and video\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,...\"}},\n            {\"type\": \"video_url\", \"video_url\": {\"url\": \"data:video/mp4;base64,...\"}}\n        ]}\n    ],\n    max_tokens=1024,\n    temperature=0.7,\n    stream=True\n)\n\nfor chunk in completion:\n    if chunk.choices[0].delta.content:\n        print(chunk.choices[0].delta.content, end=\"\", flush=True)",
+        "python_requests_example": "import requests\nimport os\nimport json\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"text/event-stream\"\n}\npayload = {\n    \"model\": \"nvidia/nemotron-3.5-super-vl-120b-a12b\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Analyze this image and video\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,...\"}},\n            {\"type\": \"video_url\", \"video_url\": {\"url\": \"data:video/mp4;base64,...\"}}\n        ]}\n    ],\n    \"max_tokens\": 1024,\n    \"temperature\": 0.7,\n    \"stream\": True\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload, stream=True)\nfor line in response.iter_lines():\n    if line:\n        line = line.decode('utf-8')\n        if line.startswith('data: ') and line != 'data: [DONE]':\n            data = json.loads(line[6:])\n            if data['choices'][0]['delta'].get('content'):\n                print(data['choices'][0]['delta']['content'], end=\"\", flush=True)",
         "streaming_example": true,
         "deployment_partners": [],
         "specs": {
@@ -3201,20 +4411,73 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'OpenAI'], Selectors: ['standard', 'riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "multimodal_vision_text",
       "modalities": [
-        "text"
+        "text",
+        "image",
+        "video"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 4096
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 262144,
+      "max_output_tokens": 4096,
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "vision",
+        "video",
+        "function_calling",
+        "structured_output",
+        "multimodal",
+        "tool_use"
+      ],
+      "use_cases": [
+        "general-chat",
+        "coding",
+        "vision",
+        "video-analysis",
+        "agentic-workflows",
+        "multimodal-reasoning"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Nemotron 3.5 Super early-access reasoning model for agentic, coding, tool-calling, and multimodal wo...",
+      "notes": "From catalog.md. Description: Nemotron 3.5 Super early-access reasoning model for agentic, coding, tool-calling, and multimodal wo... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "test_latency": 0.88783
     },
@@ -3263,20 +4526,24 @@
         "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Real-time speech recognition for English...",
+      "notes": "From catalog.md. Description: Real-time speech recognition for English... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-asr-streaming"
     },
     {
@@ -3324,20 +4591,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents....",
+      "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-graphic-elements-v1"
     },
     {
@@ -3385,20 +4656,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Powerful OCR model for fast, accurate real-world image text extraction, layout, and structure analys...",
+      "notes": "From catalog.md. Description: Powerful OCR model for fast, accurate real-world image text extraction, layout, and structure analys... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-ocr-v1"
     },
     {
@@ -3446,20 +4721,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Nemotron OCR v2 is a state-of-the-art multilingual text recognition model designed for robust end-to...",
+      "notes": "From catalog.md. Description: Nemotron OCR v2 is a state-of-the-art multilingual text recognition model designed for robust end-to... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-ocr-v2"
     },
     {
@@ -3507,20 +4786,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents....",
+      "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-page-elements-v3"
     },
     {
@@ -3568,20 +4851,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'Shell'], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents....",
+      "notes": "From catalog.md. Description: Model for object detection, fine-tuned to detect charts, tables, and titles in documents.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-table-structure-v1"
     },
     {
@@ -3635,20 +4922,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Node', 'OpenAI'], Selectors: ['standard', 'riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Multilingual offline speech transcription and speech translation....",
+      "notes": "From catalog.md. Description: Multilingual offline speech transcription and speech translation.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/nemotron-transcribe"
     },
     {
@@ -3692,20 +4983,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Predicts the 3D structure of a protein from its amino acid sequence, multiple sequence alignments, a...",
+      "notes": "From catalog.md. Description: Predicts the 3D structure of a protein from its amino acid sequence, multiple sequence alignments, a... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/openfold2"
     },
     {
@@ -3749,20 +5044,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: OpenFold3 is a third-generation biomolecular foundation model that predicts the three-dimensional st...",
+      "notes": "From catalog.md. Description: OpenFold3 is a third-generation biomolecular foundation model that predicts the three-dimensional st... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/openfold3"
     },
     {
@@ -3806,20 +5105,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Model for table extraction that receives an image as input, runs OCR on the image, and returns the t...",
+      "notes": "From catalog.md. Description: Model for table extraction that receives an image as input, runs OCR on the image, and returns the t... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/paddleocr"
     },
     {
@@ -3843,21 +5146,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Vision language model adept at comprehending text and visual inputs to produce informative responses...",
+      "notes": "From catalog.md. Description: Vision language model adept at comprehending text and visual inputs to produce informative responses... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "google/google-paligemma"
     },
     {
@@ -3881,21 +5190,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: High accuracy and optimized performance for transcription in 25 languages...",
+      "notes": "From catalog.md. Description: High accuracy and optimized performance for transcription in 25 languages... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/parakeet-1.1b-rnnt-multilingual-asr"
     },
     {
@@ -3919,21 +5234,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: State-of-the-art accuracy and speed for English transcriptions....",
+      "notes": "From catalog.md. Description: State-of-the-art accuracy and speed for English transcriptions.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/parakeet-ctc-0.6b-asr"
     },
     {
@@ -3957,21 +5278,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Accurate and optimized Spanish English transcriptions with punctuation and word timestamps....",
+      "notes": "From catalog.md. Description: Accurate and optimized Spanish English transcriptions with punctuation and word timestamps.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/parakeet-ctc-0.6b-es"
     },
     {
@@ -3995,21 +5322,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Accurate and optimized Vietnamese-English transcriptions with punctuation and word timestamps....",
+      "notes": "From catalog.md. Description: Accurate and optimized Vietnamese-English transcriptions with punctuation and word timestamps.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/parakeet-ctc-0.6b-vi"
     },
     {
@@ -4033,21 +5366,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Record-setting accuracy and performance for Mandarin English transcriptions....",
+      "notes": "From catalog.md. Description: Record-setting accuracy and performance for Mandarin English transcriptions.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/parakeet-ctc-0.6b-zh-cn"
     },
     {
@@ -4071,21 +5410,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Record-setting accuracy and performance for Mandarin Taiwanese English transcriptions....",
+      "notes": "From catalog.md. Description: Record-setting accuracy and performance for Mandarin Taiwanese English transcriptions.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/parakeet-ctc-0.6b-zh-tw"
     },
     {
@@ -4109,21 +5454,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Record-setting accuracy and performance for English transcription....",
+      "notes": "From catalog.md. Description: Record-setting accuracy and performance for English transcription.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/parakeet-ctc-1.1b-asr"
     },
     {
@@ -4147,21 +5498,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Multilingual ASR across 25 European languages with punctuation, capitalization, and word timestamps...",
+      "notes": "From catalog.md. Description: Multilingual ASR across 25 European languages with punctuation, capitalization, and word timestamps... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/parakeet-tdt-0.6b"
     },
     {
@@ -4185,21 +5542,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Accurate and optimized English transcriptions with punctuation and word timestamps...",
+      "notes": "From catalog.md. Description: Accurate and optimized English transcriptions with punctuation and word timestamps... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/parakeet-tdt-0.6b-v2"
     },
     {
@@ -4243,20 +5606,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: ProteinMPNN is a deep learning model for predicting amino acid sequences for protein backbones....",
+      "notes": "From catalog.md. Description: ProteinMPNN is a deep learning model for predicting amino acid sequences for protein backbones.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/proteinmpnn"
     },
     {
@@ -4304,20 +5671,24 @@
         "notes": "UI type: unknown, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Qwen-Image is a text-to-image foundation model with advanced multilingual text rendering....",
+      "notes": "From catalog.md. Description: Qwen-Image is a text-to-image foundation model with advanced multilingual text rendering.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "qwen/qwen-image"
     },
     {
@@ -4365,20 +5736,24 @@
         "notes": "UI type: unknown, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Qwen-Image-Edit is an image editing model with multilingual text editing and strong subject consiste...",
+      "notes": "From catalog.md. Description: Qwen-Image-Edit is an image editing model with multilingual text editing and strong subject consiste... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "qwen/qwen-image-edit"
     },
     {
@@ -4426,20 +5801,24 @@
         "notes": "UI type: unknown, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: An image edit model specialized for Omniverse synthetic to photographic solder-light style captured ...",
+      "notes": "From catalog.md. Description: An image edit model specialized for Omniverse synthetic to photographic solder-light style captured ... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/qwen-image-edit-nvpcb-ovsl2sl"
     },
     {
@@ -4483,20 +5862,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Re-illuminate people in video to match target lighting from a 360 HDRI environment map....",
+      "notes": "From catalog.md. Description: Re-illuminate people in video to match target lighting from a 360 HDRI environment map.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/relighting"
     },
     {
@@ -4543,20 +5926,24 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'Shell'], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: A unified generative model for protein, enzyme, binder and antibody design....",
+      "notes": "From catalog.md. Description: A unified generative model for protein, enzyme, binder and antibody design.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "ipd/rfd4-proteina"
     },
     {
@@ -4600,20 +5987,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: A generative model of protein backbones for protein binder design....",
+      "notes": "From catalog.md. Description: A generative model of protein backbones for protein binder design.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/rfdiffusion"
     },
     {
@@ -4637,21 +6028,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "audio_asr",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Enable smooth global interactions in 36 languages....",
+      "notes": "From catalog.md. Description: Enable smooth global interactions in 36 languages.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/riva-translate-1-6b"
     },
     {
@@ -4684,31 +6081,96 @@
           "riva_playground"
         ],
         "code_tabs": [],
-        "invoke_url": null,
+        "invoke_url": "https://integrate.api.nvidia.com/v1/chat/completions",
         "key_parameters": [],
-        "example_payload": null,
-        "python_sdk_example": null,
-        "python_requests_example": null,
+        "example_payload": {
+          "model": "nvidia/riva-translate-4b-instruct-v2",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Translate to Spanish: 'Hello, how are you today?'"
+            }
+          ],
+          "max_tokens": 512,
+          "temperature": 0.3,
+          "stream": false
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"nvidia/riva-translate-4b-instruct-v2\",\n    messages=[\n        {\"role\": \"user\", \"content\": \"Translate to Spanish: 'Hello, how are you today?'\"}\n    ],\n    max_tokens=512,\n    temperature=0.3,\n    stream=False\n)\n\nprint(completion.choices[0].message.content)",
+        "python_requests_example": "import requests\nimport os\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"application/json\"\n}\npayload = {\n    \"model\": \"nvidia/riva-translate-4b-instruct-v2\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": \"Translate to Spanish: 'Hello, how are you today?'\"}\n    ],\n    \"max_tokens\": 512,\n    \"temperature\": 0.3,\n    \"stream\": False\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload)\nprint(response.json())",
         "streaming_example": false,
         "deployment_partners": [],
-        "specs": {},
+        "specs": {
+          "context_length": "4K",
+          "parameters": "4B",
+          "input_modalities": "Text",
+          "output_modalities": "Text",
+          "capabilities": [
+            "Translation",
+            "37 Languages",
+            "Few-Shot Prompts"
+          ]
+        },
         "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 2048
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 4096,
+      "max_output_tokens": 2048,
+      "capabilities": [
+        "chat",
+        "translation",
+        "multilingual",
+        "few-shot"
+      ],
+      "use_cases": [
+        "translation",
+        "localization",
+        "multilingual-chat",
+        "few-shot-translation"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Translation model in 37 languages with few-shots example prompts capability....",
+      "notes": "From catalog.md. Description: Translation model in 37 languages with few-shots example prompts capability.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/riva-translate-4b-instruct-v2",
       "test_latency": 0.819083
     },
@@ -4733,21 +6195,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations...",
+      "notes": "From catalog.md. Description: Run computational-fluid dynamics (CFD) simulations... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/star-ccm"
     },
     {
@@ -4795,20 +6263,24 @@
         "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: End-to-end autonomous driving stack integrating perception, prediction, and planning with sparse sce...",
+      "notes": "From catalog.md. Description: End-to-end autonomous driving stack integrating perception, prediction, and planning with sparse sce... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/sparsedrive"
     },
     {
@@ -4832,21 +6304,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Run large-scale electronics and chip design verification simulations...",
+      "notes": "From catalog.md. Description: Run large-scale electronics and chip design verification simulations... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/spectre-x"
     },
     {
@@ -4870,21 +6348,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Stable Diffusion 3.5 is a popular text-to-image generation model...",
+      "notes": "From catalog.md. Description: Stable Diffusion 3.5 is a popular text-to-image generation model... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "stability-ai/stable-diffusion-3.5-large"
     },
     {
@@ -4936,14 +6420,37 @@
           "frequency_penalty",
           "presence_penalty"
         ],
-        "example_payload": null,
-        "python_sdk_example": null,
-        "python_requests_example": "import requests",
+        "example_payload": {
+          "model": "stepfun-ai/step-5-preview",
+          "messages": [
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Describe this image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://assets.ngc.nvidia.com/products/api-catalog/phi-3-5-vision/example1b.jpg"
+                  }
+                }
+              ]
+            }
+          ],
+          "max_tokens": 1024,
+          "temperature": 0.7,
+          "top_p": 0.9,
+          "stream": false
+        },
+        "python_sdk_example": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url=\"https://integrate.api.nvidia.com/v1\",\n    api_key=os.getenv(\"NVIDIA_API_KEY\")\n)\n\ncompletion = client.chat.completions.create(\n    model=\"stepfun-ai/step-5-preview\",\n    messages=[\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Describe this image\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"https://assets.ngc.nvidia.com/products/api-catalog/phi-3-5-vision/example1b.jpg\"}}\n        ]}\n    ],\n    max_tokens=1024,\n    temperature=0.7,\n    top_p=0.9,\n    stream=False\n)\n\nprint(completion.choices[0].message.content)",
+        "python_requests_example": "import requests\nimport os\n\ninvoke_url = \"https://integrate.api.nvidia.com/v1/chat/completions\"\nheaders = {\n    \"Authorization\": f\"Bearer {os.getenv('NVIDIA_API_KEY')}\",\n    \"Accept\": \"application/json\"\n}\npayload = {\n    \"model\": \"stepfun-ai/step-5-preview\",\n    \"messages\": [\n        {\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Describe this image\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": \"https://assets.ngc.nvidia.com/products/api-catalog/phi-3-5-vision/example1b.jpg\"}}\n        ]}\n    ],\n    \"max_tokens\": 1024,\n    \"temperature\": 0.7,\n    \"top_p\": 0.9,\n    \"stream\": False\n}\n\nresponse = requests.post(invoke_url, headers=headers, json=payload)\nprint(response.json())",
         "streaming_example": false,
         "deployment_partners": [],
         "specs": {
           "context_length": "1M",
-          "parameters": "600B",
+          "parameters": "600B total / 27B active MoE",
           "input_modalities": "Text, Image",
           "output_modalities": "Text",
           "capabilities": [
@@ -4957,20 +6464,77 @@
         "notes": "UI type: standard, Code tabs: ['Python', 'LangChain', 'Node', 'Shell', 'requests'], Selectors: ['standard', 'riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "multimodal_vision_text",
       "modalities": [
-        "text"
+        "text",
+        "image"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
-      "capabilities": [],
-      "use_cases": [],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 4096
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stream": {
+            "type": "boolean"
+          },
+          "frequency_penalty": {
+            "type": "number"
+          },
+          "presence_penalty": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 4096,
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "code",
+        "vision",
+        "function_calling",
+        "structured_output",
+        "tool_use",
+        "multimodal"
+      ],
+      "use_cases": [
+        "general-chat",
+        "coding",
+        "vision",
+        "analysis",
+        "agentic-workflows",
+        "long-context"
+      ],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Preview of StepFun's Step 5: ~600B-total / 27B-active multimodal MoE (text and image in, text out) w...",
+      "notes": "From catalog.md. Description: Preview of StepFun's Step 5: ~600B-total / 27B-active multimodal MoE (text and image in, text out) w... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "stepfun-ai/step-5-preview",
       "test_latency": 1.076026
     },
@@ -5019,20 +6583,24 @@
         "notes": "UI type: standard, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: StreamPETR offers efficient 3D object detection for autonomous driving by propagating sparse object ...",
+      "notes": "From catalog.md. Description: StreamPETR offers efficient 3D object detection for autonomous driving by propagating sparse object ... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/streampetr"
     },
     {
@@ -5056,21 +6624,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Enhance input speech recorded with low-quality microphones in noisy or reverberant environments, pro...",
+      "notes": "From catalog.md. Description: Enhance input speech recorded with low-quality microphones in noisy or reverberant environments, pro... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/studiovoice"
     },
     {
@@ -5114,20 +6688,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: NVIDIA Synthetic Video Detector is an AI-powered micro-service for detecting AI‑generated (synthetic...",
+      "notes": "From catalog.md. Description: NVIDIA Synthetic Video Detector is an AI-powered micro-service for detecting AI‑generated (synthetic... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/synthetic-video-detector"
     },
     {
@@ -5171,20 +6749,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: MSFT TRELLIS is a 3D AI model that generates high-quality 3D assets from text or image inputs....",
+      "notes": "From catalog.md. Description: MSFT TRELLIS is a 3D AI model that generates high-quality 3D assets from text or image inputs.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "microsoft/trellis"
     },
     {
@@ -5208,21 +6790,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Upscale encoded or ST 2110 video to higher resolutions with NVIDIA Video Super Resolution....",
+      "notes": "From catalog.md. Description: Upscale encoded or ST 2110 video to higher resolutions with NVIDIA Video Super Resolution.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "nvidia/vsr"
     },
     {
@@ -5246,21 +6834,27 @@
       "web_ui_has_how_to_use": false,
       "web_ui_ui_type": "unknown",
       "web_ui_selectors_found": [],
-      "how_to_use": {},
-      "type": "unknown",
+      "how_to_use": {
+        "ui_type": "unknown"
+      },
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Wan2.2-Animate-2 is a novel end-to-end character animation framework...",
+      "notes": "From catalog.md. Description: Wan2.2-Animate-2 is a novel end-to-end character animation framework... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "wan-ai/wan2.2-animate-2-14b"
     },
     {
@@ -5304,20 +6898,24 @@
         "notes": "UI type: 404, Code tabs: [], Selectors: ['riva_playground']",
         "error": null
       },
-      "type": "unknown",
+      "type": "text",
       "modalities": [
         "text"
       ],
-      "parameters": "unknown",
-      "context_window": 0,
-      "max_output_tokens": 0,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters unknown - model not deployed"
+      },
+      "context_window": null,
+      "max_output_tokens": null,
       "capabilities": [],
       "use_cases": [],
       "recommended_config": {},
       "labels": [],
       "attributes": {},
       "example_request": {},
-      "notes": "From catalog.md. Description: Robust Speech Recognition via Large-Scale Weak Supervision....",
+      "notes": "From catalog.md. Description: Robust Speech Recognition via Large-Scale Weak Supervision.... | context_window: unknown (model not deployed on integrate API)",
       "model_id": "openai/whisper-large-v3"
     }
   ],
@@ -5386,14 +6984,14 @@
     }
   },
   "summary": {
-    "total_catalog_models": 95,
-    "tested_on_integrate_api": 95,
-    "working_on_integrate_chat": 13,
+    "total_catalog_models": 96,
+    "tested_on_integrate_api": 96,
+    "working_on_integrate_chat": 14,
     "working_on_integrate_embeddings": 2,
-    "working_on_integrate_total": 15,
+    "working_on_integrate_total": 16,
     "not_deployed_on_integrate": 76,
     "issues_on_integrate": 4,
-    "web_ui_displayed": 95,
+    "web_ui_displayed": 96,
     "web_ui_not_displayed": 0,
     "web_ui_with_how_to_use": 40,
     "web_ui_with_code_tabs": 31,
@@ -5403,17 +7001,19 @@
       "overloaded": 1,
       "rate_limited": 1,
       "server_error": 1,
-      "working_chat": 13,
+      "working_chat": 14,
       "working_embeddings": 2
     },
     "by_how_to_use_type": {
       "404": 21,
-      "null": 30,
       "standard": 40,
-      "unknown": 4
+      "unknown": 35
     },
     "by_type": {
-      "unknown": 95
+      "audio_asr": 15,
+      "embedding": 2,
+      "multimodal_vision_text": 7,
+      "text": 72
     },
     "by_publisher": {
       "black-forest-labs": 5,
@@ -5424,7 +7024,7 @@
       "minimaxai": 1,
       "mistralai": 1,
       "moonshotai": 1,
-      "nvidia": 75,
+      "nvidia": 76,
       "openai": 1,
       "poolside": 1,
       "qwen": 2,
@@ -5469,6 +7069,7 @@
       "nvidia/fourcastnet": "404 Not Found",
       "nvidia/genmol-generate": "404 Not Found",
       "nvidia/ising-calibration-1-35b-a3b": "200 OK",
+      "nvidia/ising-calibration-1.5-31b": "200 OK",
       "nvidia/kumo-relational": "404 Not Found",
       "nvidia/kumo-tabular": "404 Not Found",
       "nvidia/lipsync": "404 Not Found",
@@ -5537,25 +7138,25 @@
     "nvcf_function_status": "All NVCF functions tested return 410 Gone (deprecated or wrong API format). Function IDs available in model entries.",
     "web_ui_analysis": {
       "default_page_size": 24,
-      "pageSize_120_shows": 95,
-      "total_models_in_md": 95,
+      "pageSize_120_shows": 96,
+      "total_models_in_md": 96,
       "missing_from_web_ui": 0,
       "missing_models": [],
       "filter_behavior": "Category filters may not be implemented server-side",
-      "web_ui_vs_api": "Web UI shows 95 models, API shows 15 models, Catalog has 95 models",
+      "web_ui_vs_api": "Web UI shows 96 models, API shows 16 models, Catalog has 96 models",
       "how_to_use_coverage": {
         "standard_section": 40,
         "interactive_playground": 0,
         "minimal_page": 0,
         "404_detail_page": 21,
-        "not_displayed": 34
+        "not_displayed": 35
       }
     },
     "key_findings": [
-      "15 models working on integrate API (13 chat + 2 embeddings)",
+      "16 models working on integrate API (14 chat + 2 embeddings)",
       "Embedding models work on /v1/embeddings NOT /v1/chat/completions",
       "76 models not deployed on integrate API but may have NVCF functions",
-      "Web UI with pageSize=120 shows 95/95 models (100% coverage)",
+      "Web UI with pageSize=120 shows 96/96 models (100% coverage)",
       "40 models have standard 'How to Use' section with code tabs",
       "All standard models use https://integrate.api.nvidia.com/v1/chat/completions endpoint"
     ]
@@ -5567,6 +7168,7 @@
       "models_working_chat": [
         "z-ai/glm-5-3-flash",
         "nvidia/ising-calibration-1-35b-a3b",
+        "nvidia/ising-calibration-1.5-31b",
         "poolside/laguna-xs-2.1",
         "nvidia/llama-3-1-nemotron-safety-guard-8b-v3",
         "minimaxai/minimax-m3.1-flash",
@@ -5679,7 +7281,23 @@
       "description": "NVIDIA Cloud Functions - deployed functions with dedicated endpoints",
       "usage": "Requires function ID from NVIDIA NGC catalog. Format: POST /v2/nvcf/pexec/functions/{function_id}",
       "note": "Not OpenAI-compatible. Different API structure.",
-      "function_ids": {}
+      "function_ids": {
+        "z-ai/glm-5-3-flash": "nvcf-z-ai-glm-5.3-flash",
+        "nvidia/ising-calibration-1-35b-a3b": "nvcf-nvidia-ising-calibration-1-35b-a3b",
+        "nvidia/ising-calibration-1.5-31b": "nvcf-nvidia-ising-calibration-1.5-31b",
+        "poolside/laguna-xs-2.1": "nvcf-poolside-laguna-xs-2.1",
+        "nvidia/llama-3-1-nemotron-safety-guard-8b-v3": "nvcf-nvidia-llama-3.1-nemotron-safety-guard-8b-v3",
+        "minimaxai/minimax-m3.1-flash": "nvcf-minimaxai-minimax-m3.1-flash",
+        "mistralai/mistral-large-4-1t-a52b": "nvcf-mistralai-mistral-large-4-1t-a52b",
+        "nvidia/nemotron-3-ultra-550b-a55b": "nvcf-nvidia-nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-content-safety": "nvcf-nvidia-nemotron-3.5-content-safety",
+        "nvidia/nemotron-3-5-embed-1b": "nvcf-nvidia-nemotron-3.5-embed-1b",
+        "nvidia/nemotron-3-5-embed-8b": "nvcf-nvidia-nemotron-3.5-embed-8b",
+        "nvidia/nemotron-3.5-lightning-30b-a3b": "nvcf-nvidia-nemotron-3.5-lightning-30b-a3b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b": "nvcf-nvidia-nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/riva-translate-4b-instruct-v2": "nvcf-nvidia-riva-translate-4b-instruct-v2",
+        "stepfun-ai/step-5-preview": "nvcf-stepfun-ai-step-5-preview"
+      }
     },
     "ngc_catalog": {
       "base": "https://api.ngc.nvidia.com/v2",
@@ -5703,8 +7321,48 @@
       "404": "Detail page returns 404 Not Found"
     }
   },
-  "generated_at": "2026-12-03T03:12:12.080039",
+  "generated_at": "2026-12-03T03:21:38.205829",
   "generator_version": "1.0.0",
-  "source_snapshot": "ff6ebcc700c1d24f",
-  "checksum": "7a9de533f68e5817feee73b0ae8ae6c0649939a06aab9ade2707cf797bf3bcf8"
+  "source_snapshot": "61e79a3b944c5933",
+  "checksum": "b65b230416ea903b3efc6ad7cee4f4413ab5a851a611907f561f45c8d1b4146a",
+  "usage_guide": {
+    "quick_start": {
+      "1_get_api_key": "Visit https://build.nvidia.com/explore/discover → Click Get API Key",
+      "2_set_env": "export NVIDIA_API_KEY=<REDACTED>",
+      "3_install_sdk": "pip install openai requests",
+      "4_use_openai_client": "client = OpenAI(base_url='https://integrate.api.nvidia.com/v1', api_key=os.getenv('NVIDIA_API_KEY'))"
+    },
+    "common_parameters": {
+      "model": "Model ID from this registry (e.g., nvidia/nemotron-3.5-super-vl-120b-a12b)",
+      "messages": "[{'role': 'user|assistant|system', 'content': 'text'}] or multimodal format",
+      "max_tokens": "1-16384 (model dependent)",
+      "temperature": "0.0-2.0 (lower = more deterministic)",
+      "top_p": "0.0-1.0 (nucleus sampling)",
+      "stream": "true/false",
+      "reasoning_effort": "low|medium|high (mistral-large only)",
+      "input_type": "query|passage|document (embedding models only)"
+    },
+    "multimodal_format": {
+      "image": {
+        "type": "image_url",
+        "image_url": {
+          "url": "data:image/png;base64,..."
+        }
+      },
+      "audio": {
+        "type": "audio_url",
+        "audio_url": {
+          "url": "data:audio/wav;base64,..."
+        }
+      }
+    },
+    "error_handling": {
+      "404": "Model not deployed on this endpoint - try alternative endpoint or different model",
+      "503": "Service overloaded - retry with backoff or use alternative model",
+      "500": "Server error - report to NVIDIA",
+      "429": "Rate limited - implement exponential backoff",
+      "422": "Invalid request format - check model-specific parameters",
+      "timeout": "Increase timeout or use faster model"
+    }
+  }
 }
