@@ -1,5 +1,5 @@
 {
-  "version": "6.1",
+  "version": "7.0.0",
   "last_updated": "2026-12-03",
   "description": "Complete NVIDIA NIM Build Model Registry - 96 models from build.nvidia.com/models.md with live API test results, web UI how-to-use guides, and comprehensive deployment info - ENRICHED",
   "source": {
