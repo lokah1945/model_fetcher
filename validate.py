@@ -19,7 +19,6 @@ Validates:
 
 import json
 import re
-import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -86,6 +85,10 @@ WORKING_STATUS_PATTERNS = [
     r"200\s+OK",
     r"working",
 ]
+
+# Network test tuning: sample 1 in every N detail_page_urls, with a per-request timeout.
+NETWORK_SAMPLE_DENOMINATOR = 10
+NETWORK_REQUEST_TIMEOUT_SECONDS = 10
 
 # Valid status enum values
 VALID_STATUS_VALUES = {
@@ -227,7 +230,9 @@ class TestDataIntegrity:
         """Model count matches source.unique_models_in_md."""
         expected = REGISTRY["source"]["unique_models_in_md"]
         actual = len(MODELS)
-        assert actual == expected, f"Model count mismatch: {actual} != {expected} (source says {expected})"
+        assert actual == expected, (
+            f"Model count mismatch: actual {actual} != source.unique_models_in_md {expected}"
+        )
 
     def test_no_duplicate_ids(self):
         """No duplicate id values."""
@@ -334,40 +339,19 @@ class TestStatusEnums:
     def test_integrate_api_status_consistent_with_test_results(self):
         """integrate_api_status consistent with test_results_summary.results."""
         test_results = REGISTRY["test_results_summary"]["results"]
+        # Tokens that must be reflected in integrate_api_status when present in the test result.
+        status_tokens = ["200 OK", "404", "500", "503", "429", "422", "Timeout"]
         for m in MODELS:
             model_id = m["model_id"]
             if model_id in test_results:
                 test_result = test_results[model_id]
                 api_status = m["integrate_api_status"]
-                # Check consistency - if test says 200 OK, api_status should reflect that
-                if "200 OK" in test_result and "200 OK" not in api_status:
-                    pytest.fail(
-                        f"Model {m['id']}: test_results says '{test_result}' but integrate_api_status is '{api_status}'"
-                    )
-                if "404" in test_result and "404" not in api_status:
-                    pytest.fail(
-                        f"Model {m['id']}: test_results says '{test_result}' but integrate_api_status is '{api_status}'"
-                    )
-                if "500" in test_result and "500" not in api_status:
-                    pytest.fail(
-                        f"Model {m['id']}: test_results says '{test_result}' but integrate_api_status is '{api_status}'"
-                    )
-                if "503" in test_result and "503" not in api_status:
-                    pytest.fail(
-                        f"Model {m['id']}: test_results says '{test_result}' but integrate_api_status is '{api_status}'"
-                    )
-                if "429" in test_result and "429" not in api_status:
-                    pytest.fail(
-                        f"Model {m['id']}: test_results says '{test_result}' but integrate_api_status is '{api_status}'"
-                    )
-                if "422" in test_result and "422" not in api_status:
-                    pytest.fail(
-                        f"Model {m['id']}: test_results says '{test_result}' but integrate_api_status is '{api_status}'"
-                    )
-                if "Timeout" in test_result and "Timeout" not in api_status:
-                    pytest.fail(
-                        f"Model {m['id']}: test_results says '{test_result}' but integrate_api_status is '{api_status}'"
-                    )
+                # Check consistency - if the test result reports a status, api_status should reflect it
+                for token in status_tokens:
+                    if token in test_result and token not in api_status:
+                        pytest.fail(
+                            f"Model {m['id']}: test_results says '{test_result}' but integrate_api_status is '{api_status}'"
+                        )
 
 
 class TestWorkingModelRequirements:
@@ -644,13 +628,13 @@ class TestURLValidation:
         """Sample 10% of detail_page_urls return HTTP 200."""
         import random
         random.seed(42)
-        sample_size = max(1, len(MODELS) // 10)
+        sample_size = max(1, len(MODELS) // NETWORK_SAMPLE_DENOMINATOR)
         sampled = random.sample(MODELS, min(sample_size, len(MODELS)))
 
         for m in sampled:
             url = m["detail_page_url"]
             try:
-                resp = requests.head(url, timeout=10, allow_redirects=True)
+                resp = requests.head(url, timeout=NETWORK_REQUEST_TIMEOUT_SECONDS, allow_redirects=True)
                 assert resp.status_code == 200, f"Model {m['id']}: {url} returned {resp.status_code}"
             except requests.RequestException as e:
                 pytest.fail(f"Model {m['id']}: {url} request failed: {e}")

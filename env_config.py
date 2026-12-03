@@ -22,7 +22,6 @@ import re
 import stat
 import warnings
 from pathlib import Path
-from typing import Iterator
 
 _TRUTHY = {"1", "true", "yes", "on", "y"}
 
@@ -65,21 +64,6 @@ def _check_symlink(path: Path) -> bool:
     return False
 
 
-def _warn_permissions(path: Path) -> None:
-    """Warn if .env.local has overly permissive permissions."""
-    try:
-        mode = path.stat().st_mode
-        if mode & (stat.S_IRWXG | stat.S_IRWXO):
-            warnings.warn(
-                f"{path} has overly permissive permissions ({oct(mode & 0o777)}); "
-                f"consider chmod 600",
-                UserWarning,
-                stacklevel=3,
-            )
-    except OSError:
-        pass
-
-
 def _looks_like_new_key(content: str, pos: int) -> bool:
     """Check if content at pos looks like a new KEY=VALUE line."""
     # Skip whitespace
@@ -92,8 +76,11 @@ def _looks_like_new_key(content: str, pos: int) -> bool:
 
 def _has_unclosed_quote_ahead(content: str, pos: int, quote: str) -> bool:
     """Check if there's an unclosed quote ahead in the content."""
-    # Look for the next quote of the same type
+    # Look for the next unescaped quote of the same type
     while pos < len(content):
+        if content[pos] == '\\':
+            pos += 2
+            continue
         if content[pos] == quote:
             return True
         pos += 1
@@ -104,17 +91,7 @@ def _is_closing_quote(content: str, pos: int, quote: str) -> bool:
     """Check if a quote at position is a closing quote."""
     if pos + 1 >= len(content):
         return True  # At end of string
-    next_char = content[pos + 1]
-    if next_char in (' ', '\t', '#', '\0'):
-        return True
-    if next_char in ('\n', '\r'):
-        # Quote followed by newline - check if there's another quote of same type ahead
-        # If there is, this is not the final closing quote
-        next_pos = pos + 2 if next_char == '\r' and pos + 2 < len(content) and content[pos + 2] == '\n' else pos + 1
-        if _has_unclosed_quote_ahead(content, next_pos, content[pos]):
-            return False  # There's another quote ahead, this isn't the final one
-        return not _looks_like_new_key(content, next_pos)
-    return False
+    return content[pos + 1] in (' ', '\t', '#', '\0', '\n', '\r')
 
 
 def _parse_env_content(content: str) -> dict[str, str]:
@@ -137,9 +114,13 @@ def _parse_env_content(content: str) -> dict[str, str]:
             continue
 
         # Handle export prefix
-        if content.startswith('export', i):
+        if (
+            content.startswith('export', i)
+            and i + 6 < n
+            and content[i + 6] in (' ', '\t')
+        ):
             i += 6
-            while i < n and content[i].isspace():
+            while i < n and content[i] in (' ', '\t'):
                 i += 1
 
         # Parse key
@@ -154,7 +135,7 @@ def _parse_env_content(content: str) -> dict[str, str]:
             continue
 
         # Skip whitespace and =
-        while i < n and content[i].isspace():
+        while i < n and content[i] in (' ', '\t'):
             i += 1
         if i >= n or content[i] != '=':
             while i < n and content[i] != '\n':
@@ -163,7 +144,7 @@ def _parse_env_content(content: str) -> dict[str, str]:
         i += 1  # skip =
 
         # Skip whitespace after =
-        while i < n and content[i].isspace():
+        while i < n and content[i] in (' ', '\t'):
             i += 1
 
         # Parse value (may be quoted)
@@ -191,9 +172,28 @@ def _parse_env_content(content: str) -> dict[str, str]:
                         # Quote inside value - treat as literal
                         value_parts.append(quote)
                         i += 1
-                elif content[i] == '\n':
-                    value_parts.append('\n')
-                    i += 1
+                elif content[i] in ('\n', '\r'):
+                    next_pos = (
+                        i + 2
+                        if content[i] == '\r'
+                        and i + 1 < n
+                        and content[i + 1] == '\n'
+                        else i + 1
+                    )
+                    if not _has_unclosed_quote_ahead(
+                        content, next_pos, quote
+                    ) and _looks_like_new_key(content, next_pos):
+                        break
+                    if (
+                        content[i] == '\r'
+                        and i + 1 < n
+                        and content[i + 1] == '\n'
+                    ):
+                        value_parts.append('\n')
+                        i += 2
+                    else:
+                        value_parts.append('\n')
+                        i += 1
                 else:
                     value_parts.append(content[i])
                     i += 1

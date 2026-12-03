@@ -3,7 +3,7 @@
 ## Project Overview
 
 **Name**: NVIDIA NIM Model Fetcher  
-**Version**: 6.1  
+**Version**: 7.0.0  
 **Last Updated**: 2026-12-03  
 **Status**: Production Ready (with documented limitations)
 
@@ -14,7 +14,7 @@ Provide a complete, agent-ready JSON database of all NVIDIA NIM models from buil
 ## Deliverables
 
 ### Primary Deliverable
-- **`nvidia-nim-model.json`** - Complete model registry (96 models, 194KB)
+- **`nvidia-nim-model.json`** - Complete model registry (96 models, ~253KB)
 
 ### Supporting Files
 - `env_config.py` - Environment configuration
@@ -198,8 +198,8 @@ export NVIDIA_API_KEY=REDACTED
 ### Automated (Recommended)
 ```bash
 cd model_fetcher
-python3 scrape_all_models.py
-# Merges scraped data with nvidia-nim-model.json
+python3 scripts/regenerate_aggregates.py
+# Recomputes all summary statistics from the models array in nvidia-nim-model.json
 ```
 
 ### Manual
@@ -207,7 +207,7 @@ python3 scrape_all_models.py
 2. Scrape all 96 model detail pages
 3. Merge with `nvidia-nim-model.json` using `model_id` matching
 4. Update `integrate_api_status` by testing endpoints
-5. Increment version in `version.py`
+5. Bump the `version` field in `nvidia-nim-model.json`
 
 ### API Endpoints to Monitor
 - `https://integrate.api.nvidia.com/v1/models`
@@ -220,6 +220,7 @@ python3 scrape_all_models.py
 <!-- AUTO-GENERATED: version_history START -->
 | Version | Date | Changes |
 |---------|------|---------|
+| 7.0.0 | 2026-12-03 | Release: CI pipeline, legal review, documentation sync |
 | 6.1 | 2026-12-03 | Auto-generated docs from validator, 96 models, 16 working |
 | 6.0 | 2026-12-03 | Complete how-to-use scraping for 92 models, update mechanism |
 | 5.0 | 2026-12-02 | Live API testing, web UI analysis |

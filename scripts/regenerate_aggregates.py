@@ -8,7 +8,6 @@ source of truth: the `models` array. Run this after any changes to model data.
 
 import json
 import hashlib
-import sys
 from datetime import datetime
 from collections import Counter
 from pathlib import Path
