@@ -107,20 +107,20 @@ Each model entry contains:
 <!-- AUTO-GENERATED: working_chat_table START -->
 | Model | TTFB | Best For |
 |-------|------|----------|
-| `nvidia/nemotron-3.5-super-vl-120b-a12b` | 0.29s | Vision+Text all-rounder |
-| `nvidia/nemotron-3.5-bolt-e4b` | 0.24s | Fastest reasoning/math |
-| `nvidia/nemotron-3.5-lightning-30b-a3b` | 0.23s | Balanced reasoning |
-| `poolside/laguna-xs-2.1` | 0.26s | Code specialist |
-| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 0.27s | **Only omni-modal (audio+vision+text)** |
-| `nvidia/nemotron-3-ultra-550b-a55b` | 0.24s | Highest quality (1M context) |
-| `stepfun-ai/step-5-preview` | 0.31s | Chinese optimized |
-| `minimaxai/minimax-m3.1-flash` | 0.29s | Fast multimodal |
-| `mistralai/mistral-large-4-1t-a52b` | 0.25s | Deep reasoning |
-| `z-ai/glm-5.3-flash` | ~0.3s | Fast general purpose |
-| `nvidia/ising-calibration-1-35b-a3b` | ~0.3s | Physics/calibration |
-| `nvidia/ising-calibration-1.5-31b` | ~0.3s | Physics/calibration |
-| `nvidia/llama-3.1-nemotron-safety-guard-8b-v3` | ~0.3s | Safety guardrails |
-| `nvidia/riva-translate-4b-instruct-v2` | ~0.3s | Translation (37 languages) |
+| `z-ai/glm-5.3-flash` | N/A | From catalog |
+| `nvidia/ising-calibration-1-35b-a3b` | N/A | From catalog |
+| `nvidia/ising-calibration-1.5-31b` | N/A | From catalog |
+| `poolside/laguna-xs-2.1` | N/A | From catalog |
+| `nvidia/llama-3.1-nemotron-safety-guard-8b-v3` | N/A | From catalog |
+| `minimaxai/minimax-m3.1-flash` | N/A | From catalog |
+| `mistralai/mistral-large-4-1t-a52b` | N/A | From catalog |
+| `nvidia/nemotron-3.5-bolt-e4b` | N/A | From catalog |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | N/A | From catalog |
+| `nvidia/nemotron-3-ultra-550b-a55b` | N/A | From catalog |
+| `nvidia/nemotron-3.5-lightning-30b-a3b` | N/A | From catalog |
+| `nvidia/nemotron-3.5-super-vl-120b-a12b` | N/A | From catalog |
+| `nvidia/riva-translate-4b-instruct-v2` | N/A | From catalog |
+| `stepfun-ai/step-5-preview` | N/A | From catalog |
 <!-- AUTO-GENERATED: working_chat_table END -->
 
 ### Embeddings (2 models)
@@ -128,8 +128,8 @@ Each model entry contains:
 <!-- AUTO-GENERATED: working_embeddings_table START -->
 | Model | Endpoint | Dimensions |
 |-------|----------|------------|
-| `nvidia/nemotron-3.5-embed-1b` | `/v1/embeddings` | 2048 |
-| `nvidia/nemotron-3.5-embed-8b` | `/v1/embeddings` | 4096 |
+| `nvidia/nemotron-3.5-embed-1b` | /v1/embeddings | 2048 |
+| `nvidia/nemotron-3.5-embed-8b` | /v1/embeddings | 4096 |
 <!-- AUTO-GENERATED: working_embeddings_table END -->
 
 > **Note**: Embedding models work on `/v1/embeddings` NOT `/v1/chat/completions` (returns 404 on chat endpoint)
@@ -137,6 +137,8 @@ Each model entry contains:
 **Total: 16 working models (14 chat + 2 embeddings)**
 
 <!-- AUTO-GENERATED: readme_timestamp START -->
+> **Last verified**: 2026-12-03 07:03:37  
+> **Command**: `python -m pytest validate.py -v -m 'not network' --tb=short`
 <!-- AUTO-GENERATED: readme_timestamp END -->
 
 ## Web UI Data
@@ -146,7 +148,7 @@ Each model entry contains:
 |--------|-------|
 | Models visible on web UI (pageSize=120) | 96/96 |
 | Models with how-to-use sections | 40 |
-| Models with full code examples | 16 |
+| Models with full code examples | 31 |
 | Models missing from web UI | 0 |
 <!-- AUTO-GENERATED: web_ui_table END -->
 
@@ -157,10 +159,9 @@ Each model entry contains:
 <!-- AUTO-GENERATED: htu_type_table START -->
 | Type | Models | Description |
 |------|--------|-------------|
-| `standard` | 40 | 4 code tabs (Python, LangChain, Node, Shell) |
-| `interactive_playground` | 1 | Riva Translate - 37 language dropdowns |
-| `minimal` | 1 | GLiNER - only Get API Key button |
-| `404` | 21 | Detail page not found |
+| `standard` | 40 | Standard (4 code tabs: Python, LangChain, Node, Shell) |
+| `404` | 21 | 404 Not Found (detail page missing) |
+| `unknown` | 35 | Unknown (no how-to-use section scraped) |
 <!-- AUTO-GENERATED: htu_type_table END -->
 
 ## Model Types
@@ -183,18 +184,18 @@ Each model entry contains:
 | `black-forest-labs` | 5 |
 | `qwen` | 2 |
 | `fastino` | 1 |
-| `google` | 1 |
-| `ipd` | 1 |
-| `microsoft` | 1 |
+| `z-ai` | 1 |
+| `moonshotai` | 1 |
+| `poolside` | 1 |
 | `minimaxai` | 1 |
 | `mistralai` | 1 |
-| `moonshotai` | 1 |
-| `openai` | 1 |
-| `poolside` | 1 |
+| `google` | 1 |
+| `ipd` | 1 |
 | `stabilityai` | 1 |
 | `stepfun-ai` | 1 |
+| `microsoft` | 1 |
 | `wan-ai` | 1 |
-| `z-ai` | 1 |
+| `openai` | 1 |
 <!-- AUTO-GENERATED: publisher_table END -->
 
 ## Integrate API Status Distribution
@@ -205,10 +206,10 @@ Each model entry contains:
 | `not_deployed` | 76 |
 | `working_chat` | 14 |
 | `working_embeddings` | 2 |
+| `api_format_unknown` | 1 |
+| `overloaded` | 1 |
 | `server_error` | 1 |
 | `rate_limited` | 1 |
-| `overloaded` | 1 |
-| `api_format_unknown` | 1 |
 <!-- AUTO-GENERATED: status_table END -->
 
 ## Authentication

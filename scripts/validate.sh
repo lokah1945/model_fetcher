@@ -59,21 +59,59 @@ else
 fi
 echo ""
 
-# 4. Quick sanity checks
+# 4. Quick sanity checks (using Python scripts to avoid quoting issues)
 run_check "Quick Check: Model count matches source" \
-    "python -c \"import json; d=json.load(open('nvidia-nim-model.json')); assert len(d['models']) == d['source']['unique_models_in_md'], f'Count mismatch: {len(d[\"models\"])} vs {d[\"source\"][\"unique_models_in_md\"]}'; print(f'OK: {len(d[\"models\"])} models')\""
+    "python << 'PYEOF'
+import json
+d = json.load(open('nvidia-nim-model.json'))
+assert len(d['models']) == d['source']['unique_models_in_md'], f'Count mismatch: {len(d[\"models\"])} vs {d[\"source\"][\"unique_models_in_md\"]}'
+print(f'OK: {len(d[\"models\"])} models')
+PYEOF"
 
 run_check "Quick Check: No duplicate IDs" \
-    "python -c \"import json; d=json.load(open('nvidia-nim-model.json')); ids=[m['id'] for m in d['models']]; dup=set([x for x in ids if ids.count(x)>1]); assert not dup, f'Duplicates: {dup}'; print('OK: No duplicate IDs')\""
+    "python << 'PYEOF'
+import json
+d = json.load(open('nvidia-nim-model.json'))
+ids = [m['id'] for m in d['models']]
+dup = set([x for x in ids if ids.count(x) > 1])
+assert not dup, f'Duplicates: {dup}'
+print('OK: No duplicate IDs')
+PYEOF"
 
 run_check "Quick Check: No placeholder publisher" \
-    "python -c \"import json; d=json.load(open('nvidia-nim-model.json')); bad=[m for m in d['models'] if m['publisher']=='qc69jvmznzxy']; assert not bad, f'Found {len(bad)} models with placeholder publisher'; print('OK: No placeholder publisher')\""
+    "python << 'PYEOF'
+import json
+d = json.load(open('nvidia-nim-model.json'))
+bad = [m for m in d['models'] if m['publisher'] == 'qc69jvmznzxy']
+assert not bad, f'Found {len(bad)} models with placeholder publisher'
+print('OK: No placeholder publisher')
+PYEOF"
 
 run_check "Quick Check: Summary totals match" \
-    "python -c \"import json; d=json.load(open('nvidia-nim-model.json')); s=d['summary']; m=d['models']; assert s['total_catalog_models']==len(m), 'total_catalog_models mismatch'; assert sum(s['by_status'].values())==len(m), 'by_status sum mismatch'; assert sum(s['by_publisher'].values())==len(m), 'by_publisher sum mismatch'; assert sum(s['by_type'].values())==len(m), 'by_type sum mismatch'; print('OK: All summary totals match')\""
+    "python << 'PYEOF'
+import json
+d = json.load(open('nvidia-nim-model.json'))
+s = d['summary']
+m = d['models']
+assert s['total_catalog_models'] == len(m), 'total_catalog_models mismatch'
+assert sum(s['by_status'].values()) == len(m), 'by_status sum mismatch'
+assert sum(s['by_publisher'].values()) == len(m), 'by_publisher sum mismatch'
+assert sum(s['by_type'].values()) == len(m), 'by_type sum mismatch'
+print('OK: All summary totals match')
+PYEOF"
 
 run_check "Quick Check: Secret scan" \
-    "python -c \"import json, re; d=json.load(open('nvidia-nim-model.json')); patterns=[r'nvapi-[a-zA-Z0-9_-]{20,}', r'sk-[a-zA-Z0-9]{20,}', r'ghp_[a-zA-Z0-9]{36}']; txt=json.dumps(d); found=[]; for p in patterns: found.extend(re.findall(p, txt, re.I)); assert not found, f'Secrets found: {found[:5]}'; print('OK: No secrets detected')\""
+    "python << 'PYEOF'
+import json, re
+d = json.load(open('nvidia-nim-model.json'))
+patterns = [r'nvapi-[a-zA-Z0-9_-]{20,}', r'sk-[a-zA-Z0-9]{20,}', r'ghp_[a-zA-Z0-9]{36}']
+txt = json.dumps(d)
+found = []
+for p in patterns:
+    found.extend(re.findall(p, txt, re.I))
+assert not found, f'Secrets found: {found[:5]}'
+print('OK: No secrets detected')
+PYEOF"
 
 echo "========================================="
 if $ALL_PASSED; then

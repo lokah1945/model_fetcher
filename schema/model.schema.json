@@ -23,7 +23,7 @@
   "properties": {
     "version": {
       "type": "string",
-      "pattern": "^\\d+\\.\\d+$"
+      "pattern": "^\\d+(\\.\\d+)+$"
     },
     "last_updated": {
       "type": "string",

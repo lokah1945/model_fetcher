@@ -1,5 +1,85 @@
-This project includes data from NVIDIA NIM Model Catalog (build.nvidia.com) and NVIDIA Integrate API (integrate.api.nvidia.com).
+NVIDIA NIM Model Fetcher - Legal Notices
+=========================================
 
-NVIDIA and NIM are trademarks of NVIDIA Corporation. This project is not affiliated with, endorsed by, or sponsored by NVIDIA.
+Data Sources
+------------
+This project includes data from the following NVIDIA sources:
+- NVIDIA NIM Model Catalog: https://build.nvidia.com/models.md
+- NVIDIA NIM Model Detail Pages: https://build.nvidia.com/models?pageSize=120
+- NVIDIA Integrate API: https://integrate.api.nvidia.com/v1
+- NVIDIA NVCF API: https://api.nvcf.nvidia.com/v2
+- NVIDIA NGC Catalog: https://api.ngc.nvidia.com/v2
 
-Model data may be subject to NVIDIA API Trial Terms of Service and individual model licenses.
+Trademarks
+----------
+NVIDIA, NIM, NGC, NVCF, Nemotron, Cosmos, Evo, Riva, cuOpt, and associated logos
+are trademarks and/or registered trademarks of NVIDIA Corporation in the U.S. and
+other countries. Other company and product names may be trademarks of their
+respective owners.
+
+Affiliation Disclaimer
+----------------------
+This project is NOT affiliated with, endorsed by, or sponsored by NVIDIA Corporation.
+This is an independent, community-driven project that aggregates publicly available
+information about NVIDIA NIM models.
+
+Terms of Service
+----------------
+Model data and catalog information are subject to the NVIDIA API Trial Terms of
+Service (https://www.nvidia.com/en-us/about-nvidia/terms-of-service/api-trial/).
+Clause 2.6(h) prohibits scraping, crawling, or automated access to NVIDIA services
+without express written permission. This project documents this restriction and
+recommends using only authorized API endpoints (Integrate API, NVCF API) with
+valid API keys for programmatic access.
+
+Model Licenses
+--------------
+Individual models in the NVIDIA NIM catalog may be governed by their own licenses.
+Common licenses include:
+- NVIDIA Open Model Derivative Works License v1.1 (OpenMDW-1.1)
+- Apache License 2.0 (for some third-party models)
+- Proprietary licenses (for certain NVIDIA Research models)
+- NVIDIA Riva License (for ASR/TTS models)
+
+Model weights are NOT distributed by this project. Model metadata, descriptions,
+and usage examples are provided for informational purposes only.
+
+Repository License
+------------------
+The MIT License (see LICENSE) applies ONLY to this repository's source code and
+documentation. It does NOT apply to model data, model metadata, API responses, or
+any content sourced from NVIDIA services.
+
+Attribution Requirements
+------------------------
+Redistributions of model metadata must retain:
+1. This NOTICE file
+2. Attribution to NVIDIA as the source of model catalog data
+3. Reference to applicable model licenses (e.g., OpenMDW-1.1)
+4. The affiliation disclaimer above
+
+Generated Database
+------------------
+The file `nvidia-nim-model.json` is a generated aggregate. It contains:
+- Factual model identifiers, names, and specifications (non-copyrightable)
+- User-generated live API test results (owned by the API key holder)
+- Summarized how-to-use information (attributed to NVIDIA build.nvidia.com)
+- Deployment partner information (sourced from NVIDIA catalog)
+
+Third-Party Model Publishers
+----------------------------
+Models from the following publishers appear in the catalog. Their respective
+licenses and terms apply:
+- NVIDIA (Nemotron, Cosmos, Evo, Riva, cuOpt, etc.)
+- Black Forest Labs (FLUX models)
+- Mistral AI (Mistral Large)
+- Z.ai (GLM models)
+- StepFun (Step models)
+- MiniMax (MiniMax models)
+- Poolside (Laguna models)
+- Fastino (GLiNER models)
+- And others as listed in the catalog
+
+Contact
+-------
+For licensing questions, please open an issue in the project repository.

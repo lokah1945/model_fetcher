@@ -1,0 +1,173 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install jsonschema pytest requests
+
+      - name: Run validation script
+        run: bash scripts/validate.sh
+
+      - name: Run env_config tests
+        run: python -m pytest tests/test_env_config.py -v
+
+      - name: Run validation tests (no network)
+        run: python -m pytest validate.py -v -m "not network"
+
+  secret-scan:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        uses: gitleaks/gitleaks-action@v2
+
+      - name: Run gitleaks
+        run: gitleaks detect --source . --config .gitleaks.toml --verbose
+
+      - name: Install detect-secrets
+        run: pip install --break-system-packages detect-secrets
+
+      - name: Run detect-secrets
+        run: detect-secrets scan --baseline .secrets.baseline --force-use-all-plugins
+
+  link-check:
+    name: Link Check (Sample)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Sample check detail_page_url HTTP 200
+        run: |
+          python << 'PYEOF'
+          import json
+          import random
+          import requests
+          import sys
+
+          with open('nvidia-nim-model.json') as f:
+              data = json.load(f)
+
+          models = data['models']
+          # Sample 5% of models, minimum 3, maximum 10
+          sample_size = max(3, min(10, len(models) // 20))
+          random.seed(42)
+          sampled = random.sample(models, sample_size)
+
+          failed = []
+          for m in sampled:
+              url = m['detail_page_url']
+              try:
+                  resp = requests.head(url, timeout=15, allow_redirects=True)
+                  if resp.status_code != 200:
+                      failed.append(f"{m['id']}: {url} returned {resp.status_code}")
+              except requests.RequestException as e:
+                  failed.append(f"{m['id']}: {url} request failed: {e}")
+
+          if failed:
+              print("LINK CHECK FAILURES:")
+              for f in failed:
+                  print(f"  - {f}")
+              sys.exit(1)
+          else:
+              print(f"All {sample_size} sampled URLs returned HTTP 200")
+          PYEOF
+
+  doc-generation:
+    name: Doc Generation (Aggregate Check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Regenerate aggregates
+        run: python scripts/regenerate_aggregates.py
+
+      - name: Check for drift (ignoring generated_at timestamp)
+        run: |
+          # Create a copy without generated_at for comparison
+          python << 'PYEOF'
+          import json
+          with open('nvidia-nim-model.json') as f:
+              data = json.load(f)
+          # Remove generated_at for comparison
+          data_copy = {k: v for k, v in data.items() if k != 'generated_at'}
+          with open('nvidia-nim-model.json.nogenerated', 'w') as f:
+              json.dump(data_copy, f, indent=2, ensure_ascii=False)
+          PYEOF
+          
+          # Also create the original without generated_at
+          git show HEAD:nvidia-nim-model.json | python -c "
+import json, sys
+data = json.load(sys.stdin)
+data_copy = {k: v for k, v in data.items() if k != 'generated_at'}
+with open('nvidia-nim-model.json.orig', 'w') as f:
+    json.dump(data_copy, f, indent=2, ensure_ascii=False)
+"
+          
+          if ! diff -u nvidia-nim-model.json.orig nvidia-nim-model.json.nogenerated; then
+            echo "::error::Aggregate fields in nvidia-nim-model.json are out of date (excluding generated_at). Run 'python scripts/regenerate_aggregates.py' locally and commit the changes."
+            diff -u nvidia-nim-model.json.orig nvidia-nim-model.json.nogenerated
+            exit 1
+          else
+            echo "No drift detected - aggregates are up to date (excluding generated_at timestamp)"
+          fi
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
