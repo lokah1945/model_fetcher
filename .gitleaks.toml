@@ -2,6 +2,11 @@
 # Use the default gitleaks configuration
 useDefault = true
 
+# Exclude the detect-secrets baseline file which contains hashed secrets
+[allowlist]
+  files = ['\.secrets\.baseline$']
+  paths = ['\.secrets\.baseline$']
+
 [[rules]]
 description = "NVIDIA API Key (nvapi-)"
 id = "nvidia-api-key"
